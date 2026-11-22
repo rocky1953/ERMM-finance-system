@@ -6,6 +6,17 @@
  */
 const BM_IND_EN = { '制造业':'Manufacturing','批发零售业':'Wholesale & Retail' };
 const bmIndLabel = (v) => I18N.lang === 'en' ? (BM_IND_EN[v] || v) : v;
+// 备注为存量中文数据（如「天 TEJ 制造業 2024」），英文界面按展示层转换
+const bmNote = (v) => {
+    if (I18N.lang !== 'en' || v == null) return v == null ? '' : v;
+    return String(v)
+        .replace(/^同\s*/, 'same as ')
+        .replace(/更新/g, 'update')
+        .replace(/行业回归/g, 'industry regression')
+        .replace(/制造業|制造业/g, 'manufacturing')
+        .replace(/^天\s*/, 'days · ')
+        .replace(/^新增$/, 'New');
+};
 registerPage('benchmark', async (c) => {
     c.innerHTML = `<div style="text-align:center;padding:40px;color:#999;">${t('loading')}</div>`;
 
@@ -48,7 +59,7 @@ registerPage('benchmark', async (c) => {
                     <td><input data-k="${k}" type="number" step="0.001" value="${r[k] ?? ''}"
                                style="width:80px;padding:4px;border:1px solid #ddd;border-radius:4px;"></td>
                 `).join('')}
-                <td><input data-k="note" value="${r.note ?? ''}"
+                <td><input data-k="note" value="${bmNote(r.note)}"
                            style="width:160px;padding:4px;border:1px solid #ddd;border-radius:4px;"></td>
                 <td><button class="btn btn-primary" style="padding:4px 10px;font-size:12px;"
                             onclick="saveBenchRow(this)">💾</button></td>

@@ -234,11 +234,11 @@ const Strategy = {
                     </tr></thead>
                     <tbody>
                         ${rows.map(r => `<tr>
-                            <td style="padding:8px;border:1px solid #eee;">${bscEsc(r.objective_name)}</td>
+                            <td style="padding:8px;border:1px solid #eee;">${bscEsc(I18N.bscName(r.objective_name))}</td>
                             <td style="padding:8px;border:1px solid #eee;">${BSC_PERSPECTIVES[r.perspective] || r.perspective}</td>
                             <td style="padding:8px;border:1px solid #eee;">${BSC_LEVELS[r.level] || r.level}</td>
-                            <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.target_value)} ${bscEsc(r.unit || '')}</td>
-                            <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.actual_value)} ${bscEsc(r.unit || '')}</td>
+                            <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.target_value)} ${bscEsc(I18N.bscUnit(r.unit) || '')}</td>
+                            <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.actual_value)} ${bscEsc(I18N.bscUnit(r.unit) || '')}</td>
                             <td style="padding:8px;border:1px solid #eee;text-align:right;color:#e74c3c;">${UI.fmt(r.gap)}</td>
                             <td style="padding:8px;border:1px solid #eee;text-align:right;font-weight:600;">${UI.fmt(r.achievement, 1)} %</td>
                             <td style="padding:8px;border:1px solid #eee;">${this.statusHtml(r.status)}</td>
@@ -268,13 +268,13 @@ const Strategy = {
                     <td style="${cell}">${BSC_LEVELS[r.level] || r.level}</td>
                     <td style="${cell}">${bscEsc(r.bu_no)}</td>
                     <td style="${cell}">
-                        <div style="font-weight:600;">${bscEsc(r.objective_name)}</div>
+                        <div style="font-weight:600;">${bscEsc(I18N.bscName(r.objective_name))}</div>
                         ${r.scope_name || r.owner_id ? `<div style="font-size:12px;color:#7f8c8d;">${bscEsc(r.scope_name || '')}${r.owner_id ? ' · ' + bscEsc(r.owner_id) : ''}</div>` : ''}
                     </td>
-                    <td style="${cell}">${bscEsc(r.metric_name || '-')}${r.kpi_id ? `<div style="font-size:11px;color:#8e44ad;">KPI: ${bscEsc(r.kpi_id)}</div>` : ''}</td>
+                    <td style="${cell}">${bscEsc(I18N.bscMetric(r.metric_name) || '-')}${r.kpi_id ? `<div style="font-size:11px;color:#8e44ad;">KPI: ${bscEsc(r.kpi_id)}</div>` : ''}</td>
                     <td style="${cell}text-align:right;">${UI.fmt(r.weight, 1)} %</td>
                     <td style="${cell}text-align:right;">${UI.fmt(r.baseline_value)}</td>
-                    <td style="${cell}text-align:right;">${UI.fmt(r.target_value)} ${bscEsc(r.unit || '')}</td>
+                    <td style="${cell}text-align:right;">${UI.fmt(r.target_value)} ${bscEsc(I18N.bscUnit(r.unit) || '')}</td>
                     <td style="${cell}text-align:right;font-weight:600;">${r.actual_value == null ? '-' : UI.fmt(r.actual_value)} ${r.actual_value == null ? '' : bscEsc(r.unit || '')}</td>
                     <td style="${cell}color:#7f8c8d;">${bscEsc(r.period || '-')}</td>
                     <td style="${cell}text-align:right;">${r.achievement == null ? '-' : UI.fmt(r.achievement, 1) + ' %'}</td>
@@ -333,8 +333,8 @@ const Strategy = {
             <div style="padding:8px 10px;border-bottom:1px solid #f1f1f1;display:flex;gap:10px;align-items:center;padding-left:${12 + depth * 24}px;">
                 <span style="color:#bdc3c7;">${depth ? '└' : '▣'}</span>
                 ${levelBadge(node.level)}
-                <span style="font-weight:600;flex:1;">${bscEsc(node.objective_name)}</span>
-                <span style="font-size:12px;color:#7f8c8d;">${bscEsc(node.metric_name || '')}</span>
+                <span style="font-weight:600;flex:1;">${bscEsc(I18N.bscName(node.objective_name))}</span>
+                <span style="font-size:12px;color:#7f8c8d;">${bscEsc(I18N.bscMetric(node.metric_name) || '')}</span>
                 <span style="font-size:12px;color:#7f8c8d;">${BSC_L('权重', '權重', 'Weight')} ${UI.fmt(node.weight, 1)}%</span>
                 <span style="font-size:12px;">${this.statusHtml(node.status)}</span>
                 <span style="font-size:13px;font-weight:700;min-width:64px;text-align:right;color:${node.achievement == null ? '#95a5a6' : (node.achievement >= 100 ? '#27ae60' : (node.achievement >= 80 ? '#f39c12' : '#e74c3c'))};">

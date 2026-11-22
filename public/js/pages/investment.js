@@ -28,6 +28,18 @@ const INV_STATUS = {
     ON_HOLD: { label: ['暂缓', '暫緩', 'On Hold'], color: '#a0522d' },
     REJECTED: { label: ['已否决', '已否決', 'Rejected'], color: '#e74c3c' }
 };
+const INV_RECOMMEND = {
+    '优先投放': ['优先投放', '優先投放', 'Prioritize'],
+    '排队待额度': ['排队待额度', '排隊待額度', 'Queue for budget'],
+    '不建议投放': ['不建议投放', '不建議投放', 'Not recommended']
+};
+const invAllocLabel = (r) => r.key === 'GROUP'
+    ? INV_L('集团', '集團', 'Group')
+    : (INV_CATEGORIES[r.key] ? INV_L(...INV_CATEGORIES[r.key]) : (r.label || r.key));
+const invCatLabel = (r) => INV_CATEGORIES[r.category]
+    ? INV_L(...INV_CATEGORIES[r.category])
+    : (r.category_name || r.category || '');
+const invRecLabel = (v) => INV_RECOMMEND[v] ? INV_L(...INV_RECOMMEND[v]) : v;
 const invMapLabels = (map) => Object.fromEntries(Object.entries(map).map(([k, v]) =>
     [k, Array.isArray(v) ? INV_L(v[0], v[1], v[2]) : INV_L(v.label[0], v.label[1], v.label[2])]));
 
@@ -182,7 +194,7 @@ const Investment = {
                         ${rows.map(r => {
                             const over = r.usage_pct != null && r.usage_pct > 100;
                             return `<tr>
-                                <td style="${cell}font-weight:600;">${invEsc(r.label)}</td>
+                                <td style="${cell}font-weight:600;">${invEsc(invAllocLabel(r))}</td>
                                 <td style="${cell}text-align:right;">${r.project_count}</td>
                                 <td style="${cell}text-align:right;">${r.budget == null ? '-' : UI.fmt(r.budget)}</td>
                                 <td style="${cell}text-align:right;">${UI.fmt(r.approved_amount)}</td>
@@ -227,13 +239,13 @@ const Investment = {
                         return `<tr>
                             <td style="${cell}text-align:center;font-weight:700;">${i + 1}</td>
                             <td style="${cell}">${invEsc(r.project_name)}</td>
-                            <td style="${cell}">${invEsc(r.bu_no)} · ${invEsc(r.category_name)}</td>
+                            <td style="${cell}">${invEsc(r.bu_no)} · ${invEsc(invCatLabel(r))}</td>
                             <td style="${cell}text-align:right;">${UI.fmt(r.initial_investment)}</td>
                             <td style="${cell}text-align:right;color:${r.npv >= 0 ? '#27ae60' : '#e74c3c'};">${UI.fmt(r.npv)}</td>
                             <td style="${cell}text-align:right;">${this.pct(r.irr)}</td>
                             <td style="${cell}text-align:right;">${r.payback == null ? INV_L('未回收', '未回收', 'Not recovered') : UI.fmt(r.payback, 2) + ' ' + INV_L('年', '年', 'yrs')}</td>
                             <td style="${cell}text-align:right;">${r.pi == null ? '-' : UI.fmt(r.pi, 2)}</td>
-                            <td style="${cell}color:${color};font-weight:600;">${invEsc(r.recommend)}</td>
+                            <td style="${cell}color:${color};font-weight:600;">${invEsc(invRecLabel(r.recommend))}</td>
                             <td style="${cell}">${this.statusHtml(r.status)}</td>
                         </tr>`;
                     }).join('')}
@@ -272,7 +284,7 @@ const Investment = {
                             <div style="font-weight:600;">${invEsc(r.project_name)}</div>
                             <div style="font-size:11.5px;color:#7f8c8d;">${invEsc(r.project_code || ('P' + r.project_id))} · ${r.horizon_years} ${INV_L('年', '年', 'yrs')} · ${INV_L('负责人', '負責人', 'Owner')} ${invEsc(r.owner_id || '-')}</div>
                         </td>
-                        <td style="${cell}">${invEsc(r.bu_no)} · ${invEsc(r.category_name)}</td>
+                        <td style="${cell}">${invEsc(r.bu_no)} · ${invEsc(invCatLabel(r))}</td>
                         <td style="${cell}text-align:right;">${UI.fmt(r.initial_investment)}</td>
                         <td style="${cell}text-align:right;">${UI.fmt(r.discount_rate, 2)} %</td>
                         <td style="${cell}text-align:right;font-weight:600;color:${r.npv >= 0 ? '#27ae60' : '#e74c3c'};">${UI.fmt(r.npv)}</td>
@@ -472,7 +484,7 @@ const Investment = {
                         </div>`).join('')}
                 </div>
                 <div style="font-size:12.5px;color:#5d6d7e;margin-bottom:8px;">
-                    ${invEsc(p.bu_no)} · ${invEsc(p.category_name)} · ${invEsc(p.status_name)} · ${INV_L('折现率', '折現率', 'Discount rate')} ${UI.fmt(p.discount_rate, 2)}% · ${INV_L('期限', '期限', 'Horizon')} ${p.horizon_years} ${INV_L('年', '年', 'yrs')} · ${INV_L('负责人', '負責人', 'Owner')} ${invEsc(p.owner_id || '-')}
+                    ${invEsc(p.bu_no)} · ${invEsc(invCatLabel(p))} · ${invEsc(p.status_name)} · ${INV_L('折现率', '折現率', 'Discount rate')} ${UI.fmt(p.discount_rate, 2)}% · ${INV_L('期限', '期限', 'Horizon')} ${p.horizon_years} ${INV_L('年', '年', 'yrs')} · ${INV_L('负责人', '負責人', 'Owner')} ${invEsc(p.owner_id || '-')}
                 </div>
 
                 <div style="font-weight:600;margin:10px 0 6px;">${INV_L('分年度现金流（可编辑）', '分年度現金流（可編輯）', 'Annual Cashflows (editable)')}</div>

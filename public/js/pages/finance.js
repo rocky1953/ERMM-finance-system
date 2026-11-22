@@ -13,6 +13,7 @@ registerPage('finance', async (c) => {
                 <button class="tab-btn active" data-tab="voucher" onclick="Finance.switchTab('voucher')">📒 ${FIN_L('会计入账', '會計入帳', 'Accounting Entries')}</button>
                 <button class="tab-btn" data-tab="tax" onclick="Finance.switchTab('tax')">🧾 ${FIN_L('报税申报', '報稅申報', 'Tax Filing')}</button>
                 <button class="tab-btn" data-tab="recon" onclick="Finance.switchTab('recon')">🔗 ${FIN_L('勾稽对账', '勾稽對帳', 'Reconciliation')}</button>
+                <button class="btn" style="margin-left:auto;margin-bottom:6px;" onclick="Finance.showHelp()">📖 ${FIN_L('操作说明', '操作說明', 'Instructions')}</button>
             </div>
             <div id="financeBody">${FIN_L('载入中…', '載入中…', 'Loading…')}</div>
         </div>
@@ -481,5 +482,115 @@ window.Finance = {
             UI.toast(FIN_L('已标记处理', '已標記處理', 'Marked as handled'), 'success');
             this.loadRecon();
         } catch (e) { UI.toast(e.message, 'error'); }
+    },
+
+    // ============ 操作说明 ============
+    showHelp() {
+        const HL = FIN_L;
+        const S = (icon, title, body) => `<div style="margin-bottom:13px;"><div style="font-weight:700;color:#1a5276;">${icon} ${title}</div><div style="line-height:1.85;margin-top:2px;">${body}</div></div>`;
+        const U = (a) => `<ul style="margin:4px 0 0 18px;">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+        const B = (txt) => `<code style="background:#f1f5f9;padding:1px 5px;border-radius:3px;">${txt}</code>`;
+        const html = `
+            ${S('📌', HL('1. 模块说明', '1. 模組說明', '1. What this module does'), `
+                <div>${HL(
+                    '「财务入账」负责把业务单据转成会计凭证并完成过账；「报税申报」按税种与期间生成申报表、审核后申报并取得回执；「勾稽对账」比对已过账凭证与报税金额，找出差异。三者共用 BU 与期间口径，形成“入账 → 报税 → 勾稽”的闭环。',
+                    '「財務入帳」負責把業務單據轉成會計憑證並完成過帳；「報稅申報」依稅種與期間產生申報表、審核後申報並取得回執；「勾稽對帳」比對已過帳憑證與報稅金額，找出差異。三者共用 BU 與期間口徑，形成「入帳 → 報稅 → 勾稽」的閉環。',
+                    'Accounting Entries converts business documents into accounting vouchers and posts them; Tax Filing creates returns by tax type and period, approves and files them with a receipt; Reconciliation compares posted vouchers against tax amounts to surface differences. All three share the same BU and period scope, forming a closed loop: post → file → reconcile.'
+                )}</div>
+                ${U([
+                    HL(`页签切换：${B('📒 会计入账')} / ${B('🧾 报税申报')} / ${B('🔗 勾稽对账')}；右上角「📖 操作说明」随时可查。`,
+                        `頁籤切換：${B('📒 會計入帳')} / ${B('🧾 報稅申報')} / ${B('🔗 勾稽對帳')}；右上角「📖 操作說明」隨時可查。`,
+                        `Tabs: ${B('📒 Accounting Entries')} / ${B('🧾 Tax Filing')} / ${B('🔗 Reconciliation')}. The "📖 Instructions" button is always available at top-right.`),
+                    HL('每个页签顶部都有 BU、期间（年月）与状态/税种筛选，切换后列表自动刷新。',
+                        '每個頁籤頂部都有 BU、期間（年月）與狀態/稅種篩選，切換後清單自動刷新。',
+                        'Each tab has BU, period (year-month) and status/tax-type filters; the list refreshes on change.')
+                ])}
+            `)}
+            ${S('📒', HL('2. 会计入账', '2. 會計入帳', '2. Accounting Entries'), U([
+                HL(`点 ${B('➕ 新增凭证')} 打开录入表单：BU 与期间自动带入，可修改凭证日期与业务摘要。`,
+                    `點 ${B('➕ 新增憑證')} 開啟錄入表單：BU 與期間自動帶入，可修改憑證日期與業務摘要。`,
+                    `Click ${B('➕ New Voucher')}: BU and period are pre-filled; you can change voucher date and summary.`),
+                HL('逐行选择会计科目并填写借方或贷方金额（同一行只填一边），可用「增列 / 删」调整分录行数（至少 2 行）。',
+                    '逐行選擇會計科目並填寫借方或貸方金額（同一行只填一邊），可用「增列 / 刪」調整分錄行數（至少 2 行）。',
+                    'Pick a subject per row and enter either debit or credit (one side per row). Use Add/Delete to adjust rows (minimum 2).'),
+                HL(`底部「借贷差额」必须为 ${B('0.00')} 才能储存；点 ${B('储存草稿')} 建立凭证，状态为 ${B('DRAFT')}。`,
+                    `底部「借貸差額」必須為 ${B('0.00')} 才能儲存；點 ${B('儲存草稿')} 建立憑證，狀態為 ${B('DRAFT')}。`,
+                    `The debit/credit difference must be ${B('0.00')} before saving. Click ${B('Save Draft')} to create a ${B('DRAFT')} voucher.`),
+                HL(`点「检视」查看凭证号、RUID、分录明细与借贷合计；RUID 是贯穿入账、报税、勾稽的唯一追踪号。`,
+                    `點「檢視」查看憑證號、RUID、分錄明細與借貸合計；RUID 是貫穿入帳、報稅、勾稽的唯一追蹤號。`,
+                    `"View" shows voucher no., RUID, entry lines and totals. RUID is the unique key linking entries, tax filings and reconciliation.`),
+                HL(`流程按钮：${B('提交')}（DRAFT/REJECTED → SUBMITTED）→ ${B('通过')} 或 ${B('驳回')}（SUBMITTED）→ ${B('过帐')}（APPROVED → POSTED）。`,
+                    `流程按鈕：${B('提交')}（DRAFT/REJECTED → SUBMITTED）→ ${B('通過')} 或 ${B('駁回')}（SUBMITTED）→ ${B('過帳')}（APPROVED → POSTED）。`,
+                    `Workflow: ${B('Submit')} (DRAFT/REJECTED → SUBMITTED) → ${B('Approve')} or ${B('Reject')} → ${B('Post')} (APPROVED → POSTED).`),
+                HL('状态含义：DRAFT 草稿、SUBMITTED 待审核、APPROVED 已审核待过账、REJECTED 已驳回（可修改后重新提交）、POSTED 已过账（正式入账，参与报表与勾稽）。',
+                    '狀態含義：DRAFT 草稿、SUBMITTED 待審核、APPROVED 已審核待過帳、REJECTED 已駁回（可修改後重新提交）、POSTED 已過帳（正式入帳，參與報表與勾稽）。',
+                    'Status: DRAFT draft, SUBMITTED pending approval, APPROVED approved but not posted, REJECTED returned (edit and resubmit), POSTED officially booked (feeds reports and reconciliation).')
+            ]))}
+            ${S('🧾', HL('3. 报税申报', '3. 報稅申報', '3. Tax Filing'), U([
+                HL(`点 ${B('➕ 新增申报')}：选择税种（增值税 13% / 企业所得税 25% / 印花税 0.03%），输入应税金额，下方即时预览税额。`,
+                    `點 ${B('➕ 新增申報')}：選擇稅種（增值稅 13% / 企業所得稅 25% / 印花稅 0.03%），輸入應稅金額，下方即時預覽稅額。`,
+                    `Click ${B('➕ New Filing')}: choose tax type (VAT 13% / CIT 25% / Stamp Duty 0.03%), enter the taxable amount; tax is previewed live.`),
+                HL(`点 ${B('建立申报')} 后系统自动生成 RUID，并关联该期间已过账的入账记录，状态为 ${B('CALCULATED')}。`,
+                    `點 ${B('建立申報')} 後系統自動產生 RUID，並關聯該期間已過帳的入帳記錄，狀態為 ${B('CALCULATED')}。`,
+                    `After ${B('Create Filing')}, an RUID is generated and posted vouchers of that period are linked; status becomes ${B('CALCULATED')}.`),
+                HL(`核对明细后点 ${B('审核')}（CALCULATED → APPROVED），再点 ${B('申报')}（APPROVED → FILED）；申报成功会生成回执号。`,
+                    `核對明細後點 ${B('審核')}（CALCULATED → APPROVED），再點 ${B('申報')}（APPROVED → FILED）；申報成功會產生回執號。`,
+                    `Check the details, click ${B('Approve')} (CALCULATED → APPROVED), then ${B('File')} (APPROVED → FILED). A receipt number is generated on success.`),
+                HL('状态含义：DRAFT 草稿、CALCULATED 已计算、APPROVED 已审核、FILED 已申报（含回执号）、REJECTED 已退回。',
+                    '狀態含義：DRAFT 草稿、CALCULATED 已計算、APPROVED 已審核、FILED 已申報（含回執號）、REJECTED 已退回。',
+                    'Status: DRAFT, CALCULATED, APPROVED, FILED (with receipt no.), REJECTED.'),
+                HL(`点 ${B('📊 生成报税明细表')} 查看该 BU 全年各税种小计、逐笔明细与回执号，并可 ${B('导出 CSV（Excel）')} 归档。`,
+                    `點 ${B('📊 生成報稅明細表')} 查看該 BU 全年各稅種小計、逐筆明細與回執號，並可 ${B('匯出 CSV（Excel）')} 歸檔。`,
+                    `Click ${B('📊 Generate Tax Detail')} for annual subtotals by tax type, line details and receipts; export to CSV (Excel) for archiving.`),
+                HL('「检视」可查看申报项目、应税金额、税率、税额与回执号。',
+                    '「檢視」可查看申報項目、應稅金額、稅率、稅額與回執號。',
+                    '"View" shows filing items, taxable amount, tax rate, tax and receipt number.')
+            ]))}
+            ${S('🔗', HL('4. 勾稽对账', '4. 勾稽對帳', '4. Reconciliation'), U([
+                HL(`选择 BU 与期间后点 ${B('▶ 执行勾稽')}，系统逐笔比对入账凭证与报税金额，并回显匹配 / 金额差异 / 未匹配数量。`,
+                    `選擇 BU 與期間後點 ${B('▶ 執行勾稽')}，系統逐筆比對入帳憑證與報稅金額，並回顯匹配 / 金額差異 / 未匹配數量。`,
+                    `Choose BU and period, then click ${B('▶ Run Reconciliation')}; the system matches vouchers to tax amounts and reports matched / amount-diff / unmatched counts.`),
+                HL(`结果状态：${B('MATCHED')} 金额一致、${B('AMOUNT_DIFF')} 金额不一致、${B('UNMATCHED')} 单边缺失、${B('HANDLED')} 已人工处理。`,
+                    `結果狀態：${B('MATCHED')} 金額一致、${B('AMOUNT_DIFF')} 金額不一致、${B('UNMATCHED')} 單邊缺失、${B('HANDLED')} 已人工處理。`,
+                    `Result status: ${B('MATCHED')} equal, ${B('AMOUNT_DIFF')} different amount, ${B('UNMATCHED')} one side missing, ${B('HANDLED')} manually handled.`),
+                HL(`差异行点 ${B('处理')} 填写处理说明，即标记为 HANDLED（保留记录，不删除）。`,
+                    `差異行點 ${B('處理')} 填寫處理說明，即標記為 HANDLED（保留記錄，不刪除）。`,
+                    `On a difference row click ${B('Handle')}, enter a note, and it is marked HANDLED (record retained, not deleted).`),
+                HL(`点 ${B('🔄')} 可重新载入当前期间的勾稽结果。`,
+                    `點 ${B('🔄')} 可重新載入當前期的勾稽結果。`,
+                    `Click ${B('🔄')} to reload the current period's reconciliation results.`)
+            ]))}
+            ${S('🧭', HL('5. 建议操作顺序', '5. 建議操作順序', '5. Recommended sequence'), U([
+                HL('① 业务发生 → 新增凭证并确保借贷平衡 → 提交 → 审核通过 → 过账（POSTED）。',
+                    '① 業務發生 → 新增憑證並確保借貸平衡 → 提交 → 審核通過 → 過帳（POSTED）。',
+                    '① Business event → create a balanced voucher → submit → approve → post (POSTED).'),
+                HL('② 月末按税种新增申报 → 核对税额 → 审核 → 申报并记录回执号。',
+                    '② 月末依稅種新增申報 → 核對稅額 → 審核 → 申報並記錄回執號。',
+                    '② At month-end, create filings by tax type → verify tax → approve → file and record the receipt number.'),
+                HL('③ 申报完成后执行勾稽，处理金额差异与未匹配项，必要时回查凭证或申报明细。',
+                    '③ 申報完成後執行勾稽，處理金額差異與未匹配項，必要時回查憑證或申報明細。',
+                    '③ After filing, run reconciliation, handle amount differences and unmatched items, and trace back to vouchers or filing details if needed.')
+            ]))}
+            ${S('❓', HL('6. 常见问题', '6. 常見問題', '6. FAQ'), U([
+                HL('「借贷不平衡」无法储存：检查每行是否只填借或贷，且借方合计等于贷方合计。',
+                    '「借貸不平衡」無法儲存：檢查每行是否只填借或貸，且借方合計等於貸方合計。',
+                    '"Unbalanced" on save: check that each row has only debit or credit and that totals are equal.'),
+                HL('看不到「提交 / 过帐」按钮：按钮按当前状态显示，DRAFT/REJECTED 才有提交，APPROVED 才有过账。',
+                    '看不到「提交 / 過帳」按鈕：按鈕依當前狀態顯示，DRAFT/REJECTED 才有提交，APPROVED 才有過帳。',
+                    'Missing Submit/Post buttons: they appear by status — Submit only for DRAFT/REJECTED, Post only for APPROVED.'),
+                HL('勾稽结果全为 UNMATCHED：确认该期间凭证已过账（POSTED），且报税期间与凭证期间一致。',
+                    '勾稽結果全為 UNMATCHED：確認該期間憑證已過帳（POSTED），且報稅期間與憑證期間一致。',
+                    'All UNMATCHED: confirm vouchers are POSTED and the tax period matches the voucher period.'),
+                HL('列表为空：确认顶部 BU、期间与状态筛选是否正确，或先新增凭证 / 申报。',
+                    '清單為空：確認頂部 BU、期間與狀態篩選是否正確，或先新增憑證 / 申報。',
+                    'Empty list: check BU, period and status filters, or create a voucher/filing first.')
+            ]))}
+            <div style="margin-top:6px;padding:8px 10px;background:#fdf2e9;border-left:3px solid #e67e22;">
+                ${HL('提示：只有状态为 POSTED 的凭证才会进入报表与勾稽；报税申报完成后请保留回执号以便核对。',
+                    '提示：只有狀態為 POSTED 的憑證才會進入報表與勾稽；報稅申報完成後請保留回執號以便核對。',
+                    'Tip: only POSTED vouchers feed reports and reconciliation; keep the receipt number after filing for cross-checking.')}
+            </div>`;
+        UI.modal(`📖 ${HL('财务入账 / 报税 · 操作说明', '財務入帳 / 報稅 · 操作說明', 'Accounting Entries / Tax Filing · Instructions')}`,
+            `<div style="max-height:68vh;overflow:auto;font-size:0.94em;min-width:640px;">${html}</div>`);
     }
 };

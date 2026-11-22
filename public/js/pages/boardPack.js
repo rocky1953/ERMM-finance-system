@@ -36,6 +36,42 @@ const BP_KPI = (s) => {
     return BP_KPI_MAP[k] || I18N.fixAlert(k);
 };
 
+// 经营摘要由后端按中文句式生成，这里按整句英译（保留数字/期间/同比）
+const BP_SUM_RULES = [
+    [/^(.+?) (\d{4}-\d{2}) (月度|季度)营业收入 ([\d,.]+)(?: 元)?(?:，同比(增长|下降) ([\d.]+)%)?$/,
+        m => `${m[1] === '集团' ? 'Group' : m[1]} ${m[2]} ${m[3] === '季度' ? 'quarterly' : 'monthly'} revenue CNY ${m[4]}` +
+            (m[5] ? `, ${m[5] === '增长' ? 'up' : 'down'} ${m[6]}% YoY` : '')],
+    [/^净利润 ([\d,.]+)(?: 元)?，毛利率 (.+?)，净利率 (.+)$/,
+        m => `Net Profit CNY ${m[1]}, Gross Margin ${m[2]}, Net Margin ${m[3]}`],
+    [/^期末资产 ([\d,.]+)(?: 元)?，负债 ([\d,.]+)(?: 元)?，资产负债率 (.+?)；现金及存款 ([\d,.]+)(?: 元)?$/,
+        m => `Total assets CNY ${m[1]}, liabilities CNY ${m[2]}, debt ratio ${m[3]}; cash & deposits CNY ${m[4]}`],
+    [/^经营活动净现金流 ([\d,.]+)(?: 元)?，本期现金净变动 ([\d,.]+)(?: 元)?$/,
+        m => `Operating net cash flow CNY ${m[1]}, net cash change CNY ${m[2]}`],
+    [/^本期识别风险 (\d+) 项（严重 (\d+)、关注 (\d+)），详见风险预警章节$/,
+        m => `${m[1]} risk item(s) identified this period (critical ${m[2]}, warning ${m[3]}); see the Risk Alerts section`],
+    [/^本期未识别到重大财务风险$/, () => 'No material financial risks identified this period']
+];
+const BP_SUM = (s) => {
+    if (I18N.lang !== 'en' || s == null) return s;
+    const t = String(s);
+    for (const [re, fn] of BP_SUM_RULES) {
+        const m = t.match(re);
+        if (m) return fn(m);
+    }
+    return BP_KPI(t);
+};
+
+// 历史报告包标题（DB 存量中文）：HM 2025-11 月度 董事会报告包
+const BP_HIST = (s) => {
+    if (I18N.lang !== 'en' || s == null) return s;
+    return String(s)
+        .replace(/董事会报告包/g, 'Board Pack')
+        .replace(/半年度/g, 'Half-Year')
+        .replace(/月度/g, 'Monthly')
+        .replace(/季度/g, 'Quarterly')
+        .replace(/年度/g, 'Annual');
+};
+
 const BoardPackPage = {
     bu: State.bu_no,
     ym: State.YYYY_MM,
@@ -155,7 +191,7 @@ const BoardPackPage = {
         </div>`;
 
         const summaryHtml = `<ol style="margin:0;padding-left:20px;line-height:1.9;font-size:13px;color:#334155">
-            ${(pack.summary || []).map(l => `<li>${BP_ESC(BP_KPI(l))}</li>`).join('')}
+            ${(pack.summary || []).map(l => `<li>${BP_ESC(BP_SUM(l))}</li>`).join('')}
         </ol>`;
 
         const incomeRows = [
@@ -240,7 +276,10 @@ const BoardPackPage = {
             : `<ul style="margin:0;padding-left:20px;line-height:1.9;font-size:13px;color:#334155">
                 ${events.slice(0, 10).map(e => {
                     const lv = BP_LEVEL(e.level);
-                    return `<li><span style="color:${lv.color};font-weight:600">【${lv.text}】</span>${BP_ESC(BP_KPI(e.title))}${e.bu_no ? `（${BP_ESC(e.bu_no)}）` : ''}：${BP_ESC(BP_KPI(e.message || ''))}</li>`;
+                    const en = I18N.lang === 'en';
+                    const lvTag = en ? `[${lv.text}]` : `【${lv.text}】`;
+                    const buTag = e.bu_no ? (en ? ` (${BP_ESC(e.bu_no)}): ` : `（${BP_ESC(e.bu_no)}）：`) : '';
+                    return `<li><span style="color:${lv.color};font-weight:600">${lvTag}</span>${BP_ESC(BP_KPI(e.title))}${buTag}${BP_ESC(BP_KPI(e.message || ''))}</li>`;
                 }).join('')}
             </ul>`;
 
@@ -303,7 +342,7 @@ const BoardPackPage = {
                     <th style="width:100px">${BP_L('期间', '期間', 'Period')}</th><th style="width:160px">${BP_L('生成时间', '產生時間', 'Generated')}</th>
                     <th style="width:110px">${BP_L('操作者', '操作者', 'By')}</th><th style="width:200px">${BP_L('操作', '操作', 'Actions')}</th></tr></thead>
                 <tbody>${rows.map(r => `<tr>
-                    <td>${BP_ESC(r.title)}</td><td>${BP_ESC(BP_BU(r.bu_no))}</td>
+                    <td>${BP_ESC(BP_HIST(r.title))}</td><td>${BP_ESC(BP_BU(r.bu_no))}</td>
                     <td>${BP_ESC(r.period_type === 'quarter' ? r.YYYY_MM + ' Q' + Math.ceil(Number(String(r.YYYY_MM).slice(5, 7)) / 3) : r.YYYY_MM)}</td>
                     <td>${DateLocale.fmtDateTime(r.created_at)}</td>
                     <td>${BP_ESC(r.generated_by || '-')}</td>

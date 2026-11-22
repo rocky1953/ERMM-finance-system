@@ -142,7 +142,7 @@ const HrEff = {
                     const gap = r.headcount_gap;
                     const gapColor = gap == null ? '#7f8c8d' : (gap > 0 ? '#e67e22' : (gap < 0 ? '#27ae60' : '#7f8c8d'));
                     return `<tr>
-                        <td><b>${hrEsc(r.depart_name)}</b></td>
+                        <td><b>${hrEsc(I18N.deptName(r.depart_name))}</b></td>
                         <td style="text-align:right;">${r.plan_headcount || 0}</td>
                         <td style="text-align:right;">${r.actual_headcount == null ? '-' : r.actual_headcount}</td>
                         <td style="text-align:right;color:${gapColor};">${gap == null ? '-' : (gap > 0 ? '+' : '') + gap}</td>
@@ -230,7 +230,7 @@ const HrEff = {
             ON_TRACK: HE_L('达成', '達成', 'On Track'), WARNING: HE_L('警示', '警示', 'Warning'), LAGGING: HE_L('落后', '落後', 'Lagging'), PENDING: HE_L('未填报', '未填報', 'Pending')
         }[node.status] || (node.status || '-');
         const self = `<tr>
-            <td style="padding-left:${12 + depth * 22}px;">${depth ? '└ ' : ''}${hrEsc(node.objective_name)}</td>
+            <td style="padding-left:${12 + depth * 22}px;">${depth ? '└ ' : ''}${hrEsc(I18N.bscName(node.objective_name))}</td>
             <td>${levelLabel}</td>
             <td style="text-align:right;">${node.weight == null ? '-' : node.weight + '%'}</td>
             <td style="text-align:right;">${UI.fmt(node.target_value)}</td>

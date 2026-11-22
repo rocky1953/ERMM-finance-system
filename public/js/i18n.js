@@ -6791,3 +6791,67 @@ function tStatus(name) { return I18N.statusName(name); }
 
 // 後端告警文案片段翻譯（EN 模式生效，保留數字/BU/幣別插值）
 function fixAlert(s) { return I18N.fixAlert(s); }
+
+// ── BSC 目標名稱 / 指標 / 單位英文對照（DB 存量為中文）──
+const BSC_NAME_EN = {
+    '集团合并营业收入增长': 'Group consolidated revenue growth',
+    '集团毛利率提升': 'Group gross margin improvement',
+    '战略客户留存': 'Strategic customer retention',
+    '客户满意度提升': 'Customer satisfaction improvement',
+    '订单准时交付': 'On-time order delivery',
+    '质量不良率下降': 'Reduce quality defect rate',
+    '关键人才保留': 'Key talent retention',
+    '人才培养投入': 'Talent development investment',
+    '资金成本率下降': 'Reduce cost of capital',
+    '新客户开发': 'New customer acquisition',
+    '生产良率提升': 'Improve production yield',
+    '关键岗位到岗': 'Key position staffing',
+    '月度资金计划准确率': 'Monthly cash plan accuracy',
+    '重点客户回款达成': 'Key customer collection target',
+    '单位产品能耗下降': 'Reduce energy use per unit',
+    '毛利率改善': 'gross margin improvement',
+    '股东权益报酬率提升': 'ROE improvement',
+    '应收账款回收加速': 'faster AR collection',
+    '存货周转改善': 'inventory turnover improvement',
+    '短期偿债能力维持': 'maintain short-term solvency'
+};
+const BSC_METRIC_EN = {
+    '合并营业收入': 'Consolidated revenue',
+    '销售毛利率': 'Gross margin',
+    '战略客户留存率': 'Strategic customer retention rate',
+    '客户满意度': 'Customer satisfaction',
+    '订单准时交付率': 'On-time delivery rate',
+    '质量不良率': 'Quality defect rate',
+    '关键人才保留率': 'Key talent retention rate',
+    '人均培训时数': 'Training hours per capita',
+    '综合资金成本率': 'Blended cost of capital',
+    '新客户开发数': 'New customers acquired',
+    '生产良率': 'Production yield',
+    '关键岗位到岗率': 'Key position staffing rate',
+    '资金计划准确率': 'Cash plan accuracy',
+    '回款达成率': 'Collection achievement rate',
+    '单位能耗指数': 'Energy intensity index',
+    '应收账款周转天数': 'AR days',
+    '存货周转率': 'Inventory turnover',
+    '流动比率': 'Current ratio'
+};
+const BSC_UNIT_EN = { '万元': 'RMB 10k', '分': 'pts', '小时': 'hrs', '家': 'count', '指数': 'index', '天': 'days', '次': 'x', '倍': 'x' };
+
+I18N.bscName = function (n) {
+    const s = String(n == null ? '' : n);
+    if (I18N.lang !== 'en') return s;
+    if (BSC_NAME_EN[s]) return BSC_NAME_EN[s];
+    const m = /^(HM|HN|SZ) (.+)$/.exec(s);
+    if (m && BSC_NAME_EN[m[2]]) return `${m[1]} ${BSC_NAME_EN[m[2]]}`;
+    return s;
+};
+I18N.bscMetric = function (n) {
+    const s = String(n == null ? '' : n);
+    if (I18N.lang !== 'en') return s;
+    return BSC_METRIC_EN[s] || s;
+};
+I18N.bscUnit = function (u) {
+    const s = String(u == null ? '' : u);
+    if (I18N.lang !== 'en') return s;
+    return BSC_UNIT_EN[s] || s;
+};

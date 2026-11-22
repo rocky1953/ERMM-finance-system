@@ -11,23 +11,94 @@ function tcEsc(s) {
 const TC_L = (zh, tw, en) => ({ 'zh-CN': zh, 'zh-TW': tw, en }[I18N.lang] ?? zh);
 
 const TC_BUS = ['GROUP', 'HM', 'HN', 'SZ'];
+// 三语数组 + 渲染时取值，避免模块加载时把语言固定
 const TC_TAX_TYPES = {
-    VAT: TC_L('增值税', '增值稅', 'VAT'), SURCHARGE: TC_L('附加税费', '附加稅費', 'Surcharges'), IIT: TC_L('个人所得税', '個人所得稅', 'Individual Income Tax'),
-    CIT: TC_L('企业所得税', '企業所得稅', 'Corporate Income Tax'), STAMP_DUTY: TC_L('印花税', '印花稅', 'Stamp Duty'), OTHER: TC_L('其他税种', '其他稅種', 'Other Taxes')
+    VAT: ['增值税', '增值稅', 'VAT'], SURCHARGE: ['附加税费', '附加稅費', 'Surcharges'], IIT: ['个人所得税', '個人所得稅', 'Individual Income Tax'],
+    CIT: ['企业所得税', '企業所得稅', 'Corporate Income Tax'], STAMP_DUTY: ['印花税', '印花稅', 'Stamp Duty'], OTHER: ['其他税种', '其他稅種', 'Other Taxes']
 };
-const TC_CYCLES = { MONTHLY: TC_L('月度', '月度', 'Monthly'), QUARTERLY: TC_L('季度', '季度', 'Quarterly'), ANNUAL: TC_L('年度', '年度', 'Annual') };
+const TC_CYCLES = { MONTHLY: ['月度', '月度', 'Monthly'], QUARTERLY: ['季度', '季度', 'Quarterly'], ANNUAL: ['年度', '年度', 'Annual'] };
 const TC_FILING_STATUS = {
-    PENDING: { label: TC_L('待申报', '待申報', 'Pending'), color: '#f39c12' },
-    FILED: { label: TC_L('已申报', '已申報', 'Filed'), color: '#27ae60' },
-    EXEMPT: { label: TC_L('免申报', '免申報', 'Exempt'), color: '#95a5a6' },
-    OVERDUE: { label: TC_L('逾期', '逾期', 'Overdue'), color: '#e74c3c' }
+    PENDING: { label: ['待申报', '待申報', 'Pending'], color: '#f39c12' },
+    FILED: { label: ['已申报', '已申報', 'Filed'], color: '#27ae60' },
+    EXEMPT: { label: ['免申报', '免申報', 'Exempt'], color: '#95a5a6' },
+    OVERDUE: { label: ['逾期', '逾期', 'Overdue'], color: '#e74c3c' }
 };
+const TC_GRADE = {
+    A: ['优秀', '優秀', 'Excellent'], B: ['良好', '良好', 'Good'],
+    C: ['待改进', '待改進', 'Needs Improvement'], D: ['高风险', '高風險', 'High Risk'], '-': ['无数据', '無資料', 'No data']
+};
+
+const tcPick3 = (v, fallback) => Array.isArray(v) ? TC_L(v[0], v[1], v[2]) : (fallback !== undefined ? fallback : v);
+
+function tcGrade(g) {
+    return tcPick3(TC_GRADE[g], g || '-');
+}
+
+const TC_ALERT_SUG_EN = {
+    NO_FILING_CALENDAR: 'Click "Generate Filing Calendar" to create tasks for standard tax types and due dates.',
+    OVERDUE_FILING: 'File the overdue returns immediately, record the receipt number, and assess late fees and penalties.',
+    FILING_DUE_SOON: 'Complete tax calculations and withholding data checks early to avoid late filing.',
+    LATE_FILING: 'Review why the filing was late, document the reason and keep supporting evidence.',
+    OVERDUE_COMPLIANCE: 'Assign clear owners and track weekly; prioritize high-risk items.',
+    HIGH_RISK_OPEN: 'Complete the evidence chain first; register an exemption reason if it cannot be closed.',
+    REG_ACTION_PENDING: 'Assess impacts on filing basis, invoices and contract clauses, and assign owners.'
+};
+
+// 后端消息里夹带的税种名称需一并英译
+const TC_TAX_EN_TERMS = [
+    [/附加税费|附加稅費/g, 'Surcharges'],
+    [/企业所得税|企業所得稅/g, 'Corporate Income Tax'],
+    [/个人所得税|個人所得稅/g, 'Individual Income Tax'],
+    [/增值税|增值稅/g, 'VAT'],
+    [/印花税|印花稅/g, 'Stamp Duty'],
+    [/其他税种|其他稅種/g, 'Other Taxes']
+];
+const tcEnTerms = (s) => TC_TAX_EN_TERMS.reduce((acc, [re, en]) => acc.replace(re, en), String(s || ''));
+
+function tcAlertEn(a) {
+    const m = String(a.message || '');
+    let out = m;
+    switch (a.code) {
+        case 'NO_FILING_CALENDAR':
+            out = m.replace(/^全部范围/, 'All scopes')
+                .replace(/^(.+) 尚未生成 (\d{4}) 年度申报日历$/, 'No $2 filing calendar has been generated for $1');
+            break;
+        case 'OVERDUE_FILING':
+            out = m.replace(/(\d+) 项申报逾期，最早为 (.+)（截止 (.+)）/, '$1 filing(s) overdue; earliest is $2 (due $3)');
+            break;
+        case 'FILING_DUE_SOON':
+            out = m.replace(/(\d+) 天内有 (\d+) 项申报到期/, '$2 filing(s) due within $1 days');
+            break;
+        case 'LATE_FILING':
+            out = m.replace(/有 (\d+) 项申报迟于截止日完成/, '$1 filing(s) completed after the due date');
+            break;
+        case 'OVERDUE_COMPLIANCE':
+            out = m.replace(/有 (\d+) 项合规事项已逾期未完成/, '$1 compliance item(s) overdue and still open');
+            break;
+        case 'HIGH_RISK_OPEN':
+            out = m.replace(/有 (\d+) 项高风险合规事项仍未完成：.+/, '$1 high-risk compliance item(s) still open — see the item list below.');
+            break;
+        case 'REG_ACTION_PENDING':
+            out = m.replace(/有 (\d+) 项法规政策待评估或待落实/, '$1 regulation(s) pending evaluation or implementation');
+            break;
+        default:
+            out = I18N.fixAlert(m);
+    }
+    return tcEnTerms(out);
+}
+
+function tcAlertText(a) {
+    if (I18N.lang === 'en') {
+        return { message: tcAlertEn(a), suggestion: TC_ALERT_SUG_EN[a.code] || I18N.fixAlert(a.suggestion || '') };
+    }
+    return { message: I18N.fixAlert(a.message), suggestion: I18N.fixAlert(a.suggestion || '') };
+}
 const TC_CATEGORIES = {
-    INVOICE: TC_L('发票管理', '發票管理', 'Invoice Management'), CONTRACT: TC_L('合同与备案', '合同與備案', 'Contract & Filing'), ARCHIVE: TC_L('税务档案', '稅務檔案', 'Tax Archive'),
-    RELATED_PARTY: TC_L('关联交易/转让定价', '關聯交易/轉讓定價', 'Related-Party / TP'), PREFERENCE: TC_L('税收优惠备案', '稅收優惠備案', 'Incentive Filing'),
-    REGISTRATION: TC_L('税务登记/变更', '稅務登記/變更', 'Tax Registration/Change'), OTHER: TC_L('其他', '其他', 'Other')
+    INVOICE: ['发票管理', '發票管理', 'Invoice Management'], CONTRACT: ['合同与备案', '合同與備案', 'Contract & Filing'], ARCHIVE: ['税务档案', '稅務檔案', 'Tax Archive'],
+    RELATED_PARTY: ['关联交易/转让定价', '關聯交易/轉讓定價', 'Related-Party / TP'], PREFERENCE: ['税收优惠备案', '稅收優惠備案', 'Incentive Filing'],
+    REGISTRATION: ['税务登记/变更', '稅務登記/變更', 'Tax Registration/Change'], OTHER: ['其他', '其他', 'Other']
 };
-const TC_FREQUENCIES = { MONTHLY: TC_L('月度', '月度', 'Monthly'), QUARTERLY: TC_L('季度', '季度', 'Quarterly'), ANNUAL: TC_L('年度', '年度', 'Annual'), EVENT: TC_L('按事项', '按事項', 'Per Event') };
+const TC_FREQUENCIES = { MONTHLY: ['月度', '月度', 'Monthly'], QUARTERLY: ['季度', '季度', 'Quarterly'], ANNUAL: ['年度', '年度', 'Annual'], EVENT: ['按事项', '按事項', 'Per Event'] };
 const TC_ITEM_STATUS = {
     NOT_STARTED: { label: TC_L('未开始', '未開始', 'Not Started'), color: '#95a5a6' },
     IN_PROGRESS: { label: TC_L('进行中', '進行中', 'In Progress'), color: '#2980b9' },
@@ -147,7 +218,8 @@ const TaxCompliance = {
     },
 
     filingStatus(f) {
-        const s = TC_FILING_STATUS[f.status] || { label: f.status, color: '#95a5a6' };
+        const st = TC_FILING_STATUS[f.status];
+        const s = st ? { label: tcPick3(st.label), color: st.color } : { label: f.status, color: '#95a5a6' };
         if (f.late) return `<span style="color:#e67e22;font-weight:600;">● ${tcEsc(s.label)}${TC_L('（迟报）', '（遲報）', ' (late)')}</span>`;
         return this.badge(s.label, s.color);
     },
@@ -159,7 +231,7 @@ const TaxCompliance = {
         const scoreColor = s.value == null ? '#95a5a6'
             : (s.value >= 90 ? '#27ae60' : s.value >= 80 ? '#2980b9' : s.value >= 70 ? '#f39c12' : '#e74c3c');
         const cards = [
-            [TC_L('合规评分', '合規評分', 'Compliance Score'), s.value == null ? '-' : UI.fmt(s.value, 1), s.grade && s.grade !== '-' ? `${TC_L('等级', '等級', 'Grade')} ${s.grade} · ${s.grade_label}` : TC_L('无数据', '無資料', 'No data'), scoreColor],
+            [TC_L('合规评分', '合規評分', 'Compliance Score'), s.value == null ? '-' : UI.fmt(s.value, 1), s.grade && s.grade !== '-' ? `${TC_L('等级', '等級', 'Grade')} ${s.grade} · ${tcGrade(s.grade)}` : TC_L('无数据', '無資料', 'No data'), scoreColor],
             [TC_L('申报及时率', '申報及時率', 'On-time Filing Rate'), this.pct(k.on_time_rate), `${TC_L('已申报', '已申報', 'Filed')} ${k.filing_filed || 0} / ${k.filing_total || 0} ${TC_L('项', '項', 'items')}`, '#2980b9'],
             [TC_L('逾期申报', '逾期申報', 'Overdue Filings'), `${k.filing_overdue || 0} ${TC_L('项', '項', 'items')}`, `${TC_L('7 天内到期', '7 天內到期', 'Due in 7 days:')} ${k.filing_due_soon || 0}${TC_L(' 项', ' 項', '')}`, (k.filing_overdue ? '#e74c3c' : '#27ae60')],
             [TC_L('合规事项完成率', '合規事項完成率', 'Item Completion Rate'), this.pct(k.completion_rate), `${TC_L('已完成', '已完成', 'Done')} ${k.item_done || 0} / ${k.item_total || 0} ${TC_L('项', '項', 'items')}`, '#8e44ad'],
@@ -184,9 +256,10 @@ const TaxCompliance = {
         el.innerHTML = list.map(a => {
             const color = a.level === 'danger' ? '#e74c3c' : '#f39c12';
             const bg = a.level === 'danger' ? '#fdedec' : '#fef5e7';
+            const txt = tcAlertText(a);
             return `<div style="background:${bg};border-left:4px solid ${color};padding:10px 12px;border-radius:6px;margin-bottom:8px;">
-                <div style="font-size:13px;font-weight:600;color:${color};">${tcEsc(I18N.fixAlert(a.message))}</div>
-                <div style="font-size:12px;color:#555;margin-top:2px;">💡 ${tcEsc(I18N.fixAlert(a.suggestion || ''))}</div>
+                <div style="font-size:13px;font-weight:600;color:${color};">${tcEsc(txt.message)}</div>
+                <div style="font-size:12px;color:#555;margin-top:2px;">💡 ${tcEsc(txt.suggestion)}</div>
             </div>`;
         }).join('');
     },
@@ -209,7 +282,7 @@ const TaxCompliance = {
                 <tbody>
                     ${rows.slice(0, 8).map(f => `<tr>
                         <td style="${TC_TD}">${tcEsc(f.tax_period || '-')}</td>
-                        <td style="${TC_TD}">${tcEsc(f.tax_type_name)}${f.bu_no ? ` · ${tcEsc(f.bu_no)}` : ''}</td>
+                        <td style="${TC_TD}">${tcEsc(tcPick3(TC_TAX_TYPES[f.tax_type], f.tax_type_name))}${f.bu_no ? ` · ${tcEsc(f.bu_no)}` : ''}</td>
                         <td style="${TC_TD}">${UI.fmtDate(f.due_date)}</td>
                         <td style="${TC_TD}">${tcEsc(f.owner_id || '-')}</td>
                     </tr>`).join('')}
@@ -272,7 +345,7 @@ const TaxCompliance = {
                     ${rows.map(f => `<tr>
                         ${showBu ? `<td style="${TC_TD}">${tcEsc(f.bu_no)}</td>` : ''}
                         <td style="${TC_TD}">${tcEsc(f.tax_period || '-')}</td>
-                        <td style="${TC_TD}">${tcEsc(f.tax_type_name)}</td>
+                        <td style="${TC_TD}">${tcEsc(tcPick3(TC_TAX_TYPES[f.tax_type], f.tax_type_name))}</td>
                         <td style="${TC_TD}">${tcEsc(f.cycle_name)}</td>
                         <td style="${TC_TD}">${UI.fmtDate(f.due_date)}</td>
                         <td style="${TC_TD}">${f.filed_date ? UI.fmtDate(f.filed_date) : '-'}</td>
@@ -388,8 +461,8 @@ const TaxCompliance = {
                 <label>${TC_L('公司别', '公司別', 'Company')}<select id="tcFBu" class="form-control">${TC_BUS.map(b => `<option value="${b}" ${b === bu ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
                 <label>${TC_L('纳税年度', '納稅年度', 'Tax Year')}<input id="tcFYear" class="form-control" value="${row ? row.tax_year : this.year}"></label>
                 <label>${TC_L('所属期', '所屬期', 'Period')}<input id="tcFPeriod" type="month" class="form-control" value="${row ? row.tax_period : `${this.year}-12`}"></label>
-                <label>${TC_L('税种', '稅種', 'Tax Type')}<select id="tcFType" class="form-control">${Object.entries(TC_TAX_TYPES).map(([k, v]) => `<option value="${k}" ${row && row.tax_type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-                <label>${TC_L('申报周期', '申報週期', 'Filing Cycle')}<select id="tcFCycle" class="form-control">${Object.entries(TC_CYCLES).map(([k, v]) => `<option value="${k}" ${row && row.filing_cycle === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+                <label>${TC_L('税种', '稅種', 'Tax Type')}<select id="tcFType" class="form-control">${Object.entries(TC_TAX_TYPES).map(([k, v]) => `<option value="${k}" ${row && row.tax_type === k ? 'selected' : ''}>${tcPick3(v)}</option>`).join('')}</select></label>
+                <label>${TC_L('申报周期', '申報週期', 'Filing Cycle')}<select id="tcFCycle" class="form-control">${Object.entries(TC_CYCLES).map(([k, v]) => `<option value="${k}" ${row && row.filing_cycle === k ? 'selected' : ''}>${tcPick3(v)}</option>`).join('')}</select></label>
                 <label>${TC_L('截止日', '截止日', 'Due Date')}<input id="tcFDue" type="date" class="form-control" value="${row ? row.due_date : `${this.year}-12-15`}"></label>
                 <label>${TC_L('申报状态', '申報狀態', 'Filing Status')}<select id="tcFStatus" class="form-control">
                     <option value="PENDING" ${!row || row.status === 'PENDING' ? 'selected' : ''}>${TC_L('待申报', '待申報', 'Pending')}</option>
@@ -470,7 +543,7 @@ const TaxCompliance = {
     editItem(uid) {
         const row = uid ? (this.data.items || []).find(i => i.uid === uid) : null;
         const bu = row ? row.bu_no : (this.bu === 'ALL' || this.bu === 'GROUP' ? 'HM' : this.bu);
-        const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${v.label || v}</option>`).join('');
+        const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${Array.isArray(v) ? tcPick3(v) : (v.label || v)}</option>`).join('');
         UI.modal(row ? TC_L('编辑合规事项', '編輯合規事項', 'Edit Compliance Item') : TC_L('新增合规事项', '新增合規事項', 'New Compliance Item'), `
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <label>${TC_L('公司别', '公司別', 'Company')}<select id="tcIBu" class="form-control">${TC_BUS.map(b => `<option value="${b}" ${b === bu ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
@@ -530,7 +603,7 @@ const TaxCompliance = {
     // ============ 法规库 ============
     editReg(uid) {
         const row = uid ? (this.data.regulations || []).find(r => r.uid === uid) : null;
-        const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${v.label || v}</option>`).join('');
+        const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${Array.isArray(v) ? tcPick3(v) : (v.label || v)}</option>`).join('');
         UI.modal(row ? TC_L('编辑法规', '編輯法規', 'Edit Regulation') : TC_L('新增法规', '新增法規', 'New Regulation'), `
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <label>${TC_L('法规文号', '法規文號', 'Reg. No.')}<input id="tcRCode" class="form-control" value="${row ? tcEsc(row.reg_code || '') : ''}"></label>

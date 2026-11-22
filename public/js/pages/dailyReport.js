@@ -108,6 +108,7 @@
                             <option value="NOUSE" ${this.filters.status1 === 'NOUSE' ? 'selected' : ''}>${t('dr.status.nouse')}</option>
                         </select></label>
                         <button class="btn btn-primary" onclick="DRApp.applyFilter()">🔍 ${t('dr.btn.query')}</button>
+                        <button class="btn" onclick="DRApp.showHelp()">📖 ${t('dr.btn.guide')}</button>
                     </div>
                     <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:6px;">
                         <button class="btn btn-success" onclick="DRApp.openForm()">➕ ${t('dr.btn.add')}</button>
@@ -575,6 +576,115 @@
             this.renderForm(reportDate || m.report_date, m, got.data.lock);
             const hint = document.getElementById('drFormHint');
             if (hint) hint.textContent = 'ID #' + m.id;
+        },
+
+        // 全功能操作说明（列表页工具栏入口）
+        showHelp() {
+            const HL = (zh, tw, en) => ({ 'zh-CN': zh, 'zh-TW': tw, en }[I18N.lang] ?? zh);
+            const S = (icon, title, body) => `<div style="margin-bottom:13px;"><div style="font-weight:700;color:#1a5276;">${icon} ${title}</div><div style="line-height:1.85;margin-top:2px;">${body}</div></div>`;
+            const U = (a) => `<ul style="margin:4px 0 0 18px;">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+            const html = `
+                ${S('🗂️', HL('1. 查询与列表', '1. 查詢與列表', '1. Query & list'), U([
+                    HL('筛选：年度、月份、部门、撰写人、日期区间、状态（USE 计入人效 / NOUSE 不计入）。',
+                        '篩選：年度、月份、部門、撰寫人、日期區間、狀態（USE 計入人效 / NOUSE 不計入）。',
+                        'Filters: year, month, department, writer, date range, status (USE = counted in efficiency, NOUSE = excluded).'),
+                    HL('点「查询」刷新；列表按日期倒序，右上显示总笔数与分页。',
+                        '點「查詢」刷新；列表按日期倒序，右上顯示總筆數與分頁。',
+                        'Click Query to refresh. Rows are sorted by date (newest first); total count and paging are shown.'),
+                    HL('每行「✏️」编辑、「🗑」删除；已锁定的记录不可删除。',
+                        '每行「✏️」編輯、「🗑」刪除；已鎖定的記錄不可刪除。',
+                        'Use ✏️ to edit and 🗑 to delete. Locked rows cannot be deleted.')
+                ]))}
+                ${S('➕', HL('2. 新增 / 编辑日报', '2. 新增 / 編輯日報', '2. Add / edit a report'), U([
+                    HL('选择日期后，可添加多条工时明细：项目、起止时间、工作类型、时数、客户、事项。',
+                        '選擇日期後，可新增多筆工時明細：專案、起止時間、工作類型、時數、客戶、事項。',
+                        'Pick a date, then add detail rows: project, from–to time, work type, hours, client, items.'),
+                    HL('时数按 0.25 小时为单位；底部自动合计总工时。',
+                        '時數以 0.25 小時為單位；底部自動合計總工時。',
+                        'Hours use 0.25-hour increments; total hours are summed automatically.'),
+                    HL('另填「当日【延误】事情」与「目前【仍未解决】问题」，点「保存」提交。',
+                        '另填「當日【延誤】事情」與「目前【仍未解決】問題」，點「保存」提交。',
+                        'Fill in "Delayed today" and "Still unresolved", then click Save.'),
+                    HL('表单内「📖 操作说明」含工时填写规则与错误示例。',
+                        '表單內「📖 操作說明」含工時填寫規則與錯誤範例。',
+                        'The in-form "📖 Instructions" explains hour-entry rules and common mistakes.')
+                ]))}
+                ${S('📊', HL('3. 时间分类 / 客户类别 / 生命平衡轮', '3. 時間分類 / 客戶類別 / 生命平衡輪', '3. Time / client / life-wheel analysis'), U([
+                    HL('时间分类：按工作类型统计工时占比，识别时间投向。',
+                        '時間分類：依工作類型統計工時佔比，辨識時間投向。',
+                        'Time split: hours by work type, showing where time is spent.'),
+                    HL('客户类别：按客户/项目统计投入工时，用于评估服务成本。',
+                        '客戶類別：依客戶/專案統計投入工時，用於評估服務成本。',
+                        'Client split: hours by client/project, useful for service-cost review.'),
+                    HL('生命平衡轮：把工作类型映射到八大领域，检视工作与生活平衡。',
+                        '生命平衡輪：將工作類型映射到八大領域，檢視工作與生活平衡。',
+                        'Life wheel: maps work types to eight life domains to check balance.')
+                ]))}
+                ${S('📝', HL('4. 签核锁定', '4. 簽核鎖定', '4. Sign-off & lock'), U([
+                    HL('选择年月后查询，勾选人员点「锁定勾选」或点「全部锁定」。',
+                        '選擇年月後查詢，勾選人員點「鎖定勾選」或點「全部鎖定」。',
+                        'Select year/month, then lock selected people or all people.'),
+                    HL('锁定后该月日报不可新增、编辑、删除；解锁后恢复。',
+                        '鎖定後該月日報不可新增、編輯、刪除；解鎖後恢復。',
+                        'Locked months become read-only (no add/edit/delete) until unlocked.')
+                ]))}
+                ${S('📜', HL('5. 审计日志', '5. 稽核日誌', '5. Audit log'), U([
+                    HL('查看日报的新增、修改、删除记录，含操作人、时间与字段变更。',
+                        '查看日報的新增、修改、刪除記錄，含操作人、時間與欄位變更。',
+                        'Shows create/update/delete events with operator, time and field changes.')
+                ]))}
+                ${S('⏱️', HL('6. 提交及时率', '6. 提交及時率', '6. Submission timeliness'), U([
+                    HL('按月统计每人是否按时提交日报，用于考勤与纪律管理。',
+                        '按月統計每人是否按時提交日報，用於考勤與紀律管理。',
+                        'Monthly view of who submitted reports on time, for discipline and attendance.')
+                ]))}
+                ${S('📋', HL('7. 月度绩效汇总', '7. 月度績效彙總', '7. Monthly performance summary'), U([
+                    HL('按月汇总每人的总工时、明细笔数与绩效数据，可导出。',
+                        '按月彙總每人的總工時、明細筆數與績效數據，可匯出。',
+                        'Monthly totals per person (hours, detail count, performance), exportable.')
+                ]))}
+                ${S('🎯', HL('8. 目标设定', '8. 目標設定', '8. Target setting'), U([
+                    HL('阈值模式：设定每人每月最低工时等门槛。',
+                        '閾值模式：設定每人每月最低工時等門檻。',
+                        'Threshold mode: set minimum monthly hours per person.'),
+                    HL('OKR 模式：设定目标与关键结果，并维护多人的 OKR。',
+                        'OKR 模式：設定目標與關鍵結果，並維護多人的 OKR。',
+                        'OKR mode: define objectives and key results for multiple people.')
+                ]))}
+                ${S('📈', HL('9. 人效仪表盘', '9. 人效儀表板', '9. Efficiency dashboard'), U([
+                    HL('按月查看人效指标、部门对比与趋势。',
+                        '按月查看人效指標、部門對比與趨勢。',
+                        'Monthly efficiency metrics, department comparison and trends.')
+                ]))}
+                ${S('🔮', HL('10. 趋势预测', '10. 趨勢預測', '10. Forecast'), U([
+                    HL('选择目标月份、范围（部门/公司）、指标与算法（WMA+线性回归）进行预测。',
+                        '選擇目標月份、範圍（部門/公司）、指標與演算法（WMA+線性回歸）進行預測。',
+                        'Choose target month, scope, metric and algorithm (WMA + linear regression).')
+                ]))}
+                ${S('📑', HL('11. 月度经营+人效报告', '11. 月度經營+人效報告', '11. Monthly ops + efficiency report'), U([
+                    HL('按月生成经营与人效合并报告，可预览与导出。',
+                        '按月生成經營與人效合併報告，可預覽與匯出。',
+                        'Generates a combined operations and efficiency report for the month, preview and export.')
+                ]))}
+                ${S('🏆', HL('12. 年度绩效', '12. 年度績效', '12. Annual review'), U([
+                    HL('按年度、评级（S/A/B/C）、部门查询年度绩效结果。',
+                        '按年度、評級（S/A/B/C）、部門查詢年度績效結果。',
+                        'Query annual results by year, grade (S/A/B/C) and department.')
+                ]))}
+                ${S('⚙️', HL('13. 状态与权限', '13. 狀態與權限', '13. Status & permissions'), U([
+                    HL('USE / NOUSE 决定该笔日报是否计入人效统计。',
+                        'USE / NOUSE 決定該筆日報是否計入人效統計。',
+                        'USE / NOUSE determines whether a report counts toward efficiency.'),
+                    HL('部门、撰写人、签核、审计等管理按钮仅主管可见。',
+                        '部門、撰寫人、簽核、稽核等管理按鈕僅主管可見。',
+                        'Department, writer, sign-off and audit controls are manager-only.')
+                ]))}
+                <div style="margin-top:6px;padding:8px 10px;background:#fdf2e9;border-left:3px solid #e67e22;">
+                    ${HL('提示：所有统计按「状态 USE + 未锁定」口径计算；若数字异常，先确认是否有 NOUSE 或锁定记录。',
+                        '提示：所有統計按「狀態 USE + 未鎖定」口徑計算；若數字異常，先確認是否有 NOUSE 或鎖定記錄。',
+                        'Tip: all statistics use USE + unlocked records. If numbers look off, check for NOUSE or locked rows first.')}
+                </div>`;
+            UI.modal(`📖 ${t('dr.btn.guide')}`, `<div style="max-height:68vh;overflow:auto;font-size:0.94em;">${html}</div>`);
         },
 
         showGuide() {

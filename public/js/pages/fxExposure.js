@@ -62,6 +62,7 @@ registerPage('fxExposure', async (c) => {
                 <input id="fxMonth" type="month" class="form-control" style="width:150px;" onchange="Fx.reload()">
                 <button class="btn btn-outline" onclick="Fx.sync()">🔄 ${FX_L('同步敞口', '同步敞口', 'Sync Exposure')}</button>
                 <button class="btn btn-warning" onclick="Fx.scan()">⚠️ ${FX_L('生成风险预警', '產生風險預警', 'Generate Risk Alerts')}</button>
+                <button class="btn btn-outline" onclick="Fx.showHelp()">📖 ${FX_L('操作说明', '操作說明', 'How to Use')}</button>
                 <button class="btn btn-success" onclick="Fx.load()">${FX_L('刷新', '重新整理', 'Refresh')}</button>
             </div>
         </div>
@@ -394,5 +395,103 @@ const Fx = {
                 : (I18N.fixAlert(d.message) || FX_L('当前无风险项', '目前無風險項', 'No risk items')), d.created ? 'warning' : 'info');
             await this.load();
         } catch (e) { UI.toast(e.message, 'error'); }
+    },
+
+    showHelp() {
+        const L = FX_L;
+        const sec = (icon, title, items) => `
+            <div style="margin-bottom:16px;">
+                <div style="font-size:15px;font-weight:700;color:#1f2d3d;margin-bottom:6px;">${icon} ${title}</div>
+                <ul style="margin:0 0 0 18px;padding:0;color:#334e68;font-size:13px;line-height:1.85;">${items.map(x => `<li style="margin:3px 0;">${x}</li>`).join('')}</ul>
+            </div>`;
+        const intro = L(
+            '本页用于管理外币敞口与对冲：先把各币别的应收、应付、借款、现金折算为人民币，再评估净敞口与对冲覆盖率，并对超限情况生成预警。',
+            '本頁用於管理外幣敞口與對沖：先把各幣別的應收、應付、借款、現金折算為人民幣，再評估淨敞口與對沖覆蓋率，並對超限情況產生預警。',
+            'This page manages FX exposure and hedging: convert foreign-currency AR/AP/loans/cash into RMB, evaluate net exposure and hedge coverage, and raise alerts when limits are breached.');
+
+        const body = `
+        <div style="max-height:64vh;overflow:auto;padding-right:6px;line-height:1.7;">
+            <p style="margin-top:0;color:#52606d;font-size:13px;">${intro}</p>
+            ${sec('📌', L('核心概念', '核心概念', 'Key Concepts'), [
+                L('汇率敞口：以外币计价的资产或负债，因汇率变动可能产生的损益，页面统一折算为 RMB。',
+                  '匯率敞口：以外幣計價的資產或負債，因匯率變動可能產生的損益，頁面統一折算為 RMB。',
+                  'FX exposure: foreign-currency assets or liabilities whose value may change with exchange rates; all amounts are converted to RMB.'),
+                L('净敞口 = 应收 + 现金 + 其他 − 应付 − 借款。正数为净多头（RMB 贬值受益），负数为净空头。',
+                  '淨敞口 = 應收 + 現金 + 其他 − 應付 − 借款。正數為淨多頭（RMB 貶值受益），負數為淨空頭。',
+                  'Net exposure = AR + Cash + Other − AP − Loans. Positive means net long (benefits when RMB weakens); negative means net short.'),
+                L('对冲：用远期、互换或期权锁定未来汇率；覆盖率 = 已对冲金额 ÷ 敞口总额。',
+                  '對沖：用遠期、互換或期權鎖定未來匯率；覆蓋率 = 已對沖金額 ÷ 敞口總額。',
+                  'Hedging: lock future rates with forwards, swaps or options; coverage = hedged amount ÷ gross exposure.'),
+                L('预警条件：|净敞口| 超过 5,000,000 RMB，或对冲覆盖率低于 80%。',
+                  '預警條件：|淨敞口| 超過 5,000,000 RMB，或對沖覆蓋率低於 80%。',
+                  'Alert when |net exposure| exceeds RMB 5,000,000, or hedge coverage falls below 80%.')
+            ])}
+            ${sec('🧭', L('操作步骤', '操作步驟', 'Steps'), [
+                L('选择公司别与月份（默认带出最新有数据的月份）。',
+                  '選擇公司別與月份（預設帶出最新有資料的月份）。',
+                  'Choose the company and month (defaults to the latest month with data).'),
+                L('点「🔄 同步敞口」：从「应付明细」与「银行贷款」自动生成敞口；手工录入的敞口不会被覆盖。',
+                  '點「🔄 同步敞口」：從「應付明細」與「銀行貸款」自動產生敞口；手工錄入的敞口不會被覆蓋。',
+                  'Click Sync Exposure: generate exposure from open payables and active bank loans. Manually entered items are preserved.'),
+                L('点「+ 新增敞口」补充外币应收 / 现金 / 其他：类型、币别、原币金额、折算汇率、交易对手、到期日。',
+                  '點「+ 新增敞口」補充外幣應收 / 現金 / 其他：類型、幣別、原幣金額、折算匯率、交易對手、到期日。',
+                  'Click New Exposure to add foreign-currency AR / cash / other: type, currency, original amount, rate, counterparty, due date.'),
+                L('点「+ 新增对冲」登记合约：工具（远期 / 互换 / 期权）、金额、汇率、到期日、状态。',
+                  '點「+ 新增對沖」登記合約：工具（遠期 / 互換 / 期權）、金額、匯率、到期日、狀態。',
+                  'Click New Hedge to register a contract: instrument (forward / swap / option), amount, rate, maturity, status.'),
+                L('点「⚠️ 生成风险预警」：净敞口或覆盖率超限时生成预警，并进入预警中心。',
+                  '點「⚠️ 產生風險預警」：淨敞口或覆蓋率超限時產生預警，並進入預警中心。',
+                  'Click Generate Risk Alerts: creates alerts when net exposure or coverage breaches the limits.'),
+                L('在「币别敞口汇总」核对各币别净敞口、已对冲与对冲后净敞口。',
+                  '在「幣別敞口彙總」核對各幣別淨敞口、已對沖與對沖後淨敞口。',
+                  'Review exposure by currency: net exposure, hedged amount and net after hedge.'),
+                L('在「敞口明细」「对冲合约」中编辑或删除；合约到期后把状态改为「已交割」。',
+                  '在「敞口明細」「對沖合約」中編輯或刪除；合約到期後把狀態改為「已交割」。',
+                  'Edit or delete items and contracts; mark settled contracts as Settled after maturity.'),
+                L('点「刷新」重新取数；若某币别缺当月汇率，顶部会提示实际采用的月份。',
+                  '點「重新整理」重新取數；若某幣別缺當月匯率，頂部會提示實際採用的月份。',
+                  'Click Refresh to reload; if a monthly rate is missing, a notice shows which month was used instead.')
+            ])}
+            ${sec('📊', L('指标与阈值', '指標與閾值', 'Metrics & Thresholds'), [
+                L('敞口总额：所有敞口折合 RMB 的合计。',
+                  '敞口總額：所有敞口折合 RMB 的合計。',
+                  'Gross exposure: total of all exposure items in RMB.'),
+                L('已对冲：状态为「有效」的对冲合约金额合计。',
+                  '已對沖：狀態為「有效」的對沖合約金額合計。',
+                  'Hedged: sum of hedge contracts in Active status.'),
+                L('覆盖率：已对冲 ÷ 敞口总额 × 100%，达到 80% 显示绿色。',
+                  '覆蓋率：已對沖 ÷ 敞口總額 × 100%，達到 80% 顯示綠色。',
+                  'Coverage: hedged ÷ gross exposure × 100%; green when ≥ 80%.'),
+                L('对冲后净敞口：净敞口 − 已对冲，越接近 0 表示汇率风险越低。',
+                  '對沖後淨敞口：淨敞口 − 已對沖，越接近 0 表示匯率風險越低。',
+                  'Net after hedge: net exposure − hedged; closer to 0 means lower FX risk.'),
+                L('风险提示：当前触发的预警条数，点击「生成风险预警」时写入预警中心。',
+                  '風險提示：目前觸發的預警條數，點「產生風險預警」時寫入預警中心。',
+                  'Risk alerts: number of triggered alerts, written to the alert center when you generate them.')
+            ])}
+            ${sec('❓', L('常见问题', '常見問題', 'FAQ'), [
+                L('覆盖率为 0：尚未登记状态为「有效」的对冲合约。',
+                  '覆蓋率為 0：尚未登記狀態為「有效」的對沖合約。',
+                  'Coverage is 0: no Active hedge contract has been registered.'),
+                L('净敞口为负：以外币应付或借款为主，属净空头，RMB 升值时受益、贬值时受损。',
+                  '淨敞口為負：以外幣應付或借款為主，屬淨空頭，RMB 升值時受益、貶值時受損。',
+                  'Negative net exposure: mainly foreign-currency payables or loans (net short); benefits when RMB strengthens.'),
+                L('重复点「同步敞口」不会重复：同步会先清除该公司该月的自动来源数据再重建，手工数据保留。',
+                  '重複點「同步敞口」不會重複：同步會先清除該公司該月的自動來源資料再重建，手工資料保留。',
+                  'Clicking Sync repeatedly is safe: auto-sourced rows for that company/month are rebuilt; manual rows are kept.'),
+                L('汇率不正确：检查汇率主档或该月汇率；缺失时系统沿用最近月份并提示。',
+                  '匯率不正確：檢查匯率主檔或該月匯率；缺失時系統沿用最近月份並提示。',
+                  'Wrong rate: check the rate master or that month; if missing, the latest month is used with a notice.'),
+                L('应收敞口为何要手工：发票明细没有币别栏，系统无法自动折算，需手动登记。',
+                  '應收敞口為何要手工：發票明細沒有幣別欄，系統無法自動折算，需手動登記。',
+                  'Why manual AR: invoice lines have no currency field, so AR exposure is entered manually.')
+            ])}
+        </div>`;
+
+        UI.modal(
+            `📖 ${L('操作说明', '操作說明', 'How to Use')} · ${L('汇率敞口/对冲', '匯率敞口/對沖', 'FX Exposure & Hedging')}`,
+            body,
+            `<button class="btn" onclick="UI.closeModal()">${L('关闭', '關閉', 'Close')}</button>`
+        );
     }
 };

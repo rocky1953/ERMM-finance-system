@@ -14,6 +14,89 @@ function taxYmDash() {
     return (State.YYYY_MM && /^\d{4}-\d{2}$/.test(State.YYYY_MM)) ? State.YYYY_MM : '2025-12';
 }
 
+// 後端訊息為中文；英文介面在展示層轉譯（不改後端回傳）
+const TAX_MSG_EN = {
+    '增值稅算稅完成': 'VAT calculated',
+    '增值稅申報已提交': 'VAT filing submitted',
+    '年度匯算算稅完成': 'CIT annual settlement calculated',
+    '企業所得稅年度匯算已提交': 'CIT annual settlement submitted',
+    '個人所得稅算稅完成': 'IIT calculated',
+    '個人所得稅扣繳申報已提交': 'IIT withholding submitted',
+    '年終獎錄入': 'Annual bonus entries',
+    '年終獎已保存': 'Annual bonus saved',
+    '年終獎計算完成': 'Annual bonus tax calculated',
+    '已刪除': 'Deleted',
+    '未找到': 'Not found',
+    '增值稅錄入資料': 'VAT input data',
+    '增值稅錄入已儲存': 'VAT input saved',
+    '薪資錄入明細': 'Payroll details',
+    '薪資明細已儲存': 'Payroll details saved',
+    '薪資明細已刪除': 'Payroll details deleted'
+};
+const TAX_MSG_RULES = [
+    [/^taxPeriod 必填，格式 YYYYMM$/, 'taxPeriod is required (format YYYYMM)'],
+    [/^taxPeriod 必須是 6 位數 YYYYMM$/, 'taxPeriod must be a 6-digit YYYYMM'],
+    [/^taxPeriod 必須是 YYYYMM$/, 'taxPeriod must be YYYYMM'],
+    [/^taxpayerType 必填，1=.*$/, 'taxpayerType is required (1 = general taxpayer / 2 = small-scale taxpayer)'],
+    [/^taxpayerType (必須是|只能是) 1 或 2$/, 'taxpayerType must be 1 or 2'],
+    [/^filingCycle 只能是 MONTHLY 或 QUARTERLY$/, 'filingCycle must be MONTHLY or QUARTERLY'],
+    [/^一般納稅人應按月申報，不支援按季申報$/, 'General taxpayers must file monthly; quarterly filing is not supported'],
+    [/^按季申報的 taxPeriod 必須是季度末月（03\/06\/09\/12）$/, 'Quarterly taxPeriod must be a quarter-end month (03/06/09/12)'],
+    [/^無法確定 bu_no，.*$/, 'Unable to determine bu_no; provide bu_no in the request or log in with a BU context'],
+    [/^無法確定 bu_no$/, 'Unable to determine bu_no'],
+    [/^bu_no 必填$/, 'bu_no is required'],
+    [/^bu_no\/taxYear 必填$/, 'bu_no and taxYear are required'],
+    [/^bu_no 與 taxYear\(YYYY\) 必填$/, 'bu_no and taxYear (YYYY) are required'],
+    [/^找不到申報草稿\s*(.*)$/, m => `VAT filing draft not found ${m[1]}`.trim()],
+    [/^找不到年度匯算\s*(.*)$/, m => `CIT settlement not found ${m[1]}`.trim()],
+    [/^找不到年度匯算單$/, 'CIT settlement not found'],
+    [/^找不到批次\s*(.*)$/, m => `Withholding batch not found ${m[1]}`.trim()],
+    [/^找不到 IIT 批次$/, 'IIT batch not found'],
+    [/^該申報已提交，不可重複提交$/, 'This filing has already been submitted and cannot be resubmitted'],
+    [/^該申報已提交$/, 'This filing has already been submitted'],
+    [/^該批次已提交$/, 'This batch has already been submitted'],
+    [/^taxYear 必填，格式 YYYY$/, 'taxYear is required (format YYYY)'],
+    [/^taxYear 必須是 4 位數 YYYY$/, 'taxYear must be a 4-digit YYYY'],
+    [/^taxpayerIdentNo 必填$/, 'taxpayerIdentNo is required'],
+    [/^settlementId 必填$/, 'settlementId is required'],
+    [/^operatorId 必填$/, 'operatorId is required'],
+    [/^incomeType 必須是 SALARY \/ LABOR_REMUNERATION \/ REMUNERATION_FOR_WRITING$/, 'incomeType must be SALARY / LABOR_REMUNERATION / REMUNERATION_FOR_WRITING'],
+    [/^withholdingBatchId 必填$/, 'withholdingBatchId is required'],
+    [/^employee_id 必填$/, 'employee_id is required'],
+    [/^employeeId 必填$/, 'employeeId is required'],
+    [/^bonus_amount 必須是非負數$/, 'bonus_amount must be a non-negative number'],
+    [/^進項稅額轉出必須是非負數字$/, 'Input VAT transfer-out must be a non-negative number'],
+    [/^上期留抵覆蓋值必須是非負數字，或留空由系統計算$/, 'Prior credit override must be a non-negative number, or blank for automatic calculation'],
+    [/^taxRate 必須是 0~1 的小數（0\.25 表示 25%）$/, 'taxRate must be a decimal between 0 and 1 (0.25 = 25%)'],
+    [/^累計預繳必須是非負數字$/, 'Accumulated prepaid tax must be a non-negative number'],
+    [/^境外已繳必須是非負數字$/, 'Foreign tax paid must be a non-negative number'],
+    [/^收入覆蓋必須是非負數字或留空$/, 'Revenue override must be a non-negative number or blank'],
+    [/^成本覆蓋必須是非負數字或留空$/, 'Cost override must be a non-negative number or blank'],
+    [/^調整類型不合法：(.*)$/, m => `Invalid adjustment type: ${m[1]}`],
+    [/^調整金額必須是數字$/, 'Adjustment amount must be a number'],
+    [/^YYYY_MM 必填，格式 YYYY-MM$/, 'YYYY_MM is required (format YYYY-MM)'],
+    [/^id 不合法$/, 'Invalid id'],
+    [/^找不到該筆薪資明細$/, 'Payroll entry not found'],
+    [/^季度銷售額 (.+) 未超過免征標準 (.+)，免徵增值稅$/, m => `Quarterly sales ${m[1]} do not exceed the exemption threshold ${m[2]}; VAT is exempt`],
+    [/^(.+) 必須是非負數字$/, m => `${m[1]} must be a non-negative number`]
+];
+function taxMsg(msg) {
+    if (msg == null || I18N.lang !== 'en') return msg;
+    let raw = String(msg).trim();
+    if (!/[\u4e00-\u9fa5]/.test(raw)) return raw;
+    // 後端驗證錯誤可能被 JSON.stringify 包上雙引號，先去除再逐段轉譯
+    raw = raw.replace(/^["“]+/, '').replace(/["”]+$/, '');
+    return raw.split('; ').map(part => {
+        const s = part.trim().replace(/^["“]+/, '').replace(/["”]+$/, '');
+        if (TAX_MSG_EN[s]) return TAX_MSG_EN[s];
+        for (const [re, out] of TAX_MSG_RULES) {
+            const m = s.match(re);
+            if (m) return typeof out === 'function' ? out(m) : out;
+        }
+        return s;
+    }).join('; ');
+}
+
 registerPage('tax', async (c) => {
     c.innerHTML = `
         <div class="card">
@@ -24,6 +107,7 @@ registerPage('tax', async (c) => {
                 <button class="btn" id="taxTab_input" onclick="TaxUI.switchTab('input')">${TAX_L('基础资料录入', '基礎資料錄入', 'Base Data Entry')}</button>
                 <div class="spacer"></div>
                 <button class="btn btn-success" onclick="TaxUI.selfCheck()">🧪 ${TAX_L('自检异常用例', '自檢異常用例', 'Self-Check Cases')}</button>
+                <button class="btn" onclick="TaxUI.showHelp()">📖 ${TAX_L('操作说明', '操作說明', 'Instructions')}</button>
             </div>
             <p style="color:#888;font-size:12px;margin:0 0 12px;">
                 ${TAX_L('演示数据位于账套 <b>SZ</b>、期间 <b>202512</b>。若算税结果全为 0，请调整账套或期间。', '示範資料位於帳套 <b>SZ</b>、期間 <b>202512</b>。若算稅結果全為 0，請調整帳套或期間。', 'Demo data uses ledger <b>SZ</b>, period <b>202512</b>. If the tax result is all 0, adjust the ledger or period.')}
@@ -289,10 +373,10 @@ const TaxUI = {
             this.draft = res.data || {};
             this.draft._params = body;   // 留存查詢參數供明細鑽取
             document.getElementById('taxResult').innerHTML = this.renderVat(this.draft);
-            UI.toast(res.message || TAX_L('算税完成', '算稅完成', 'Tax calculated'), 'success');
+            UI.toast(taxMsg(res.message) || TAX_L('算税完成', '算稅完成', 'Tax calculated'), 'success');
         } catch (e) {
             document.getElementById('taxResult').innerHTML =
-                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(e.message)}</p>`;
+                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -307,10 +391,10 @@ const TaxUI = {
             const res = await API.post('/api/tax/cit/calculate', body);
             this.draft = res.data || {};
             document.getElementById('taxResult').innerHTML = this.renderCit(this.draft);
-            UI.toast(res.message || TAX_L('算税完成', '算稅完成', 'Tax calculated'), 'success');
+            UI.toast(taxMsg(res.message) || TAX_L('算税完成', '算稅完成', 'Tax calculated'), 'success');
         } catch (e) {
             document.getElementById('taxResult').innerHTML =
-                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(e.message)}</p>`;
+                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -326,10 +410,10 @@ const TaxUI = {
             const res = await API.post('/api/tax/iit/calculate', body);
             this.draft = res.data || {};
             document.getElementById('taxResult').innerHTML = this.renderIit(this.draft);
-            UI.toast(res.message || TAX_L('算税完成', '算稅完成', 'Tax calculated'), 'success');
+            UI.toast(taxMsg(res.message) || TAX_L('算税完成', '算稅完成', 'Tax calculated'), 'success');
         } catch (e) {
             document.getElementById('taxResult').innerHTML =
-                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(e.message)}</p>`;
+                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -345,10 +429,10 @@ const TaxUI = {
             const res = await API.post('/api/tax/iit/bonus/calculate', body);
             this.draft = res.data || {};
             document.getElementById('taxResult').innerHTML = this.renderBonus(this.draft);
-            UI.toast(res.message || TAX_L('年终奖试算完成', '年終獎試算完成', 'Bonus tax calculated'), 'success');
+            UI.toast(taxMsg(res.message) || TAX_L('年终奖试算完成', '年終獎試算完成', 'Bonus tax calculated'), 'success');
         } catch (e) {
             document.getElementById('taxResult').innerHTML =
-                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(e.message)}</p>`;
+                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -371,7 +455,7 @@ const TaxUI = {
                         ? `　${TAX_L('税款所属期：', '稅款所屬期：', 'Tax Period: ')}<b>${esc(d.periodStart)} ~ ${esc(d.periodEnd)}</b>` : ''}
                 </div>
                 ${d.taxExempt ? `<div style="padding:10px;border-radius:6px;background:#eef4ff;color:#2c5fa8;font-size:12px;margin-bottom:10px;">
-                    ⓘ ${esc(d.exemptReason || TAX_L('本期免征增值税', '本期免徵增值稅', 'VAT exempt this period'))}</div>` : ''}
+                    ⓘ ${esc(taxMsg(d.exemptReason) || TAX_L('本期免征增值税', '本期免徵增值稅', 'VAT exempt this period'))}</div>` : ''}
                 <table class="data-table">
                     <tbody>
                         ${rowLink(TAX_L('销售额合计', '銷售額合計', 'Total Sales'), money(d.totalSalesAmt), "TaxUI.showVatDetail('sales')")}
@@ -490,7 +574,7 @@ const TaxUI = {
                 </div>` : `<p style="color:#888;padding:16px 0;">${TAX_L('本期间无', '本期間無', 'No ')}${isSales ? TAX_L('销项', '銷項', 'output') : TAX_L('进项', '進項', 'input')}${TAX_L('发票资料', '發票資料', ' invoice data in this period')}</p>`;
             UI.modal(title, body, '');
         } catch (e) {
-            UI.modal(TAX_L('明细载入失败', '明細載入失敗', 'Failed to Load Details'), `<p style="color:#e74c3c;">✘ ${esc(e.message)}</p>`, '');
+            UI.modal(TAX_L('明细载入失败', '明細載入失敗', 'Failed to Load Details'), `<p style="color:#e74c3c;">✘ ${esc(taxMsg(e.message))}</p>`, '');
         }
     },
 
@@ -674,7 +758,7 @@ const TaxUI = {
             UI.toast(TAX_L('提交成功', '提交成功', 'Submitted successfully'), 'success');
         } catch (e) {
             document.getElementById('taxReceipt').innerHTML =
-                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(e.message)}</p>`;
+                `<p style="color:#e74c3c;margin-top:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -699,10 +783,10 @@ const TaxUI = {
                 prevCreditOverride: val('inVatCredit') === '' ? null : Number(val('inVatCredit')),
                 operatorId: opId()
             });
-            msg.textContent = '✔ ' + res.message;
+            msg.textContent = '✔ ' + taxMsg(res.message);
             UI.toast(TAX_L('增值税调整已保存', '增值稅調整已儲存', 'VAT adjustment saved'), 'success');
         } catch (e) {
-            msg.innerHTML = `<span style="color:#e74c3c">✘ ${esc(e.message)}</span>`;
+            msg.innerHTML = `<span style="color:#e74c3c">✘ ${esc(taxMsg(e.message))}</span>`;
         }
     },
 
@@ -735,7 +819,7 @@ const TaxUI = {
                     </table>
                 </div>`;
         } catch (e) {
-            box.innerHTML = `<p style="color:#e74c3c;font-size:12px;margin-top:8px;">✘ ${esc(e.message)}</p>`;
+            box.innerHTML = `<p style="color:#e74c3c;font-size:12px;margin-top:8px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -820,7 +904,7 @@ const TaxUI = {
             msg.textContent = parts.join('');
             UI.toast(TAX_L('汇算参数已保存', '匯算參數已儲存', 'Settlement parameters saved'), 'success');
         } catch (e) {
-            msg.innerHTML = `<span style="color:#e74c3c">✘ ${esc(e.message)}</span>`;
+            msg.innerHTML = `<span style="color:#e74c3c">✘ ${esc(taxMsg(e.message))}</span>`;
         }
     },
 
@@ -848,7 +932,7 @@ const TaxUI = {
                     <td><button class="btn btn-danger btn-sm" onclick="TaxUI.delPayroll(${r.id})">${TAX_L('删除', '刪除', 'Delete')}</button></td>
                 </tr>`).join('')}</tbody></table>`;
         } catch (e) {
-            box.innerHTML = `<p style="color:#e74c3c;font-size:12px;">✘ ${esc(e.message)}</p>`;
+            box.innerHTML = `<p style="color:#e74c3c;font-size:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -865,11 +949,11 @@ const TaxUI = {
                 specialDeduction: Number(val('inPaySpecial') || 0),
                 otherDeduction: Number(val('inPayOther') || 0)
             });
-            msg.textContent = '✔ ' + res.message;
+            msg.textContent = '✔ ' + taxMsg(res.message);
             UI.toast(TAX_L('薪资明细已保存', '薪資明細已儲存', 'Payroll details saved'), 'success');
             this.loadPayroll();
         } catch (e) {
-            msg.innerHTML = `<span style="color:#e74c3c">✘ ${esc(e.message)}</span>`;
+            msg.innerHTML = `<span style="color:#e74c3c">✘ ${esc(taxMsg(e.message))}</span>`;
         }
     },
 
@@ -879,7 +963,7 @@ const TaxUI = {
             await API.del('/api/tax/inputs/iit/' + id + '?bu_no=' + encodeURIComponent(val('inPayBu')));
             UI.toast(TAX_L('已删除', '已刪除', 'Deleted'), 'success');
             this.loadPayroll();
-        } catch (e) { UI.toast(e.message, 'error'); }
+        } catch (e) { UI.toast(taxMsg(e.message), 'error'); }
     },
 
     async loadBonus() {
@@ -904,7 +988,7 @@ const TaxUI = {
                     <td><button class="btn btn-danger btn-sm" onclick="TaxUI.delBonus(${r.id})">${TAX_L('删除', '刪除', 'Delete')}</button></td>
                 </tr>`).join('')}</tbody></table>`;
         } catch (e) {
-            box.innerHTML = `<p style="color:#e74c3c;font-size:12px;">✘ ${esc(e.message)}</p>`;
+            box.innerHTML = `<p style="color:#e74c3c;font-size:12px;">✘ ${esc(taxMsg(e.message))}</p>`;
         }
     },
 
@@ -921,11 +1005,11 @@ const TaxUI = {
                 tax_method: val('inBonusMethod'),
                 remark: val('inBonusRemark') || null
             });
-            msg.textContent = '✔ ' + res.message;
+            msg.textContent = '✔ ' + taxMsg(res.message);
             UI.toast(TAX_L('年终奖已保存', '年終獎已儲存', 'Annual bonus saved'), 'success');
             this.loadBonus();
         } catch (e) {
-            msg.innerHTML = `<span style="color:#e74c3c;">✘ ${esc(e.message)}</span>`;
+            msg.innerHTML = `<span style="color:#e74c3c;">✘ ${esc(taxMsg(e.message))}</span>`;
         }
     },
 
@@ -935,7 +1019,7 @@ const TaxUI = {
             await API.del('/api/tax/inputs/bonus/' + id);
             UI.toast(TAX_L('已删除', '已刪除', 'Deleted'), 'success');
             this.loadBonus();
-        } catch (e) { UI.toast(e.message, 'error'); }
+        } catch (e) { UI.toast(taxMsg(e.message), 'error'); }
     },
 
     // ---------- 異常用例自檢 ----------
@@ -958,7 +1042,7 @@ const TaxUI = {
                 <td>${expect}</td>
                 <td>${r.status}</td>
                 <td style="color:${ok ? '#27ae60' : '#e74c3c'};font-weight:600;">${ok ? 'PASS' : 'FAIL'}</td>
-                <td style="font-size:12px;color:#888;">${esc((r.data && r.data.message) || '')}</td>
+                <td style="font-size:12px;color:#888;">${esc(taxMsg((r.data && r.data.message) || ''))}</td>
             </tr>`);
         }
         const pass = out.length;
@@ -970,6 +1054,138 @@ const TaxUI = {
                     <tbody>${out.join('')}</tbody>
                 </table>
             </div>`;
+    },
+
+    // ---------- 操作說明 ----------
+    showHelp() {
+        const HL = TAX_L;
+        const S = (icon, title, body) => `<div style="margin-bottom:13px;"><div style="font-weight:700;color:#1a5276;">${icon} ${title}</div><div style="line-height:1.85;margin-top:2px;">${body}</div></div>`;
+        const U = (a) => `<ul style="margin:4px 0 0 18px;">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+        const B = (txt) => `<code style="background:#f1f5f9;padding:1px 5px;border-radius:3px;">${txt}</code>`;
+        const html = `
+            ${S('📌', HL('1. 模块说明', '1. 模組說明', '1. What this module does'), `
+                <div>${HL(
+                    '「电子化报税」把税务申报搬到线上：按税种自动取数（发票、财报、薪资）→ 在线算税 → 核对计算式 → 模拟提交税局 → 取得受理号与缴款期限。全流程留痕，可重复试算，不会因为试算产生正式申报。',
+                    '「電子化報稅」把稅務申報搬到線上：依稅種自動取數（發票、財報、薪資）→ 線上算稅 → 核對計算式 → 模擬提交稅局 → 取得受理號與繳款期限。全流程留痕，可重複試算，不會因為試算產生正式申報。',
+                    'Electronic Tax Filing moves tax declaration online: auto-fetch data by tax type (invoices, financials, payroll) → calculate tax → verify formulas → submit to the tax bureau (simulated) → obtain a receipt number and payment deadline. Everything is traceable and re-calculable; calculating alone does not create a formal filing.'
+                )}</div>
+                ${U([
+                    HL(`四个页签：${B('增值税申报')}、${B('企业所得税汇算')}、${B('个人所得税扣缴')}、${B('基础资料录入')}；右上角「📖 操作说明」随时可查。`,
+                        `四個頁籤：${B('增值稅申報')}、${B('企業所得稅匯算')}、${B('個人所得稅扣繳')}、${B('基礎資料錄入')}；右上角「📖 操作說明」隨時可查。`,
+                        `Four tabs: ${B('VAT Filing')}, ${B('CIT Annual Settlement')}, ${B('IIT Withholding')}, ${B('Base Data Entry')}. The "📖 Instructions" button is always at top-right.`),
+                    HL('每类申报都是同一个节奏：填参数 → 开始算税 → 核对结果 → 提交税局申报。',
+                        '每類申報都是同一個節奏：填參數 → 開始算稅 → 核對結果 → 提交稅局申報。',
+                        'Every filing type follows the same rhythm: parameters → calculate → verify result → submit to the tax bureau.'),
+                    HL('页面顶部说明中的演示账套与期间（SZ / 202512）；若算税结果全为 0，请先调整账套或期间。',
+                        '頁面頂部說明中的示範帳套與期間（SZ / 202512）；若算稅結果全為 0，請先調整帳套或期間。',
+                        'The demo ledger and period (SZ / 202512) are noted at the top; if results are all 0, adjust the ledger or period first.')
+                ])}
+            `)}
+            ${S('🧾', HL('2. 增值税申报（VAT）', '2. 增值稅申報（VAT）', '2. VAT Filing'), U([
+                HL(`填写参数：税款所属期（YYYYMM）、纳税人类型（一般纳税人 / 小规模纳税人）、申报周期（按月 / 按季）、账套 bu_no。`,
+                    `填寫參數：稅款所屬期（YYYYMM）、納稅人類型（一般納稅人 / 小規模納稅人）、申報週期（按月 / 按季）、帳套 bu_no。`,
+                    `Enter parameters: tax period (YYYYMM), taxpayer type (general / small-scale), filing cycle (monthly / quarterly) and ledger bu_no.`),
+                HL('选择「小规模纳税人」会自动切为按季申报；季度销售额未超过 30 万元时免征增值税，系统会在结果上方提示免征原因。',
+                    '選擇「小規模納稅人」會自動切為按季申報；季度銷售額未超過 30 萬元時免徵增值稅，系統會在結果上方提示免徵原因。',
+                    'Choosing small-scale taxpayer switches to quarterly filing; VAT is exempt when quarterly sales do not exceed CNY 300,000, and the reason is shown above the result.'),
+                HL(`点 ${B('▶ 开始算税')}：系统按发票明细（销项 AR / 进项 AP）汇总，扣除上期留抵后得出应纳税额，并计算城建税 7%、教育费附加 3%、地方教育附加 2% 与税负合计。`,
+                    `點 ${B('▶ 開始算稅')}：系統依發票明細（銷項 AR / 進項 AP）彙總，扣除上期留抵後得出應納稅額，並計算城建稅 7%、教育費附加 3%、地方教育附加 2% 與稅負合計。`,
+                    `Click ${B('▶ Calculate Tax')}: output (AR) and input (AP) invoices are aggregated, prior credit is deducted to get VAT payable, then urban maintenance 7%, education 3%, local education 2% and the total burden are computed.`),
+                HL('结果下方「计算式核对」逐项以 ✔ / ✘ 显示公式是否成立（VAT_R02 应纳税额、VAT_R03 附加税），失败时请先检查发票与调整资料。',
+                    '結果下方「計算式核對」逐項以 ✔ / ✘ 顯示公式是否成立（VAT_R02 應納稅額、VAT_R03 附加稅），失敗時請先檢查發票與調整資料。',
+                    'The formula check below the result shows ✔ / ✘ per item (VAT_R02 payable, VAT_R03 surcharges); if it fails, check invoices and adjustment data first.'),
+                HL('点击「销售额合计 / 销项税额 / 进项税额 / 上期留抵」可钻取发票明细与留抵来源说明（含小规模不可抵扣提示）。',
+                    '點擊「銷售額合計 / 銷項稅額 / 進項稅額 / 上期留抵」可鑽取發票明細與留抵來源說明（含小規模不可抵扣提示）。',
+                    'Click Total Sales / Output VAT / Input VAT / Prior Credit to drill into invoice details and the credit derivation (including non-deductible notes for small-scale taxpayers).'),
+                HL(`核对无误点 ${B('📤 提交税局申报')}：显示税局受理号、提交时间、状态与缴款期限。试算可反复执行，提交才产生正式申报记录。`,
+                    `核對無誤點 ${B('📤 提交稅局申報')}：顯示稅局受理號、提交時間、狀態與繳款期限。試算可反覆執行，提交才產生正式申報記錄。`,
+                    `After verification click ${B('📤 Submit to Tax Bureau')} to get the receipt number, submit time, status and payment deadline. Recalculating is safe; only submitting creates a formal filing.`)
+            ]))}
+            ${S('🏢', HL('3. 企业所得税汇算（CIT）', '3. 企業所得稅匯算（CIT）', '3. CIT Annual Settlement'), U([
+                HL('填写纳税年度（YYYY）、统一社会信用代码、账套 bu_no，并选择是否「纳入纳税调整」。',
+                    '填寫納稅年度（YYYY）、統一社會信用代碼、帳套 bu_no，並選擇是否「納入納稅調整」。',
+                    'Enter tax year (YYYY), unified social credit code, ledger bu_no, and whether to include tax adjustments.'),
+                HL('收入与成本默认取财报（mgm_finance_summary）；如需覆盖，先在「基础资料录入 → 企业所得税汇算参数」填写覆盖值并注明原因。',
+                    '收入與成本預設取財報（mgm_finance_summary）；如需覆蓋，先在「基礎資料錄入 → 企業所得稅匯算參數」填寫覆蓋值並註明原因。',
+                    'Revenue and cost default to financials (mgm_finance_summary). To override, set the values and reason under Base Data Entry → CIT Parameters first.'),
+                HL(`点 ${B('▶ 开始算税')} 得到：收入总额、成本费用、纳税调整后所得、应纳所得税额、累计已预缴、补（退）税额；若使用人工覆盖，结果上方会有橙色警示。`,
+                    `點 ${B('▶ 開始算稅')} 得到：收入總額、成本費用、納稅調整後所得、應納所得稅額、累計已預繳、補（退）稅額；若使用人工覆蓋，結果上方會有橙色警示。`,
+                    `Click ${B('▶ Calculate Tax')} to get total revenue, cost & expenses, adjusted taxable income, CIT payable, accumulated prepaid and supplement/refund. An orange banner appears when manual overrides are used.`),
+                HL(`核对「CIT_R01 参考核对」差额；有纳税调整属正常。确认后点 ${B('📤 提交税局申报')} 取得汇算单号与受理信息。`,
+                    `核對「CIT_R01 參考核對」差額；有納稅調整屬正常。確認後點 ${B('📤 提交稅局申報')} 取得匯算單號與受理資訊。`,
+                    `Check the CIT_R01 reference difference; a difference due to adjustments is normal. Then click ${B('📤 Submit to Tax Bureau')} for the settlement no. and receipt.`)
+            ]))}
+            ${S('👥', HL('4. 个人所得税扣缴（IIT）', '4. 個人所得稅扣繳（IIT）', '4. IIT Withholding'), U([
+                HL('填写税款所属期、所得类型（工资薪金 / 劳务报酬 / 稿酬所得）、账套；可输入员工编号（逗号分隔）只算指定人员，空白表示全部。',
+                    '填寫稅款所屬期、所得類型（工資薪金 / 勞務報酬 / 稿酬所得）、帳套；可輸入員工編號（逗號分隔）只算指定人員，空白表示全部。',
+                    'Enter tax period, income type (salary / labor remuneration / author remuneration) and ledger; optionally list employee IDs (comma-separated) or leave blank for all.'),
+                HL('系统按累计预扣法取薪资明细（基础资料录入 → 工资及个税扣除明细）；无薪资资料时以财报平均工资估算。',
+                    '系統依累計預扣法取薪資明細（基礎資料錄入 → 工資及個稅扣除明細）；無薪資資料時以財報平均工資估算。',
+                    'The system uses cumulative withholding on payroll details (Base Data Entry → Payroll & IIT Deductions); without payroll data it estimates from average salary in financials.'),
+                HL(`点 ${B('▶ 开始算税')} 查看员工人数、代扣税额合计与逐人明细（累计收入 / 累计扣除 / 本期税额，最多显示 100 笔）。`,
+                    `點 ${B('▶ 開始算稅')} 查看員工人數、代扣稅額合計與逐人明細（累計收入 / 累計扣除 / 本期稅額，最多顯示 100 筆）。`,
+                    `Click ${B('▶ Calculate Tax')} to see employee count, total withheld tax and per-person details (cumulative income / deductions / current tax, first 100 rows).`),
+                HL(`确认后点 ${B('📤 提交扣缴申报')}。年终奖区：选年度、账套、计税方式（单独计税 = 奖金 ÷ 12 查月度税率；合并计税 = 并入综合所得）与指定员工，点 ${B('💰 试算年终奖税额')}。`,
+                    `確認後點 ${B('📤 提交扣繳申報')}。年終獎區：選年度、帳套、計稅方式（單獨計稅 = 獎金 ÷ 12 查月度稅率；合併計稅 = 併入綜合所得）與指定員工，點 ${B('💰 試算年終獎稅額')}。`,
+                    `Then click ${B('📤 Submit Withholding Filing')}. Bonus area: choose year, ledger, method (Separate = bonus ÷ 12 monthly rate; Combined = merged income) and employees, then click ${B('💰 Calculate Bonus Tax')}.`),
+                HL('年终奖结果含逐笔税率、速扣与「税额反算核对」；通过后点「提交年终奖扣缴」。',
+                    '年終獎結果含逐筆稅率、速扣與「稅額反算核對」；通過後點「提交年終獎扣繳」。',
+                    'Bonus results include per-row rate, quick deduction and a reverse check; after it passes, click Submit Bonus Withholding.')
+            ]))}
+            ${S('🗃️', HL('5. 基础资料录入', '5. 基礎資料錄入', '5. Base Data Entry'), U([
+                HL(`① 增值税调整：录入无法自动取得的「进项税额转出」与「上期留抵」覆盖值（留空 = 自动结转到上期），点 ${B('💾 保存调整')}；点 ${B('📋 展开发票勾对清单')} 可核对本期全部发票。`,
+                    `① 增值稅調整：錄入無法自動取得的「進項稅額轉出」與「上期留抵」覆蓋值（留空 = 自動結轉到上期），點 ${B('💾 儲存調整')}；點 ${B('📋 展開發票勾對清單')} 可核對本期全部發票。`,
+                    `① VAT Adjustment: enter manual input-VAT transfer-out and prior-credit override (blank = auto carry-forward), then ${B('💾 Save Adjustment')}; ${B('📋 Invoice Reconciliation List')} shows all invoices of the period.`),
+                HL(`② 企业所得税汇算参数：适用税率、累计已预缴、境外已缴（可抵免）；收入 / 成本人工覆盖（留空 = 用财报自动值，需填原因）；纳税调整明细（免税收入 / 调整增加 / 调整减少 / 减免所得税额 / 抵免所得税额），点 ${B('💾 保存汇算参数')}。`,
+                    `② 企業所得稅匯算參數：適用稅率、累計已預繳、境外已繳（可抵免）；收入 / 成本人工覆蓋（留空 = 用財報自動值，需填原因）；納稅調整明細（免稅收入 / 調整增加 / 調整減少 / 減免所得稅額 / 抵免所得稅額），點 ${B('💾 儲存匯算參數')}。`,
+                    `② CIT Parameters: tax rate, accumulated prepaid, foreign tax paid (creditable); revenue/cost overrides (blank = financial auto value, reason required); adjustment items (tax-free income / increase / decrease / CIT reduction / CIT credit), then ${B('💾 Save Settlement Parameters')}.`),
+                HL(`③ 工资及个税扣除明细：逐人录入员工编号、姓名、应发工资、三险一金、专项附加扣除、其他扣除，点 ${B('💾 保存此员工')}；下方列表可删除。`,
+                    `③ 工資及個稅扣除明細：逐人錄入員工編號、姓名、應發工資、三險一金、專項附加扣除、其他扣除，點 ${B('💾 儲存此員工')}；下方清單可刪除。`,
+                    `③ Payroll & IIT Deductions: enter employee ID, name, gross salary, social insurance, special and other deductions per person, then ${B('💾 Save Employee')}; delete from the list below.`),
+                HL(`④ 年终奖录入：每位员工一条，填奖金金额并选择单独 / 合并计税，点 ${B('💾 保存')}；之后到「个人所得税扣缴」试算。`,
+                    `④ 年終獎錄入：每位員工一條，填獎金金額並選擇單獨 / 合併計稅，點 ${B('💾 儲存')}；之後到「個人所得稅扣繳」試算。`,
+                    `④ Annual Bonus Entry: one row per employee with amount and Separate/Combined method, then ${B('💾 Save')}; calculate it under IIT Withholding afterwards.`)
+            ]))}
+            ${S('🧪', HL('6. 自检异常用例', '6. 自檢異常用例', '6. Self-Check Cases'), U([
+                HL(`点 ${B('🧪 自检异常用例')} 会依次调用 5 个接口参数校验场景（缺所属期、格式错误、纳税人类型越界、缺账套、提交不存在的 ID），逐项显示期望码 / 实际码 / PASS 或 FAIL。`,
+                    `點 ${B('🧪 自檢異常用例')} 會依序呼叫 5 個介面參數校驗場景（缺所屬期、格式錯誤、納稅人類型越界、缺帳套、提交不存在的 ID），逐項顯示期望碼 / 實際碼 / PASS 或 FAIL。`,
+                    `Click ${B('🧪 Self-Check Cases')} to run 5 API validation cases (missing period, bad format, taxpayer type out of range, missing ledger, non-existent submit ID), showing expected/actual codes and PASS/FAIL.`),
+                HL('用途：快速确认接口校验与错误处理正常，不产生任何申报或财务数据。',
+                    '用途：快速確認介面校驗與錯誤處理正常，不產生任何申報或財務資料。',
+                    'Purpose: quickly confirm API validation and error handling work; it creates no filing or financial data.')
+            ]))}
+            ${S('🧭', HL('7. 建议操作顺序', '7. 建議操作順序', '7. Recommended sequence'), U([
+                HL('① 月初先在「基础资料录入」补齐薪资、年终奖、增值税调整与汇算参数（含人工覆盖原因）。',
+                    '① 月初先在「基礎資料錄入」補齊薪資、年終獎、增值稅調整與匯算參數（含人工覆蓋原因）。',
+                    '① Early in the month, complete payroll, bonuses, VAT adjustments and CIT parameters (with override reasons) in Base Data Entry.'),
+                HL('② 按税种进入对应页签 → 开始算税 → 核对计算式与明细钻取 → 确认无误再提交税局申报。',
+                    '② 依稅種進入對應頁籤 → 開始算稅 → 核對計算式與明細鑽取 → 確認無誤再提交稅局申報。',
+                    '② Open the tab for each tax type → calculate → verify formulas and drill-down details → submit only after confirmation.'),
+                HL('③ 记录税局受理号与缴款期限，按时缴款；需要重算时重新执行算税即可，不会覆盖已提交记录。',
+                    '③ 記錄稅局受理號與繳款期限，按時繳款；需要重算時重新執行算稅即可，不會覆蓋已提交記錄。',
+                    '③ Record the receipt number and payment deadline and pay on time. Recalculating is safe and does not overwrite submitted records.')
+            ]))}
+            ${S('❓', HL('8. 常见问题', '8. 常見問題', '8. FAQ'), U([
+                HL('算税结果全为 0：确认账套 bu_no 与税款所属期是否正确，该期间是否有发票 / 财报 / 薪资资料。',
+                    '算稅結果全為 0：確認帳套 bu_no 與稅款所屬期是否正確，該期間是否有發票 / 財報 / 薪資資料。',
+                    'All results are 0: check the ledger bu_no and tax period, and whether invoices / financials / payroll exist for that period.'),
+                HL('计算式核对失败：先看 ✘ 那一行的公式与金额，回到基础资料录入检查进项转出、上期留抵或人工覆盖值。',
+                    '計算式核對失敗：先看 ✘ 那一行的公式與金額，回到基礎資料錄入檢查進項轉出、上期留抵或人工覆蓋值。',
+                    'Formula check failed: inspect the ✘ row, then review input transfer-out, prior credit or override values in Base Data Entry.'),
+                HL('提交时提示「请先算税」：必须先完成算税并产生申报单号 / 汇算单号 / 扣缴批次号，才能提交。',
+                    '提交時提示「請先算稅」：必須先完成算稅並產生申報單號 / 匯算單號 / 扣繳批次號，才能提交。',
+                    '"Calculate tax first" on submit: calculating must produce a declaration / settlement / withholding ID before submitting.'),
+                HL('小规模纳税人进项显示不可抵扣：属正常，小规模按征收率计税，进项税额不得抵扣。',
+                    '小規模納稅人進項顯示不可抵扣：屬正常，小規模按徵收率計稅，進項稅額不得抵扣。',
+                    'Small-scale taxpayers show input VAT as non-deductible: this is expected — they are taxed at the levy rate and cannot deduct input VAT.')
+            ]))}
+            <div style="margin-top:6px;padding:8px 10px;background:#fdf2e9;border-left:3px solid #e67e22;">
+                ${HL('提示：本页为电子化申报的完整模拟流程，「开始算税」可反复执行；只有点「提交税局申报」才会产生正式申报记录与受理号。',
+                    '提示：本頁為電子化申報的完整模擬流程，「開始算稅」可反覆執行；只有點「提交稅局申報」才會產生正式申報記錄與受理號。',
+                    'Tip: this page simulates the full e-filing flow. Calculation can be repeated; only "Submit to Tax Bureau" creates a formal filing and receipt number.')}
+            </div>`;
+        UI.modal(`📖 ${HL('电子化报税 · 操作说明', '電子化報稅 · 操作說明', 'Electronic Tax Filing · Instructions')}`,
+            `<div style="max-height:68vh;overflow:auto;font-size:0.94em;min-width:640px;">${html}</div>`);
     }
 };
 

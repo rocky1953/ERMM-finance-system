@@ -10,9 +10,121 @@ function taxEsc(s) {
 
 const TP_L = (zh, tw, en) => ({ 'zh-CN': zh, 'zh-TW': tw, en }[I18N.lang] ?? zh);
 
-const TP_CATEGORY = { CIT: TP_L('企业所得税', '企業所得稅', 'Corporate Income Tax'), VAT: TP_L('增值税', '增值稅', 'VAT'), SURCHARGE: TP_L('附加税费', '附加稅費', 'Surcharges') };
-const TP_TAXPAYER = { 1: TP_L('一般纳税人', '一般納稅人', 'General Taxpayer'), 2: TP_L('小规模纳税人', '小規模納稅人', 'Small-scale Taxpayer') };
-const TP_SOURCE = { AUTO: TP_L('自动判定', '自動判定', 'Auto'), MANUAL: TP_L('人工登记', '人工登記', 'Manual') };
+// 注意：这些映射必须存三语数组、渲染时再取，不能在模块加载时固定语言
+const TP_CATEGORY = {
+    CIT: ['企业所得税', '企業所得稅', 'Corporate Income Tax'],
+    VAT: ['增值税', '增值稅', 'VAT'],
+    SURCHARGE: ['附加税费', '附加稅費', 'Surcharges']
+};
+const TP_TAXPAYER = {
+    1: ['一般纳税人', '一般納稅人', 'General Taxpayer'],
+    2: ['小规模纳税人', '小規模納稅人', 'Small-scale Taxpayer']
+};
+const TP_SOURCE = {
+    AUTO: ['自动判定', '自動判定', 'Auto'],
+    MANUAL: ['人工登记', '人工登記', 'Manual']
+};
+
+const tpPick = (map, key, fallback) => {
+    const v = map[key];
+    return v ? TP_L(v[0], v[1], v[2]) : (fallback !== undefined ? fallback : key);
+};
+
+// 后端政策目录为中文，英文界面按 policy_code 映射
+const TP_POLICY_I18N = {
+    SMALL_LOW_PROFIT: {
+        name: ['小型微利企业所得税优惠', '小型微利企業所得稅優惠', 'Small Low-Profit Enterprise CIT Relief'],
+        desc: ['年应纳税所得额不超过 300 万元，减按 25% 计入应纳税所得额、按 20% 税率缴纳（实际税负 5%）',
+            '年應納稅所得額不超過 300 萬元，減按 25% 計入應納稅所得額、按 20% 稅率繳納（實際稅負 5%）',
+            'For annual taxable income up to RMB 3 million: 25% is counted as taxable income, taxed at 20% (effective burden 5%)']
+    },
+    HIGH_TECH: {
+        name: ['高新技术企业 15% 优惠税率', '高新技術企業 15% 優惠稅率', 'High-Tech Enterprise 15% CIT Rate'],
+        desc: ['经认定的高新技术企业，企业所得税减按 15% 征收',
+            '經認定的高新技術企業，企業所得稅減按 15% 徵收',
+            'Certified high-tech enterprises pay corporate income tax at a reduced rate of 15%']
+    },
+    RND_SUPER_DEDUCT: {
+        name: ['研发费用加计扣除 100%', '研發費用加計扣除 100%', '100% Additional R&D Deduction'],
+        desc: ['符合条件的研发费用未形成无形资产的，按实际发生额 100% 加计扣除',
+            '符合條件的研發費用未形成無形資產的，按實際發生額 100% 加計扣除',
+            'Qualifying R&D expenses not capitalized may be deducted at 100% on top of the actual amount']
+    },
+    VAT_SMALL_EXEMPT: {
+        name: ['小规模纳税人月销售额 10 万元以下免征增值税', '小規模納稅人月銷售額 10 萬元以下免徵增值稅', 'VAT Exemption for Small-Scale Taxpayers (≤ RMB 100k/month)'],
+        desc: ['小规模纳税人月销售额不超过 10 万元（季度 30 万元）免征增值税',
+            '小規模納稅人月銷售額不超過 10 萬元（季度 30 萬元）免徵增值稅',
+            'Small-scale taxpayers with monthly sales ≤ RMB 100k (RMB 300k per quarter) are exempt from VAT']
+    },
+    SIX_TAX_HALF: {
+        name: ['六税两费减半征收', '六稅兩費減半徵收', '50% Reduction on Six Taxes and Two Fees'],
+        desc: ['增值税小规模纳税人、小型微利企业减半征收城建税、教育费附加、地方教育附加',
+            '增值稅小規模納稅人、小型微利企業減半徵收城建稅、教育費附加、地方教育附加',
+            'Small-scale VAT taxpayers and small low-profit enterprises pay 50% of urban maintenance tax, education surcharge and local education surcharge']
+    }
+};
+
+const TP_RISK_NAME = {
+    TAX_VAT_BURDEN_LOW: ['增值税负率', '增值稅負率', 'VAT Burden'],
+    TAX_VAT_CREDIT_LONG: ['增值税留抵', '增值稅留抵', 'VAT Credit Carryforward'],
+    TAX_REV_MISMATCH: ['申报销售额差异', '申報銷售額差異', 'Declared Sales Mismatch'],
+    TAX_CIT_BURDEN_LOW: ['企业所得税负率', '企業所得稅負率', 'CIT Burden'],
+    TAX_MISSING_DECLARATION: ['增值税申报完整性', '增值稅申報完整性', 'VAT Filing Completeness'],
+    TAX_SURCHARGE_MISMATCH: ['附加税匹配', '附加稅匹配', 'Surcharge Matching']
+};
+
+const TP_RISK_SUG_EN = {
+    TAX_VAT_BURDEN_LOW: 'Review output/input VAT matching, unissued invoices and long-standing input credits to identify the cause.',
+    TAX_VAT_CREDIT_LONG: 'Assess how the credit arose; apply for a VAT credit refund if eligible, and review input invoices and revenue timing.',
+    TAX_REV_MISMATCH: 'Reconcile unissued revenue, deemed sales, cut-off timing and invoice voiding so filings match the books.',
+    TAX_CIT_BURDEN_LOW: 'Review expense supporting documents and tax adjustments, and confirm whether the incentive is correctly applied.',
+    TAX_MISSING_DECLARATION: 'File the missing returns or confirm their period to avoid late-filing penalties.',
+    TAX_SURCHARGE_MISMATCH: 'Check the accrual and relief of urban maintenance tax (7%), education surcharge (3%) and local education surcharge (2%).'
+};
+
+function tpRiskName(r) {
+    const v = TP_RISK_NAME[r.code];
+    return v ? TP_L(v[0], v[1], v[2]) : r.kpi_name;
+}
+
+function tpRiskMessage(r) {
+    const m = String(r.message || '');
+    if (I18N.lang !== 'en') return m;
+    let out = m;
+    switch (r.code) {
+        case 'TAX_VAT_BURDEN_LOW':
+            out = m.replace(/增值税负率 ([\d.]+)% 低于参考下限 3%（销售额 ([\d.]+)，应纳增值税 ([\d.]+)）/,
+                'VAT burden $1% is below the 3% reference floor (sales $2, VAT payable $3)');
+            break;
+        case 'TAX_VAT_CREDIT_LONG':
+            out = m.replace(/连续 (\d+) 期增值税应纳税额≤0，存在长期留抵（(.+)）/,
+                'VAT payable ≤ 0 for $1 consecutive periods; long-term credit carryforward ($2)');
+            break;
+        case 'TAX_REV_MISMATCH':
+            out = m.replace(/增值税申报销售额 ([\d.]+) 与财务收入 ([\d.]+) 差异 ([\d.]+)%，超过 10%/,
+                'VAT-declared sales $1 vs financial revenue $2: difference $3%, above 10%');
+            break;
+        case 'TAX_CIT_BURDEN_LOW':
+            out = m.replace(/企业所得税负率 ([\d.]+)% 低于 1%（应纳税所得额 ([\d.]+)，应纳所得税 ([\d.]+)）/,
+                'CIT burden $1% is below 1% (taxable income $2, CIT payable $3)');
+            break;
+        case 'TAX_MISSING_DECLARATION':
+            out = m.replace(/以下月份有销售收入但缺少增值税申报：(.+)/,
+                'Revenue recorded but VAT filing missing for: $1');
+            break;
+        case 'TAX_SURCHARGE_MISMATCH':
+            out = m.replace(/(\d{4}-\d{2}) 附加税 ([\d.]+) 与应纳增值税 ([\d.]+) 不匹配（合理区间 ([\d.]+)~([\d.]+)）/,
+                '$1 surcharges $2 do not match VAT payable $3 (expected range $4–$5)');
+            break;
+        default:
+            out = m;
+    }
+    return out.replace(/、/g, ', ');
+}
+
+function tpRiskSuggestion(r) {
+    return I18N.lang === 'en' ? (TP_RISK_SUG_EN[r.code] || r.suggestion) : r.suggestion;
+}
 
 registerPage('taxPlanning', async (c) => {
     const bu = ['HM', 'HN', 'SZ'].includes(State.bu_no) ? State.bu_no : 'HM';
@@ -110,9 +222,9 @@ const TaxPlan = {
         }
         el.innerHTML = rows.map(r => `
             <div style="background:${r.level === 'danger' ? '#fdecea' : '#fff8e1'};border-left:4px solid ${r.level === 'danger' ? '#e74c3c' : '#f39c12'};padding:10px 12px;border-radius:6px;margin-bottom:8px;font-size:13px;">
-                <div style="font-weight:600;">${r.level === 'danger' ? '🔴' : '🟡'} ${taxEsc(r.kpi_name)}（${taxEsc(r.code)}）</div>
-                <div style="margin-top:4px;">${taxEsc(r.message)}</div>
-                <div style="margin-top:4px;color:#7f8c8d;font-size:12px;">${TP_L('建议：', '建議：', 'Suggestion: ')}${taxEsc(r.suggestion)}</div>
+                <div style="font-weight:600;">${r.level === 'danger' ? '🔴' : '🟡'} ${taxEsc(tpRiskName(r))}${I18N.lang === 'en' ? ` (${taxEsc(r.code)})` : `（${taxEsc(r.code)}）`}</div>
+                <div style="margin-top:4px;">${taxEsc(tpRiskMessage(r))}</div>
+                <div style="margin-top:4px;color:#7f8c8d;font-size:12px;">${TP_L('建议：', '建議：', 'Suggestion: ')}${taxEsc(tpRiskSuggestion(r))}</div>
             </div>`).join('');
     },
 
@@ -141,22 +253,28 @@ const TaxPlan = {
                     <th style="padding:8px;border:1px solid #eee;">${TP_L('操作', '操作', 'Actions')}</th>
                 </tr></thead>
                 <tbody>
-                    ${rows.map(r => `<tr style="${Number(r.status) === 0 ? 'opacity:.55;' : ''}">
-                        <td style="padding:8px;border:1px solid #eee;font-weight:600;">${taxEsc(r.policy_name)}</td>
-                        <td style="padding:8px;border:1px solid #eee;text-align:center;">${TP_CATEGORY[r.category] || taxEsc(r.category || '-')}</td>
-                        <td style="padding:8px;border:1px solid #eee;color:#7f8c8d;max-width:320px;">${taxEsc(r.policy_desc)}</td>
+                    ${rows.map(r => {
+                        const pi = TP_POLICY_I18N[r.policy_code];
+                        const pname = pi ? TP_L(...pi.name) : r.policy_name;
+                        const pdesc = pi ? TP_L(...pi.desc) : r.policy_desc;
+                        const note = r.note === '自动判定' ? TP_L('自动判定', '自動判定', 'Auto') : (r.note || '');
+                        return `<tr style="${Number(r.status) === 0 ? 'opacity:.55;' : ''}">
+                        <td style="padding:8px;border:1px solid #eee;font-weight:600;">${taxEsc(pname)}</td>
+                        <td style="padding:8px;border:1px solid #eee;text-align:center;">${tpPick(TP_CATEGORY, r.category, taxEsc(r.category || '-'))}</td>
+                        <td style="padding:8px;border:1px solid #eee;color:#7f8c8d;max-width:320px;">${taxEsc(pdesc)}</td>
                         <td style="padding:8px;border:1px solid #eee;text-align:center;">${applicableTag(r.auto_applicable)}</td>
                         <td style="padding:8px;border:1px solid #eee;text-align:center;">${applicableTag(r.applicable)}</td>
                         <td style="padding:8px;border:1px solid #eee;text-align:right;">¥ ${UI.fmt(r.est_benefit)}</td>
-                        <td style="padding:8px;border:1px solid #eee;text-align:center;">${TP_SOURCE[r.source] || r.source}</td>
-                        <td style="padding:8px;border:1px solid #eee;color:#7f8c8d;">${taxEsc(r.note || '')}</td>
+                        <td style="padding:8px;border:1px solid #eee;text-align:center;">${tpPick(TP_SOURCE, r.source, r.source)}</td>
+                        <td style="padding:8px;border:1px solid #eee;color:#7f8c8d;">${taxEsc(note)}</td>
                         <td style="padding:8px;border:1px solid #eee;white-space:nowrap;">
                             <button class="btn btn-sm btn-outline" onclick="TaxPlan.editPolicy('${taxEsc(r.policy_code)}')">${TP_L('编辑', '編輯', 'Edit')}</button>
                             ${r.uid && r.source === 'MANUAL'
                                 ? `<button class="btn btn-sm btn-danger" onclick="TaxPlan.resetPolicy(${r.uid})">${TP_L('恢复自动', '恢復自動', 'Reset to Auto')}</button>`
                                 : ''}
                         </td>
-                    </tr>`).join('')}
+                    </tr>`;
+                    }).join('')}
                 </tbody>
             </table>
             </div>`;
@@ -213,7 +331,7 @@ const TaxPlan = {
                 <tbody>
                     ${rows.map(r => `<tr>
                         <td style="padding:8px;border:1px solid #eee;">${taxEsc(r.tax_period)}</td>
-                        <td style="padding:8px;border:1px solid #eee;">${TP_TAXPAYER[r.taxpayer_type] || r.taxpayer_type || '-'}</td>
+                        <td style="padding:8px;border:1px solid #eee;">${tpPick(TP_TAXPAYER, r.taxpayer_type, r.taxpayer_type || '-')}</td>
                         <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.total_sales_amt)}</td>
                         <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.total_output_tax)}</td>
                         <td style="padding:8px;border:1px solid #eee;text-align:right;">${UI.fmt(r.total_input_tax)}</td>
@@ -235,7 +353,7 @@ const TaxPlan = {
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:460px;">
                 <div style="grid-column:1 / span 2;">
                     <label class="form-label">${TP_L('优惠政策', '優惠政策', 'Policy')}</label>
-                    <input class="form-control" value="${taxEsc(p.policy_name)}" disabled>
+                    <input class="form-control" value="${taxEsc(TP_POLICY_I18N[p.policy_code] ? TP_L(...TP_POLICY_I18N[p.policy_code].name) : p.policy_name)}" disabled>
                 </div>
                 <div>
                     <label class="form-label">${TP_L('适用结论', '適用結論', 'Conclusion')}</label>

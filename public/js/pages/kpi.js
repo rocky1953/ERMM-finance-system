@@ -1,6 +1,58 @@
 /**
  * KPI 门槛定义页面
  */
+
+// KPI 名称 / 单位为存量中文资料，英文界面只在展示层转译（不改库、不回写）
+function kpiNameMap() {
+    if (window._kpiNameMap) return window._kpiNameMap;
+    const byId = {}, byZh = {};
+    if (typeof YG_CONFIG !== 'undefined' && YG_CONFIG) {
+        Object.values(YG_CONFIG).forEach(pg => (pg.sections || []).forEach(sec => (sec.rows || []).forEach(r => {
+            if (!r.name) return;
+            if (r.id) byId[r.id] = r.name.en || r.name.zh || '';
+            if (r.name.zh) byZh[r.name.zh] = r.name.en || r.name.zh;
+        })));
+    }
+    window._kpiNameMap = { byId, byZh };
+    return window._kpiNameMap;
+}
+function kpiName(r) {
+    const name = r.KPI_name || '';
+    if (I18N.lang !== 'en') return name || '-';
+    const m = kpiNameMap();
+    if (m.byId[r.KPI_id]) return m.byId[r.KPI_id];
+    return kpiNameByText(name);
+}
+function kpiNameByText(name) {
+    if (!name) return '-';
+    const m = kpiNameMap();
+    if (m.byZh[name]) return m.byZh[name];
+    // 旧版 K01~K08 等存量指标名称（简/繁）
+    const legacy = {
+        '流动比率': 'Current Ratio', '流動比率': 'Current Ratio',
+        '速动比率': 'Quick Ratio', '速動比率': 'Quick Ratio',
+        '负债比': 'Debt Ratio', '負債比': 'Debt Ratio',
+        '毛利率': 'Gross Margin', '净利率': 'Net Margin', '淨利率': 'Net Margin',
+        '借款比率': 'Borrowing Ratio',
+        '存货周转率': 'Inventory Turnover', '存貨週轉率': 'Inventory Turnover',
+        '应收账款周转率': 'AR Turnover', '應收帳款週轉率': 'AR Turnover',
+        '应收账款天数': 'AR Days', '應收帳款天數': 'AR Days'
+    };
+    return legacy[name] || name;
+}
+// 备注为存量中文（如「毛利率 评估指标」），英文界面按展示层转译
+function kpiRemark(r) {
+    const remark = r.remark || '';
+    if (I18N.lang !== 'en') return remark || '-';
+    if (!remark) return '-';
+    const m = remark.match(/^(.+?)\s*(?:评估指标|評估指標)$/);
+    return m ? `${kpiNameByText(m[1])} evaluation metric` : remark;
+}
+function kpiUnit(u) {
+    if (I18N.lang !== 'en' || !u) return u || '-';
+    return ({ '分': 'pts', '天': 'days', '倍': 'x', '次': 'x', '人': 'people', '元': 'CNY' })[u] || u;
+}
+
 registerPage('kpi', async (c) => {
     const _mgr = Auth.isManager();
     const _buAll = await CodeHelper.buSel({includeAll:true});
@@ -38,11 +90,11 @@ async function loadKPI() {
                 const colorMap = { RED: '#e74c3c', YELLOW: '#f39c12', GREEN: '#27ae60' };
                 const badge = r.KPI_color ? `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${colorMap[r.KPI_color]||'#ddd'};border:1px solid #ccc"></span> ${r.KPI_color}` : '-';
                 return `<tr>
-                    <td>${r.bu_no}</td><td>${r.KPI_id}</td><td>${r.KPI_name||'-'}</td>
+                    <td>${r.bu_no}</td><td>${r.KPI_id}</td><td>${kpiName(r)}</td>
                     <td class="num">${UI.fmt(r.KPI1)}</td><td class="num">${UI.fmt(r.KPI2)}</td>
-                    <td>${r.unit||'-'}</td><td>${r.pct_type||'-'}</td>
+                    <td>${kpiUnit(r.unit)}</td><td>${r.pct_type||'-'}</td>
                     <td class="num">${UI.fmt(r.KPI_value)}</td><td>${badge}</td>
-                    <td>${r.remark||'-'}</td>
+                    <td>${kpiRemark(r)}</td>
                     ${_mgr ? `<td>
                         <button class="btn btn-sm" onclick="KpiThresholdForm.open(${r.uid})">✏️</button>
                         <button class="btn btn-danger btn-sm" onclick="delKPI(${r.uid})">🗑</button>

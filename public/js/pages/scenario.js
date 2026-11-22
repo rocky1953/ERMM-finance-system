@@ -4,6 +4,12 @@
  */
 const SC_EN_L = (zh, tw, en) => ({ 'zh-CN': zh, 'zh-TW': tw, en }[I18N.lang] ?? zh);
 
+// 历史保存的方案名以「方案 」开头（建库时界面为中文），展示层按语言改写
+const scName = (n) => {
+    const s = String(n == null ? '' : n);
+    return I18N.lang === 'en' ? s.replace(/^方案 /, 'Scenario ') : s;
+};
+
 registerPage('scenario', async (c) => {
     const _bu = await CodeHelper.buSel();
     c.innerHTML = `
@@ -141,7 +147,7 @@ const Scenario = {
             el.innerHTML = list.map(r => `
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;">
                     <div>
-                        <div style="font-weight:600;">${r.scenario_name}</div>
+                        <div style="font-weight:600;">${scName(r.scenario_name)}</div>
                         <div style="font-size:12px;color:#7f8c8d;">${r.created_by_name || ''} · ${DateLocale.fmtDateTime(r.created_time)}</div>
                     </div>
                     <div>
@@ -168,7 +174,7 @@ const Scenario = {
                 set(`${p}_ar`, s.arDaysChange);
                 set(`${p}_loan`, s.loanChange);
             });
-            UI.toast(`${SC_EN_L('已加载方案「', '已載入方案「', 'Loaded scenario "')}${d.scenario_name}${SC_EN_L('」，正在重算...', '」，正在重算...', '" and recalculating...')}`, 'success');
+            UI.toast(`${SC_EN_L('已加载方案「', '已載入方案「', 'Loaded scenario "')}${scName(d.scenario_name)}${SC_EN_L('」，正在重算...', '」，正在重算...', '" and recalculating...')}`, 'success');
             Scenario.run();
         } catch (e) {
             UI.toast(SC_EN_L('加载失败：', '載入失敗：', 'Load failed: ') + e.message, 'error');
