@@ -63,10 +63,36 @@ const chartDataLabelPlugin = {
     }
 };
 
+let riskGroup = 0;
+const RISK_GAP = 12;
+
+/**
+ * 风险灯号分页：按可视区一次移动一组（桌面 4 项）
+ * dir = 1 下一组，-1 上一组
+ */
+function riskPage(dir) {
+    const track = document.getElementById('riskPanel');
+    if (!track) return;
+    const cards = Array.from(track.children);
+    const viewport = track.parentElement;
+    if (!cards.length || !viewport) return;
+    const cw = cards[0].getBoundingClientRect().width + RISK_GAP;
+    if (cw <= RISK_GAP) return;
+    const per = Math.max(1, Math.round((viewport.clientWidth + RISK_GAP) / cw));
+    const maxGroup = Math.max(0, Math.ceil(cards.length / per) - 1);
+    riskGroup = Math.min(maxGroup, Math.max(0, riskGroup + dir));
+    track.style.transform = `translateX(calc(${-riskGroup} * (100% + ${RISK_GAP}px)))`;
+    const prev = document.getElementById('riskPrev');
+    const next = document.getElementById('riskNext');
+    if (prev) prev.disabled = riskGroup <= 0;
+    if (next) next.disabled = riskGroup >= maxGroup;
+}
+
 registerPage('dashboard', async (c) => {
     const { bu_no, YYYY_MM } = State;
 
     c.className = 'dash-page';
+    riskGroup = 0;
     c.innerHTML = `
         <div class="kpi-grid" id="kpiGrid"><div class="empty-state"><div class="icon">⏳</div>${t('loading')}</div></div>
         <div class="dash-charts-row">
@@ -81,8 +107,19 @@ registerPage('dashboard', async (c) => {
             </div>
         </div>
         <div class="card dash-risk-card">
-            <div class="card-title">${t('dash.risk_panel')}</div>
-            <div id="riskPanel">${t('loading')}</div>
+            <div class="card-title risk-head">
+                <span>${t('dash.risk_panel')}<span class="risk-scroll-hint">${t('dash.risk_scroll_hint')}</span></span>
+                <span class="risk-tools">
+                    <span class="risk-legend">
+                        <i class="green"></i>${t('dash.zone_good')}
+                        <i class="yellow"></i>${t('dash.zone_watch')}
+                        <i class="red"></i>${t('dash.zone_alert')}
+                    </span>
+                    <button class="btn btn-sm" type="button" id="riskPrev" title="←" disabled onclick="riskPage(-1)">◀</button>
+                    <button class="btn btn-sm" type="button" id="riskNext" title="→" onclick="riskPage(1)">▶</button>
+                </span>
+            </div>
+            <div class="risk-viewport"><div id="riskPanel" class="kpi-grid risk-track">${t('loading')}</div></div>
         </div>
         <div class="card" style="margin-top:16px;border-left:4px solid #7c3aed;background:linear-gradient(135deg,#f5f3ff,#fff);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -99,6 +136,8 @@ registerPage('dashboard', async (c) => {
             </div>
         </div>
     `;
+
+    ensureDashStyles();
 
     // ===== 弹窗共用基础设施（明细钻取 / Z-Score 说明）=====
     function ensureDashStyles() {
@@ -600,56 +639,76 @@ registerPage('dashboard', async (c) => {
             kpi.innerHTML = UI.empty('📭', `${YYYY_MM} ${t('dash.no_summary')}`);
         }
 
-        // 风险面板
+        // 风险面板：CEO 关注的 10 项灯号，可左右滑动查看
         const rp = document.getElementById('riskPanel');
         if (risk.status === 'fulfilled' && risk.value.data && risk.value.data.length > 0) {
             const r = risk.value.data[0];
+            const e = r.ext || {};
+            const dash = '—';
+            const isNum = (v) => !(v === null || v === undefined || v === '' || isNaN(Number(v)));
+            const num = (v, d) => isNum(v) ? UI.fmt(Number(v), d) : dash;
+            const pct = (v, d) => isNum(v) ? `${UI.fmt(Number(v), d)}%` : dash;
+            // highIsGood=true：达 good 绿、达 watch 黄，否则红；false 反向
+            const zoneOf = (v, good, watch, highIsGood) => {
+                if (!isNum(v)) return 'gray';
+                const n = Number(v);
+                return highIsGood
+                    ? (n >= good ? 'green' : (n >= watch ? 'yellow' : 'red'))
+                    : (n <= good ? 'green' : (n <= watch ? 'yellow' : 'red'));
+            };
+            const zoneLabel = (z) => z === 'green' ? t('dash.zone_good') : z === 'yellow' ? t('dash.zone_watch') : z === 'red' ? t('dash.zone_alert') : t('dash.zone_nodata');
+            const card = (id, label, value, zone, sub, clickable) => `
+                <div class="kpi-card ${zone}${clickable ? ' clickable' : ''}"${id ? ` id="${id}"` : ''}>
+                    <div class="kpi-label">${label}</div>
+                    <div class="kpi-value">${value}</div>
+                    <div class="kpi-badge ${zone}">${zoneLabel(zone)}</div>
+                    <div class="kpi-sub">${sub || '&nbsp;'}</div>
+                </div>`;
+
             const zVal = Number(r.Z_score || 0);
-            // 直接由 Z 值重算判定（与弹窗 openZDetail 逻辑一致），不依赖可能过时的 DB risk_color / wall_mode
             const zZone = zVal >= 2.9 ? 'green' : (zVal >= 1.23 ? 'yellow' : 'red');
-            const zZoneLabel = zZone === 'green' ? t('dash.safe') : (zZone === 'yellow' ? t('dash.grey') : t('dash.bankrupt'));
-            // 流动比率: >=1.5 安全, >=1 灰色, <1 破产区
             const cr = Number(r.current_ratio || 0);
             const crZone = cr >= 1.5 ? 'green' : (cr >= 1 ? 'yellow' : 'red');
-            const crLabel = cr >= 1.5 ? t('dash.safe') : (cr >= 1 ? t('dash.grey') : t('dash.bankrupt'));
-            // 负债比: <=50 安全, <=70 灰色, >70 破产区
             const dr = Number(r.debt_ratio || 0);
             const drZone = dr <= 50 ? 'green' : (dr <= 70 ? 'yellow' : 'red');
-            const drLabel = dr <= 50 ? t('dash.safe') : (dr <= 70 ? t('dash.grey') : t('dash.bankrupt'));
-            // ROE: >=0 安全, <0 破产区
             const roe = Number(r.ROE || 0);
             const roeZone = roe >= 0 ? 'green' : 'red';
-            const roeLabel = roe >= 0 ? t('dash.safe') : t('dash.bankrupt');
+
+            const gm = e.gross_margin_pct, nm = e.net_margin_pct, yoy = e.revenue_yoy;
+            const ard = e.ar_days, invd = e.inv_days;
+            const om = Number(r.sale_amt || 0) > 0 ? Number(r.operation_profit_amt || 0) / Number(r.sale_amt) * 100 : null;
+            const cq = e.cash_quality;
+            const noFinExp = !(Number(e.finance_exp || 0) > 0);
+
             const hint = `<span style="font-size:.75em;font-weight:400;opacity:.75;">👆 ${t('dash.zmodal.hint')}</span>`;
-            rp.innerHTML = `
-                <div class="kpi-grid">
-                    <div class="kpi-card ${zZone} clickable" id="zScoreCard" title="${t('dash.zmodal.hint')}">
-                        <div class="kpi-label">${t('dash.z_score')} ${hint}</div>
-                        <div class="kpi-value">${UI.fmt(zVal, 4)}</div>
-                        <div class="kpi-badge ${zZone}">${zZoneLabel}</div>
-                        <div class="kpi-sub">${zZone === 'red' ? `<a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('z_score')" style="color:#2563eb;">🔍 ${t('dash.diagnose')}</a>` : ''}</div>
-                    </div>
-                    <div class="kpi-card ${crZone} clickable" id="crCard" title="${t('dash.zmodal.hint')}">
-                        <div class="kpi-label">${t('dash.current_ratio')} ${hint}</div>
-                        <div class="kpi-value">${UI.fmt(r.current_ratio, 4)}</div>
-                        <div class="kpi-badge ${crZone}">${crLabel}</div>
-                        <div class="kpi-sub">${t('dash.quick_ratio')} ${UI.fmt(r.quick_ratio, 4)} ${crZone === 'red' ? `· <a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('current_ratio')" style="color:#2563eb;">🔍 ${t('dash.diagnose')}</a>` : ''}</div>
-                    </div>
-                    <div class="kpi-card ${drZone} clickable" id="drCard" title="${t('dash.zmodal.hint')}">
-                        <div class="kpi-label">${t('dash.debt_ratio_label')} ${hint}</div>
-                        <div class="kpi-value">${UI.fmt(r.debt_ratio, 1)}%</div>
-                        <div class="kpi-badge ${drZone}">${drLabel}</div>
-                        <div class="kpi-sub">${drZone === 'red' ? `<a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('debt_ratio')" style="color:#2563eb;">🔍 ${t('dash.anomaly_diagnose')}</a>` : ''}</div>
-                    </div>
-                    <div class="kpi-card ${roeZone} clickable" id="roeCard" title="${t('dash.zmodal.hint')}">
-                        <div class="kpi-label">${t('dash.roe')} ${hint}</div>
-                        <div class="kpi-value">${UI.fmt(r.ROE, 2)}%</div>
-                        <div class="kpi-badge ${roeZone}">${roeLabel}</div>
-                        <div class="kpi-sub">${t('dash.roa')} ${UI.fmt(r.ROA, 2)}% ${roeZone === 'red' ? `· <a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('roe')" style="color:#2563eb;">🔍 ${t('dash.diagnose')}</a>` : ''}</div>
-                    </div>
-                </div>
-            `;
-            // 四张风险灯号卡片皆可点击查看风险等级说明
+            rp.innerHTML = [
+                card('zScoreCard', `${t('dash.z_score')} ${hint}`, UI.fmt(zVal, 4), zZone,
+                    zZone === 'red' ? `<a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('z_score')" style="color:#2563eb;">🔍 ${t('dash.diagnose')}</a>` : '', true),
+                card('crCard', `${t('dash.current_ratio')} ${hint}`, UI.fmt(r.current_ratio, 4), crZone,
+                    `${t('dash.quick_ratio')} ${UI.fmt(r.quick_ratio, 4)}${crZone === 'red' ? ` · <a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('current_ratio')" style="color:#2563eb;">🔍 ${t('dash.diagnose')}</a>` : ''}`, true),
+                card('drCard', `${t('dash.debt_ratio_label')} ${hint}`, `${UI.fmt(r.debt_ratio, 1)}%`, drZone,
+                    drZone === 'red' ? `<a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('debt_ratio')" style="color:#2563eb;">🔍 ${t('dash.anomaly_diagnose')}</a>` : '', true),
+                card('roeCard', `${t('dash.roe')} ${hint}`, `${UI.fmt(r.ROE, 2)}%`, roeZone,
+                    `${t('dash.roa')} ${UI.fmt(r.ROA, 2)}%${roeZone === 'red' ? ` · <a href="#" onclick="event.stopPropagation();Diagnosis.openWithAI('roe')" style="color:#2563eb;">🔍 ${t('dash.diagnose')}</a>` : ''}`, true),
+                card(null, t('dash.gross_margin'), pct(gm, 2), zoneOf(gm, 25, 10, true),
+                    `${t('dash.sub_gross_profit')} ${num(e.gross_profit_amt, 0)}`, false),
+                card(null, t('dash.net_margin'), pct(nm, 2), zoneOf(nm, 8, 0, true),
+                    `${t('dash.sub_net_profit')} ${num(e.net_profit_amt, 0)}`, false),
+                card(null, t('dash.revenue_yoy'), pct(yoy, 2), zoneOf(yoy, 5, 0, true),
+                    `${t('dash.sub_sale_ly')} ${num(e.sale_ly, 0)}`, false),
+                card(null, t('dash.interest_cover'), noFinExp ? '∞' : `${num(e.interest_cover, 2)}x`, noFinExp ? 'green' : zoneOf(e.interest_cover, 5, 2, true),
+                    `${t('dash.sub_fin_exp')} ${num(e.finance_exp, 0)}`, false),
+                card(null, t('dash.ar_days'), num(ard, 0), zoneOf(ard, 45, 75, false),
+                    `${t('dash.sub_ar_amt')} ${num(e.ar_amt, 0)}`, false),
+                card(null, t('dash.inv_days'), num(invd, 0), zoneOf(invd, 60, 90, false),
+                    `${t('dash.sub_inv_amt')} ${num(e.inv_amt, 0)}`, false),
+                card(null, t('dash.operating_margin'), pct(om, 2), zoneOf(om, 15, 5, true),
+                    `${t('dash.sub_operating_profit')} ${num(r.operation_profit_amt, 0)}`, false),
+                card(null, t('dash.cash_quality'), cq === null || cq === undefined ? dash : `${num(cq, 2)}x`, zoneOf(cq, 1, 0.8, true),
+                    `${t('dash.sub_ocf')} ${num(e.ocf, 0)}`, false)
+            ].join('');
+            riskPage(0);
+            // 前四张灯号卡片可点击查看风险等级说明
             const zCard = document.getElementById('zScoreCard');
             if (zCard) zCard.addEventListener('click', () => openZDetail(r));
             const bindHelp = (id, key) => {

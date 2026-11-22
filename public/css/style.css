@@ -127,6 +127,24 @@ body.locked #loginScreen { display: flex; }
 .dash-page .kpi-grid { flex-shrink: 0; margin-bottom: 0; gap: 10px; }
 .dash-page .kpi-card { padding: 12px 14px; }
 .dash-page .kpi-card .kpi-value { font-size: 1.5em; }
+/* 风险灯号：每屏固定 4 项，左右分页查看 */
+.risk-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.risk-scroll-hint { font-size: 11px; font-weight: 400; color: #94a3b8; margin-left: 8px; }
+.risk-tools { display: flex; align-items: center; gap: 8px; }
+.risk-tools .btn { padding: 2px 9px; font-size: 12px; line-height: 1.4; }
+.risk-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 400; color: #64748b; }
+.risk-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 4px; }
+.risk-legend i.green { background: #27ae60; }
+.risk-legend i.yellow { background: #d4ac0d; }
+.risk-legend i.red { background: #c0392b; }
+.risk-viewport { overflow: hidden; padding-bottom: 2px; }
+.kpi-grid.risk-track { display: flex; flex-wrap: nowrap; gap: 12px; transition: transform .35s ease; }
+.risk-track .kpi-card { flex: 0 0 calc((100% - 36px) / 4); min-width: 0; }
+@media (max-width: 900px) { .risk-track .kpi-card { flex-basis: calc((100% - 12px) / 2); } }
+@media (max-width: 560px) { .risk-track .kpi-card { flex-basis: 100%; } }
+.risk-tools .btn:disabled { opacity: .35; cursor: not-allowed; }
+.kpi-card.gray::before { background: #cbd5e1; }
+.kpi-badge.gray { background: #f1f5f9; color: #64748b; }
 .dash-page .dash-charts-row {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px;
     /* 固定合理高度，不再依赖 flex:1 挤压 */
