@@ -9,6 +9,13 @@ function esc(s) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// 安全转义：把任意字符串转成可直接嵌入 onclick="..." 中的 JS 单引号字符串
+// onclick 属性本身用双引号括值，所以 JS 里用单引号 + 转义单引号/反斜杠
+function jsStr(s) {
+    return "'" + String(s == null ? '' : s)
+        .replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+}
+
 registerPage('alerts', async (c) => {
     const mgr = Auth.isManager();
     c.innerHTML = `
@@ -198,6 +205,7 @@ const Alert = {
             </td>
             <td style="padding:8px;border:1px solid #eee;text-align:center;white-space:nowrap;">
                 <button class="btn btn-sm btn-outline" onclick="Alert.editRule(${i})">${t('common_edit')}</button>
+                <button class="btn btn-sm" style="margin-left:4px;background:#ecf0f1;border:1px solid #bdc3c7;border-radius:4px;padding:2px 8px;font-size:12px;cursor:pointer;" title="${t('alert.show_guide')} ❓" onclick="Alert.showGuide(${jsStr(r.kpi_id)}, ${jsStr(r.rule_name)})">❓</button>
             </td>
         </tr>`;
     },
@@ -384,6 +392,7 @@ const Alert = {
             </td>
             <td style="padding:8px;border:1px solid #eee;text-align:center;white-space:nowrap;">
                 <button class="btn btn-sm btn-outline" onclick="Alert.editFinRule(${i})">${t('common_edit')}</button>
+                <button class="btn btn-sm" style="margin-left:4px;background:#ecf0f1;border:1px solid #bdc3c7;border-radius:4px;padding:2px 8px;font-size:12px;cursor:pointer;" title="${t('alert.show_guide')} ❓" onclick="Alert.showGuide(${jsStr(r.kpi_id)}, ${jsStr(r.rule_name)})">❓</button>
             </td>
         </tr>`;
     },
@@ -460,5 +469,116 @@ const Alert = {
             UI.toast(t('alert.mark_all_ok'), 'success');
             this.loadLogs();
         } catch (e) { UI.toast(e.message, 'error'); }
+    },
+
+    // ============ 規則操作說明 ============
+    ruleGuides: {
+        // —— DAILY_REPORT 域 ——
+        DR_MISSING_DAYS: {
+            zh: { 目的: '監控員工是否連續未繳交日報，確保每日工作紀錄完整。', 觸發: '員工連續未繳交天數 ≥ 門檻值時觸發。', 操作: '1. 提醒員工補交日報；2. 若為長期缺勤，需通知主管確認。', 修改: '進入 "日報規則" 頁籤 → Edit → 調整門檻值 / 開關。' },
+            en: { Purpose: 'Tracks whether an employee has not submitted daily reports for consecutive days, ensuring daily work records are complete.', Trigger: 'Fires when consecutive unsubmitted days ≥ threshold.', Action: '1. Remind employee to submit missing reports; 2. If prolonged absence, notify supervisor.', Edit: 'Daily report rules tab → Edit → adjust threshold / toggle.' }
+        },
+        DR_DAILY_HOURS: {
+            zh: { 目的: '檢查單日工時是否顯著偏離正常範圍，防止異常加班或未實報。', 觸發: '單日工時超出設定的合理區間（過低或過高）時觸發。', 操作: '核對員工的工時紀錄，確認是否有漏登或異常加班。', 修改: 'Edit → 調整合理工時區間的上下限。' },
+            en: { Purpose: 'Detects whether daily working hours deviate from the normal range, flagging anomalies or unreported overtime.', Trigger: 'Fires when daily hours fall outside the configured min/max window.', Action: 'Cross-check the employee\'s time log; confirm missing entries or abnormal overtime.', Edit: 'Edit → adjust min/max hours window.' }
+        },
+        DR_MONTH_HOURS: {
+            zh: { 目的: '確保月度工時不偏離時程進度，避免後續排程受影響。', 觸發: '當月實際累計工時低於時間進度 × 門檻時觸發。', 操作: '分析落後原因並調配資源或調整時程。', 修改: 'Edit → 調整時間進度門檻百分比。' },
+            en: { Purpose: 'Keeps monthly hours on track relative to schedule progress.', Trigger: 'Fires when actual cumulative hours < time progress ratio × threshold.', Action: 'Analyze the cause of the gap and reallocate resources or adjust schedule.', Edit: 'Edit → adjust the time progress threshold %.' }
+        },
+        DR_DELAYED_RECORDS: {
+            zh: { 目的: '監控員工是否有超時補錄工時或工作紀錄。', 觸發: '超過截止時間後才提交的工時/紀錄筆數 ≥ 門檻時觸發。', 操作: '確認補錄內容的真實性，並提醒按時提交。', 修改: 'Edit → 調整容許延誤筆數。' },
+            en: { Purpose: 'Monitors records submitted past the deadline.', Trigger: 'Fires when the count of delayed submissions ≥ threshold.', Action: 'Verify delayed entries and remind on-time submission.', Edit: 'Edit → adjust the allowed delayed record count.' }
+        },
+        DR_MONTH_UNLOCKED: {
+            zh: { 目的: '提醒主管在月末時鎖定當月日報，避免後續改動影響結算。', 觸發: '當月尚未鎖定且已進入下個月設定的提醒時間時觸發。', 操作: '確認所有員工的日報已齊全後，執行 "月末鎖定"。', 修改: 'Edit → 調整提醒時間點。' },
+            en: { Purpose: 'Reminds supervisors to lock daily reports at month-end so that subsequent changes do not affect settlement.', Trigger: 'Fires when the month is not yet locked and the configured reminder time in the following month is reached.', Action: 'After confirming all reports are complete, run "Month-End Lock".', Edit: 'Edit → adjust the reminder time.' }
+        },
+        // —— FINANCE 域（KPI 預警）——
+        gross_profit: {
+            zh: { 目的: '監控銷售毛利率，毛利率持續偏低會直接侵蝕企業利潤。', 觸發: '毛利率（= 毛利 / 營收 × 100%）低於門檻值時觸發。', 操作: '檢查產品組合與定價策略，分析成本結構變化。', 修改: 'Edit → 調整毛利率門檻百分比。' },
+            en: { Purpose: 'Tracks gross margin — a sustained low margin directly erodes profitability.', Trigger: 'Fires when Gross Margin = (Gross Profit / Revenue × 100%) falls below threshold.', Action: 'Review product mix, pricing, and cost structure.', Edit: 'Edit → adjust the Gross Margin threshold %.' }
+        },
+        net_profit_margin: {
+            zh: { 目的: '監控淨利率，反映企業最終獲利能力的強弱。', 觸發: '淨利率（= 淨利 / 營收 × 100%）低於門檻值時觸發。', 操作: '檢查營業費用率、稅負率是否攀升，與毛利率變化聯動分析。', 修改: 'Edit → 調整淨利率門檻百分比。' },
+            en: { Purpose: 'Tracks net profit margin — the ultimate profitability metric.', Trigger: 'Fires when Net Profit Margin = (Net Profit / Revenue × 100%) falls below threshold.', Action: 'Review expense ratio and tax burden changes; cross-check with Gross Margin.', Edit: 'Edit → adjust the Net Profit Margin threshold %.' }
+        },
+        current_ratio: {
+            zh: { 目的: '監控短期償債能力，流動比率过低可能導致周轉困難。', 觸發: '流動比率（= 流動資產 / 流動負債）低於門檻值時觸發。', 操作: '分析應收帳款、存貨變化與短期借款需求，調度營運資金。', 修改: 'Edit → 調整流動比率門檻值。' },
+            en: { Purpose: 'Monitors short-term solvency. A low Current Ratio may signal liquidity risk.', Trigger: 'Fires when Current Ratio = Current Assets / Current Liabilities falls below threshold.', Action: 'Review AR, inventory and short-term borrowing; arrange working capital.', Edit: 'Edit → adjust the Current Ratio threshold.' }
+        },
+        debt_ratio: {
+            zh: { 目的: '監控整體槓桿水平，負債比率過高會提高財務風險。', 觸發: '負債比率（= 總負債 / 總資產 × 100%）高於門檻值時觸發。', 操作: '評估還款能力，安排股東權益補充或降低負債。', 修改: 'Edit → 調整負債比率上限。' },
+            en: { Purpose: 'Monitors overall leverage. Excessive debt heightens financial risk.', Trigger: 'Fires when Debt Ratio = Total Liabilities / Total Assets × 100% exceeds threshold.', Action: 'Assess repayment capacity; plan equity injection or debt reduction.', Edit: 'Edit → adjust the Debt Ratio upper limit.' }
+        },
+        ar_turn: {
+            zh: { 目的: '監控應收帳款回收效率，週轉率过低會佔用寶貴的營運資金。', 觸發: '應收帳款週轉率（= 營收 / 平均應收帳款）低於門檻值時觸發。', 操作: '檢查逾期帳齡分佈，加強催收或檢討信用政策。', 修改: 'Edit → 調整應收週轉率門檻。' },
+            en: { Purpose: 'Tracks AR collection efficiency. A low turnover ties up working capital.', Trigger: 'Fires when AR Turnover = Revenue / Average AR falls below threshold.', Action: 'Review aging buckets; step up collections or revisit credit terms.', Edit: 'Edit → adjust the AR Turnover threshold.' }
+        },
+        sale_growth: {
+            zh: { 目的: 'Top-line 動能指標，銷售成長率持續下滑可能預警市場份額流失。', 觸發: '當季銷售額相對去年同期（YoY）下滑超過門檻值時觸發。', 操作: '檢查產品線、客戶群與行銷活動的變化，評估競爭態勢。', 修改: 'Edit → 調整容許的銷售成長率下滑幅度。' },
+            en: { Purpose: 'Top-line momentum. A continued decline may signal market-share loss.', Trigger: 'Fires when quarterly Revenue YoY drops by more than the threshold.', Action: 'Review product line, customer segments and marketing; assess competition.', Edit: 'Edit → adjust the allowed Revenue Growth decline.' }
+        },
+        profit_growth: {
+            zh: { 目的: 'Bottom-line 成長動能，淨利成長率下滑需區分是營運成本还是非經常項目影響。', 觸發: '當季淨利相對去年同期（YoY）下滑超過門檻值時觸發。', 操作: '對照銷售成長率與費用率變化，排除非經常性損益影響。', 修改: 'Edit → 調整容許的淨利成長率下滑幅度。' },
+            en: { Purpose: 'Bottom-line momentum. Declining profit growth requires separating operational vs. non-recurring impacts.', Trigger: 'Fires when quarterly Net Profit YoY drops by more than the threshold.', Action: 'Cross-check Revenue Growth and expense ratio; exclude non-recurring items.', Edit: 'Edit → adjust the allowed Profit Growth decline.' }
+        },
+        roe: {
+            zh: { 目的: '股東回報率，ROE 持續偏低會影響股東信心與融資能力。', 觸發: 'ROE（= 淨利 / 股東權益 × 100%）低於門檻值時觸發。', 操作: '聯動淨利率與資產週轉率分析，找出 ROE 下降的驅動因子。', 修改: 'Edit → 調整 ROE 最低要求。' },
+            en: { Purpose: 'Return on Equity — a sustained low ROE hurts shareholder confidence and financing.', Trigger: 'Fires when ROE = Net Profit / Equity × 100% falls below threshold.', Action: 'Cross-check Net Profit Margin and Asset Turnover to find ROE drivers.', Edit: 'Edit → adjust the ROE minimum requirement.' }
+        },
+        inventory_turn: {
+            zh: { 目的: '監控存貨資金佔用效率，週轉率過低意味著存貨變慢、資金凍結。', 觸發: '存貨週轉率（= 營業成本 / 平均存貨）低於門檻值時觸發。', 操作: '分析庫齡分佈，評估是否有滯銷品或採購過量。', 修改: 'Edit → 調整存貨週轉率門檻。' },
+            en: { Purpose: 'Measures inventory capital efficiency. A low turnover means slow-moving stock and frozen cash.', Trigger: 'Fires when Inventory Turnover = COGS / Average Inventory falls below threshold.', Action: 'Review aging buckets; identify slow-moving SKUs or over-purchases.', Edit: 'Edit → adjust the Inventory Turnover threshold.' }
+        },
+        interest_cov: {
+            zh: { 目的: '債務安全邊界，利息保障倍數过低會讓企業面臨利息償還壓力。', 觸發: '利息保障倍數（= EBIT / 利息費用）低於門檻值時觸發。', 操作: '檢查財務費用率，評估再融資需求與償債能力。', 修改: 'Edit → 調整利息保障倍數最低門檻。' },
+            en: { Purpose: 'Debt safety buffer. A low Interest Coverage signals difficulty meeting interest payments.', Trigger: 'Fires when Interest Coverage = EBIT / Interest Expense falls below threshold.', Action: 'Review finance cost ratio; assess refinancing and repayment capacity.', Edit: 'Edit → adjust the Interest Coverage minimum threshold.' }
+        },
+    },
+
+    showGuide(kpi_id, rule_name) {
+        const lang = I18N.lang === 'en' ? 'en' : 'zh';
+        // 三重查找：kpi_id → rule_name 關鍵字 → 兜底
+        let g = this.ruleGuides[kpi_id];
+        if (!g && rule_name) {
+            const name = String(rule_name);
+            const kwMap = [
+                ['毛利率', 'gross_profit'], ['淨利率', 'net_profit_margin'], ['净利率', 'net_profit_margin'],
+                ['流動比率', 'current_ratio'], ['流动比率', 'current_ratio'],
+                ['負債比率', 'debt_ratio'], ['负债比率', 'debt_ratio'], ['負債比', 'debt_ratio'],
+                ['應收周轉率', 'ar_turn'], ['应收周转率', 'ar_turn'],
+                ['銷售成長率', 'sale_growth'], ['销售成长率', 'sale_growth'],
+                ['淨利成長率', 'profit_growth'], ['净利成长率', 'profit_growth'],
+                ['ROE', 'roe'], ['roe', 'roe'],
+                ['存貨周轉率', 'inventory_turn'], ['存货周转率', 'inventory_turn'],
+                ['利息保障', 'interest_cov'], ['利息保障', 'interest_cov'],
+                ['連續未交', 'DR_MISSING_DAYS'], ['连续未交', 'DR_MISSING_DAYS'],
+                ['單日工時', 'DR_DAILY_HOURS'], ['单日工时', 'DR_DAILY_HOURS'],
+                ['月度工時', 'DR_MONTH_HOURS'], ['月度工时', 'DR_MONTH_HOURS'],
+                ['延誤筆數', 'DR_DELAYED_RECORDS'], ['延误笔数', 'DR_DELAYED_RECORDS'],
+                ['月底未鎖', 'DR_MONTH_UNLOCKED'], ['月底未锁', 'DR_MONTH_UNLOCKED'],
+            ];
+            for (const [kw, key] of kwMap) {
+                if (name.includes(kw)) { g = this.ruleGuides[key]; break; }
+            }
+        }
+        const fallback = lang === 'en'
+            ? { Purpose: 'Rule description unavailable.', Trigger: 'Refer to the threshold value in the table.', Action: 'Click Edit to modify rule parameters.', Edit: 'Threshold and cooldown can be adjusted via Edit.' }
+            : { 目的: '暫無此規則的操作說明。', 觸發: '請參閱表格中的門檻值設定。', 操作: '點選 Edit 修改規則參數。', 修改: '可透過 Edit 調整門檻值與冷卻時間。' };
+        const data = g ? g[lang] : fallback;
+        const sections = lang === 'zh'
+            ? [['🎯 功能目的', data.目的], ['⚡ 觸發條件', data.觸發], ['🛠️ 操作建議', data.操作], ['⚙️ 修改指引', data.修改]]
+            : [['🎯 Purpose', data.Purpose], ['⚡ Trigger', data.Trigger], ['🛠️ Action', data.Action], ['⚙️ Edit Guide', data.Edit]];
+        const body = sections.map(([h, v]) => `
+            <div style="margin-bottom:12px;">
+                <div style="font-weight:600;color:#2c3e50;margin-bottom:4px;font-size:14px;">${h}</div>
+                <div style="color:#555;font-size:13px;line-height:1.7;padding:8px 12px;background:#f8f9fa;border-left:3px solid #3498db;border-radius:2px;">${v}</div>
+            </div>`).join('');
+        UI.modal(
+            `📖 ${esc(I18N.fixAlert(rule_name || kpi_id))} — ${lang === 'zh' ? '操作與說明' : 'Operation & Guide'}`,
+            `<div style="max-width:440px;min-width:300px;">${body}</div>`,
+            `<button class="btn btn-outline" onclick="UI.closeModal()">${lang === 'zh' ? '關閉' : 'Close'}</button>`
+        );
     }
 };

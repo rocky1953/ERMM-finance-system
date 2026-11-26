@@ -136,7 +136,7 @@ registerPage('benchmark', async (c) => {
         if (!kpi_id) return;
         const industry = prompt(t('benchmark.prompt_industry') || '行业（制造业 / 批发零售业）') || '制造业';
         const year = prompt(t('benchmark.prompt_year') || '年份', String(State.year())) || String(State.year());
-        await saveRow(0, { kpi_id, industry, year, p10:null, p25:null, median:null, p75:null, p90:null, note:'新增' });
+        await saveRow(0, { kpi_id, industry, year, p10:null, p25:null, median:null, p75:null, p90:null, note: I18N.lang === 'en' ? 'New' : (I18N.lang === 'zh-TW' ? '新增' : '新增') });
         await load();
     };
 

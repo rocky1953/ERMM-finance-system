@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>项目损益 · 操作手册</title>
+<title>Project P&L · Operation Manual</title>
 <style>
     * { box-sizing: border-box; }
     body {
@@ -44,6 +44,8 @@
 </head>
 <body>
 
+<!-- ═══════════════════════════ 中文版 ═══════════════════════════ -->
+<div id="zh">
 <h1>项目损益 · 操作手册</h1>
 <div class="meta">模块：COO-02 项目损益 ｜ 前端版本：v=20261114pf ｜ 更新日期：2026-11-14</div>
 
@@ -166,6 +168,155 @@
         <li>自动同步依赖出货数据与客户项目映射，两者缺失时不会产生记录且不会报错。</li>
     </ul>
 </div>
+</div>
+
+<!-- ═══════════════════════════ English ═══════════════════════════ -->
+<div id="en" style="display:none">
+<h1>Project P&L · Operation Manual</h1>
+<div class="meta">Module: COO-02 Project P&L ｜ Front-end ver.: v=20261114pf ｜ Updated: 2026-11-14</div>
+
+<h2>I. Purpose & Data Sources</h2>
+<p>View annual budget execution, monthly revenue/cost accumulation, gross profit and gross margin by <b>Business Unit + Customer Project</b>.</p>
+<table>
+    <tr><th style="width:150px">Data</th><th style="width:260px">Source</th><th>Notes</th></tr>
+    <tr><td>Project master</td><td><code>mgm_customer_projects</code> (status active)</td><td>Selectable in the page dropdown</td></tr>
+    <tr><td>Customer → Project mapping</td><td><code>project_customer_map</code></td><td>Unmapped shipments cannot be attributed to a project; cost sync skips them as <code>UNASSIGNED</code></td></tr>
+    <tr><td>Shipment qty / amount</td><td><code>ermm_erp_so</code> (<code>dn_qty&gt;0</code>)</td><td>Single source of truth for automated revenue &amp; cost</td></tr>
+    <tr><td>Unit cost</td><td>Part standard cost → Part cost rate → BU sales cost rate</td><td>Fallback chain, resolved per BU</td></tr>
+    <tr><td>Business Unit</td><td><code>BUSINESS_ID</code> code table</td><td>HM/HN/SZ only; LTN is a virtual BU, not shown here</td></tr>
+</table>
+
+<h2 class="c2">II. Entry & Global Controls</h2>
+<ol>
+    <li>Navigate from the left menu under "Project P&L" — requires module permission.</li>
+    <li>Top controls apply to all tabs:
+        <ul>
+            <li><b>Business Unit</b>: All / HM / HN / SZ. Switching to "All" does not affect the global BU in other modules.</li>
+            <li><b>Month</b>: Determines the "current month" figure in the overview and the target month of the two auto-import buttons.</li>
+            <li><b>Operation guide</b>: Opens this manual.</li>
+            <li><b>Refresh</b>: Reloads the current tab.</li>
+        </ul>
+    </li>
+</ol>
+
+<h2 class="c3">III. Five Tabs</h2>
+
+<h3><span class="tag" style="background:#eff6ff;color:#2563eb">Project Overview</span></h3>
+<ul>
+    <li>Lists projects with a budget or YTD revenue/cost in the current year. Cards show budget, YTD revenue/cost/gross profit, and over-budget count (with total project count and zero-budget count).</li>
+    <li>Table columns: Budget, YTD, Current Month, Gross Profit, Gross Margin, Status. Click "Details" to jump to the 12-month P&amp;L of that project.</li>
+    <li>Status rules: No data → In progress → Revenue met → <b>Cost over budget (highest priority)</b>.</li>
+    <li>If cost = 0 but revenue exists: Gross Profit shows "—", Gross Margin shows "Unallocated", and an amber warning appears at the top.</li>
+    <li>If only some months have records: shows "Data coverage: YYYY-MM (N months total); YTD figures are the sum of allocated months". If some months have revenue but no cost, those months are listed.</li>
+</ul>
+
+<h3><span class="tag" style="background:#ecfeff;color:#0891b2">Project P&amp;L (Detail)</span></h3>
+<ol>
+    <li>Select a "Project" and "Year".</li>
+    <li>View 3 cards (revenue / cost / gross profit vs. budget) and a 12-month breakdown including current month, margin, and cumulative values.</li>
+    <li>The header shows the reporting scope (All BUs or a specific BU).</li>
+    <li>Future months and cost-missing months show "—" for gross profit to avoid being read as zero.</li>
+</ol>
+
+<h3><span class="tag" style="background:#fffbeb;color:#d97706">Annual Budget</span></h3>
+<ol>
+    <li>Select year (defaults to the year of the top month).</li>
+    <li>Click "➕ Add / Maintain Budget", fill in <b>Business Unit, Project, Year, Revenue Budget, Cost Budget</b>, then save.</li>
+    <li>Only one record per (BU + Project + Year). Re-save overwrites. Records can be Edited or Deleted.</li>
+    <li>Budgets are isolated per BU: HM budgets never appear in the HN view; "All BUs" is the sum across BUs.</li>
+    <li>When adding under "All BUs", a specific BU is required — no records can be attached to GROUP.</li>
+</ol>
+
+<h3><span class="tag" style="background:#f5f3ff;color:#7c3aed">Revenue Recognition</span></h3>
+<ol>
+    <li>Filter by project and start/end months, then click "Query".</li>
+    <li>Manual entry: click "➕ Confirm Revenue", select BU, project, month, then fill amount / document no. / remarks.
+        <ul>
+            <li>BU must be a specific BU — there is no "All BUs" option.</li>
+            <li>Default month is the start month of the current query range.</li>
+        </ul>
+    </li>
+    <li>Auto import: click "⬇ Auto-import current month revenue from shipments" — regenerates auto records for the top month; the confirm dialog shows the target month.</li>
+    <li>Table shows month, BU, project, amount, source (shipment auto / manual), document no., remarks. Auto records can be deleted and will be regenerated on next sync.</li>
+    <li>If the saved record's BU or month is outside the current filter, the system auto-switches BU or extends the query range to make it visible.</li>
+</ol>
+
+<h3><span class="tag" style="background:#f0fdf4;color:#16a34a">Cost Allocation</span></h3>
+<ol>
+    <li>Filter by project and start/end months, then click "Query".</li>
+    <li>Manual entry: click "➕ Allocate Cost", fill BU, project, month, cost type, amount, document no., remarks.</li>
+    <li>Auto import: click "⬇ Auto-import current month cost from shipments" — calculated per BU using standard cost / cost rate for the top month; the remark documents the rate used.</li>
+    <li>Table shows month, BU, project, type, amount, source (shipment auto / manual), document no., remarks, and creator (auto records show "System").</li>
+    <li>Cost and revenue records cannot be edited inline — delete and re-enter is required.</li>
+</ol>
+
+<h2 class="c4">IV. Standard Monthly Workflow</h2>
+<ol>
+    <li><b>Maintain master data</b>: confirm new customers have project masters and customer→project mappings.</li>
+    <li><b>Confirm shipments</b>: ensure current-month shipment orders exist with correct quantities and amounts.</li>
+    <li><b>Maintain budget</b>: at year start, enter revenue/cost budgets per BU per project (adjustable mid-year).</li>
+    <li><b>Import revenue</b>: pick target month at the top → Revenue Recognition → "Auto-import current month revenue from shipments".</li>
+    <li><b>Import cost</b>: Cost Allocation → "Auto-import current month cost from shipments".</li>
+    <li><b>Supplement manual entries</b>: manually enter costs/revenue without shipment basis (BU must be specified).</li>
+    <li><b>Review overview</b>: check budget achievement, cost usage, over-budget and "unallocated / data coverage" hints.</li>
+    <li><b>Analyze detail</b>: click "Details" from the overview to view the 12-month trend of a single project.</li>
+</ol>
+
+<h2 class="c5">V. Calculation Definitions</h2>
+<table>
+    <tr><th style="width:200px">Metric</th><th>Definition</th></tr>
+    <tr><td>Current month revenue / cost</td><td>Sum of records for the top month</td></tr>
+    <tr><td>YTD revenue / cost</td><td>Sum of all allocated records in the selected year</td></tr>
+    <tr><td>Gross profit</td><td>Revenue − Cost; shows "—" if cost is unallocated</td></tr>
+    <tr><td>Gross margin</td><td>Gross profit ÷ Revenue; not calculated when revenue or cost is 0</td></tr>
+    <tr><td>Revenue achievement</td><td>YTD Revenue ÷ Annual Revenue Budget</td></tr>
+    <tr><td>Cost usage</td><td>YTD Cost ÷ Annual Cost Budget</td></tr>
+    <tr><td>Auto-import revenue</td><td>Shipment amount aggregated, skipping unmapped-customer shipments</td></tr>
+    <tr><td>Auto-import cost</td><td>Shipment qty × unit cost, priced per BU; GROUP is computed separately per BU then saved</td></tr>
+</table>
+
+<h2 class="c3">VI. Hints &amp; Exception Handling</h2>
+<ul>
+    <li><b>"Revenue confirmed but cost not yet allocated"</b>: run cost auto-import first, or allocate cost manually.</li>
+    <li><b>"Revenue only, cost unallocated: YYYY-MM"</b>: back-fill cost for the listed months.</li>
+    <li><b>"Data coverage… YTD is the sum of allocated months"</b>: the year only has partial-month allocation; YTD does not represent the full year.</li>
+    <li><b>Repeated syncs</b>: only deletes and rebuilds auto records for the current month and BU range; manual records are untouched.</li>
+    <li><b>Record not visible after save</b>: the system auto-switched BU or extended the month range; if still not visible, check project filter and start/end months.</li>
+    <li><b>Over-budget project count</b>: counts projects with status "Cost over budget"; if revenue is met while cost is over, the over-budget label wins.</li>
+    <li><b>Historical data</b>: old pre-migration budgets default to HM. If they belong to another BU, re-maintain them.</li>
+</ul>
+
+<h2 class="c2">VII. Known Limitations</h2>
+<div class="limit">
+    <ul style="margin:0">
+        <li>YTD is currently the sum of all allocated months in the selected year — it is NOT truncated by the top month. If future months already have records, they are included early.</li>
+        <li>Cost/revenue records have no inline edit — delete and re-enter is required.</li>
+        <li>Auto-sync depends on shipment data and customer-project mapping; if either is missing, no records are produced and no error is raised.</li>
+    </ul>
+</div>
+</div>
+
+<script>
+    // 根据 URL lang 参数切换中文/英文
+    (function() {
+        var params = new URLSearchParams(location.search);
+        var lang = (params.get('lang') || '').toLowerCase();
+        var isEn = lang === 'en' || lang.startsWith('en');
+        document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+        document.title = isEn
+            ? 'Project P&L · Operation Manual'
+            : '项目损益 · 操作手册';
+        var zh = document.getElementById('zh');
+        var en = document.getElementById('en');
+        if (isEn) {
+            zh.style.display = 'none';
+            en.style.display = '';
+        } else {
+            zh.style.display = '';
+            en.style.display = 'none';
+        }
+    })();
+</script>
 
 </body>
 </html>

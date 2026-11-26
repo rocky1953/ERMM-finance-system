@@ -102,7 +102,7 @@ const ProjectProfitPage = {
     showManual() {
         UI.modal(
             PP_L('项目损益 · 操作说明', '專案損益 · 操作說明', 'Project P&L · Guide'),
-            `<iframe src="/docs/project-profit-manual.html?v=20261114" style="width:100%;height:68vh;border:1px solid #e2e8f0;border-radius:8px;background:#fff;display:block"></iframe>`,
+            `<iframe src="/docs/project-profit-manual.html?v=20261114&lang=${encodeURIComponent(I18N.lang)}" style="width:100%;height:68vh;border:1px solid #e2e8f0;border-radius:8px;background:#fff;display:block"></iframe>`,
             `<button class="btn btn-primary" onclick="UI.closeModal()">${PP_L('关闭', '關閉', 'Close')}</button>`
         );
     },

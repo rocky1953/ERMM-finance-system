@@ -190,9 +190,11 @@ const CodeTable = {
                 <label>${defaultType === 'COMPANY_CURRENCY' ? t('codeTable.currency_code') : t('codeTable.desc')}</label>
                 ${defaultType === 'COMPANY_CURRENCY'
                     ? `<select id="ctFDesc" style="padding:7px;border:1px solid #ddd;border-radius:6px;">${
-                        CURRENCY_OPTIONS.map(o =>
-                            `<option value="${o.code}" ${o.code === (row?.value_description || '') ? 'selected' : ''}>${o.code} — ${o.name}</option>`
-                        ).join('')
+                        CURRENCY_OPTIONS.map(o => {
+                            const parts = o.name.split(' / ');
+                            const label = I18N.lang === 'en' ? (parts[1] || parts[0]) : parts[0];
+                            return `<option value="${o.code}" ${o.code === (row?.value_description || '') ? 'selected' : ''}>${o.code} — ${label}</option>`;
+                        }).join('')
                     }</select>`
                     : `<input id="ctFDesc" value="${esc(row?.value_description || '')}" style="padding:7px;border:1px solid #ddd;border-radius:6px;">`
                 }

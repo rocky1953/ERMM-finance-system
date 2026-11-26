@@ -692,13 +692,13 @@
                 <div style="line-height:1.8;margin-bottom:12px;">${t('dr.guide.unit_rule')}</div>
                 <div style="font-weight:700;color:#e74c3c;">${t('dr.guide.wrong')}</div>
                 <table class="data-table" style="margin:6px 0 12px;">
-                    <thead><tr><th>From~To</th><th>${t('dr.col.project')}</th><th>时数</th></tr></thead>
+                    <thead><tr><th>${t('dr.col.from')}~${t('dr.col.to')}</th><th>${t('dr.col.project')}</th><th>${t('dr.col.hours')}</th></tr></thead>
                     <tbody><tr><td>08:00 ~ 08:15</td>
                         <td>${t('dr.guide.example_tasks')}</td><td class="num">0.25</td></tr></tbody>
                 </table>
                 <div style="font-weight:700;color:#27ae60;">${t('dr.guide.right')}</div>
                 <table class="data-table" style="margin:6px 0 0;">
-                    <thead><tr><th>From~To</th><th>${t('dr.col.project')}</th><th>时数</th></tr></thead>
+                    <thead><tr><th>${t('dr.col.from')}~${t('dr.col.to')}</th><th>${t('dr.col.project')}</th><th>${t('dr.col.hours')}</th></tr></thead>
                     <tbody>
                         <tr><td>08:00 ~ 08:30</td><td>a</td><td class="num">0.50</td></tr>
                         <tr><td>08:30 ~ 09:00</td><td>b</td><td class="num">0.50</td></tr>

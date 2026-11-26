@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
+<head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ERMM 操作手冊 — CTO</title>
 <style>
@@ -57,8 +56,9 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 }
 </style>
 </head>
+</head>
 <body>
-<div class="layout">
+<div id="zh"><div class="layout">
 <aside>
   <div class="brand">ERMM Docs</div>
   <div class="brand-sub">部署运维 · 账号权限 · 批次整合 · 故障排查</div>
@@ -961,7 +961,960 @@ test/             # Jest 回归测试（17 个测试文件，52+ 测试点）
 
   </article>
 </main>
+</div></div>
+<div id="en" style="display:none"><div class="layout">
+<aside>
+  <div class="brand">ERMM Docs</div>
+  <div class="brand-sub">Deployment &amp; Ops · Account Permissions · Batch Integration · Incident Troubleshooting</div>
+  <nav id="toc">
+<a class="toc-item d1" href="#sec-2-en">II. Tech Stack &amp; Deployment (Facts)</a>
+<a class="toc-item d2" href="#sec-3-en">2.1 Start / Stop / Health Check</a>
+<a class="toc-item d2" href="#sec-4-en">2.2 Dependencies &amp; Directory Structure</a>
+<a class="toc-item d2" href="#sec-5-en">2.3 Business Analytics Module (added 2026-11)</a>
+<a class="toc-item d2" href="#sec-6-en">2.4 Expense / Payment / Approval / Organization Modules (added 2026-11)</a>
+<a class="toc-item d2" href="#sec-7-en">2.5 Other Business Modules (live, maintain as needed)</a>
+<a class="toc-item d2" href="#sec-8-en">2.6 CTO-05~CTO-09 New Modules (v4.0 delivery)</a>
+<a class="toc-item d1" href="#sec-9-en">III. Account &amp; Permission Management (👤 User Management)</a>
+<a class="toc-item d2" href="#sec-10-en">3.1 CTO-02 Fine-grained Button Permissions (new in v4.0)</a>
+<a class="toc-item d1" href="#sec-11-en">IV. System Settings &amp; Master Data (🔧)</a>
+<a class="toc-item d1" href="#sec-12-en">V. Batch Pipeline &amp; Third-party Integration (⚙️ / 🔌)</a>
+<a class="toc-item d2" href="#sec-13-en">5.1 Batch Pipeline (CTO-04, 7 steps, replayable)</a>
+<a class="toc-item d2" href="#sec-14-en">5.2 Third-party Data Integration</a>
+<a class="toc-item d2" href="#sec-15-en">5.3 Scheduler</a>
+<a class="toc-item d1" href="#sec-16-en">VI. Data Quality Management (🛠️)</a>
+<a class="toc-item d1" href="#sec-17-en">VII. AI Intelligence Layer + AI Governance Cockpit (ops perspective)</a>
+<a class="toc-item d2" href="#sec-18-en">7.1 Five Original AI Capabilities</a>
+<a class="toc-item d2" href="#sec-19-en">7.2 CTO-09 AI Governance Cockpit (new in v4.0)</a>
+<a class="toc-item d2" href="#sec-20-en">7.3 CTO-06 Metric Center &amp;amp; CTO-07 Notification</a>
+<a class="toc-item d1" href="#sec-21-en">VIII. Document Maintenance (System Files)</a>
+<a class="toc-item d1" href="#sec-22-en">IX. Security &amp; Compliance</a>
+<a class="toc-item d2" href="#sec-23-en">9.1 Three Permission Layers &amp; Module-level API Guard (middleware/moduleGuard.js)</a>
+<a class="toc-item d1" href="#sec-24-en">X. Common Incident Troubleshooting Table</a>
+<a class="toc-item d1" href="#sec-25-en">XI. Change Management Checklist (pre-release self-check)</a>
+  </nav>
+  <div class="side-foot">
+    Generated: 2026-11-17 04:59<br>
+    <a href="http://localhost:3008/" target="_blank">← Back to ERMM System</a><br>
+    <a href="/docs/architecture">Switch to another document</a>
+  </div>
+</aside>
+<main>
+  <div class="hero">
+    <h1>ERMM Operations Manual — CTO</h1>
+    <p>Deployment &amp; Ops · Account Permissions · Batch Integration · Incident Troubleshooting ｜ Auto-generated from Markdown (read-only document)</p>
+  </div>
+  <article class="doc">
+<blockquote>
+<p>Applicable roles: CTO / IT Lead / System Administrator ｜ Applicable version: v4.0 (2026-11-16)
+System URL: <a href="http://localhost:3008">http://localhost:3008</a> ｜ Deployment form: standalone Node.js + MySQL 8
+This manual focuses on <strong>"how to run, manage, and troubleshoot the system"</strong>. For business terminology, please refer to the CFO manual.
+New in this version: <strong>CTO-02 fine-grained button permissions (55 buttons × 3-role allow matrix + middleware/perms.js readScope + requireButton), CTO-03 full operation audit (routes/audit.js + AI auto-linking), CTO-04 backup &amp; disaster recovery (7-step batch pipeline + MySQL 72 migrations, replayable), CTO-05 contract master data (Migration 057 ermm_contract 28 columns + routes/contracts.js 9 endpoints + front-end pages), CTO-06 Metric Center (Migration 056 cams_metric_def 23 metrics 7 categories + services/metricCenter.js), CTO-07 Notification (services/notifier.js Email/Lark/WeCom webhook 3 channels), CTO-08 CI/CD (.github/workflows/ci.yml MySQL 8 service + Jest 17 test files 52+ points + .env.example), CTO-09 AI Governance (Migration 058 ermm_ai_audit + cams_ai_model_pricing 10 model pricing + cams_ai_rate_limit + services/llmAudit.js + routes/llmAudit.js 10 endpoints + front-end 6-tab Dashboard)</strong>. This supplement: <strong>Module-level API Guard (<code>middleware/moduleGuard.js</code>, 69 API prefix mappings + 60-second cache + 403 <code>MODULE_DENIED</code>)</strong> and <strong>Migration 059 (supplements Contract Master Data / Feature Permissions / Operation Audit / AI Governance — 4 missing modules, total modules now 81)</strong>.</p>
+</blockquote>
+<p>The CTO's responsibilities in the system are <strong>availability, security, and maintainability</strong>:</p>
+<ol>
+<li><strong>Availability</strong>: service up, batches running, pages loading.</li>
+<li><strong>Security</strong>: account permissions, JWT authentication, sensitive operations under control.</li>
+<li><strong>Maintainability</strong>: architecture docs, table relationships, traceable changes.</li>
+</ol>
+<hr>
+<h1 id="sec-2-en">II. Tech Stack &amp; Deployment (Facts)</h1><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Runtime</td>
+<td>Node.js v18.20.8 (Windows)</td>
+</tr>
+<tr>
+<td>Web Framework</td>
+<td>Express 5</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>MySQL 8, database name <code>ermm_db</code>, <strong>152 tables</strong></td>
+</tr>
+<tr>
+<td>Port</td>
+<td>3008</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>JWT, token stored in <code>localStorage.ermm_token</code>, site-wide 401 unified interception</td>
+</tr>
+<tr>
+<td>Front-end</td>
+<td>Vanilla HTML/CSS/JS + <code>registerPage()</code> page registration, no framework (<strong>68 registered pages</strong>)</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>DeepSeek (default), config table <code>llm_config</code>, unified through <code>utils/llmClient.js → getDefaultProvider(pool)</code> (<strong>returnMeta mode</strong> for unified token/cost tracking)</td>
+</tr>
+<tr>
+<td>Routes</td>
+<td><strong>74 route modules</strong> (75 <code>app.use</code> mounts), added Contract Master Data / Metric Center / Audit / AI Governance</td>
+</tr>
+<tr>
+<td>Approval Flow</td>
+<td><code>services/workflow.js</code> (<code>submitWorkflow()</code>), tables <code>wf_process / wf_instance / wf_task / wf_log</code></td>
+</tr>
+<tr>
+<td>Static Assets</td>
+<td><code>public/</code> (<code>express.static</code>, <code>etag:false</code>)</td>
+</tr>
+<tr>
+<td>Doc Routes</td>
+<td><code>/docs/architecture</code>, <code>/docs/executive</code>, <code>/docs/data-model</code>, <code>/docs/manual-ceo</code></td>
+</tr>
+<tr>
+<td>Migrations</td>
+<td><strong>72</strong> (001~059 + rollback scripts), all idempotent, support <code>--dry-run / --rollback</code></td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Jest <strong>17 test files</strong>, 52+ test points, <code>.github/workflows/ci.yml</code> auto-regression on push</td>
+</tr>
+<tr>
+<td>Button Permissions</td>
+<td><code>cams_permission_button</code> <strong>55 buttons × 3-role allow matrix</strong>, <code>middleware/perms.js</code> <code>readScope</code> + <code>requireButton</code> dual interception</td>
+</tr>
+<tr>
+<td>Module Guard</td>
+<td><code>middleware/moduleGuard.js</code> mounted after <code>authRequired</code>, 69 API prefix mappings to <code>cams_module_permission</code>, returns 403 <code>MODULE_DENIED</code> if denied; 60-second cache</td>
+</tr>
+</tbody></table>
+<h2 id="sec-3-en">2.1 Start / Stop / Health Check</h2><pre class="code-block"><code class="language-powershell"># Start (from project root)
+cd e:\finance
+node app.js
+
+# Health check
+Invoke-WebRequest http://localhost:3008/api/health -UseBasicParsing
+
+# Check which process occupies the port
+Get-NetTCPConnection -LocalPort 3008 -State Listen
+
+# Stop
+Stop-Process -Id &lt;PID&gt; -Force</code></pre><ul>
+<li>After startup you should see: database connection successful, scheduler registered (alerts at 09:30/16:30, integration tick every minute).</li>
+<li><code>/api/health</code> returning <code>{&quot;success&quot;:true,...}</code> means normal.</li>
+<li>For production, use PM2 daemon: <code>pm2 start app.js --name ermm</code>, <code>pm2 logs ermm</code> to view logs.</li>
+</ul>
+<h2 id="sec-4-en">2.2 Dependencies &amp; Directory Structure</h2><pre class="code-block"><code>app.js            # Entry point: middleware, route mounts, doc routes, scheduler startup
+middleware/perms.js# CTO-02 fine-grained button permissions: readScope + requireButton
+middleware/moduleGuard.js# Module-level API guard: /api prefix table + cams_module_permission + 60-second cache
+routes/*.js       # 74 route modules (by business domain, added audit / contracts / llmAudit etc.)
+services/*.js     # 32 business services (added metricCenter.js / notifier.js / llmAudit.js)
+utils/llmClient.js# LLM provider selection (must go through here, returnMeta mode)
+scheduler/*.js    # Alert &amp; integration schedulers
+migrations/*.sql  # 72 migrations (001~059 + rollback scripts) + run_all.sql
+public/           # Front-end pages (68 registered pages, added Contract Master Data / AI Governance Dashboard) and static assets
+docs/             # Architecture, data tables, manuals (md + generated html)
+scripts/          # generate_docs_html.js doc generator
+test/             # Jest regression tests (17 test files, 52+ test points)
+.github/workflows/ci.yml # CTO-08 CI/CD: MySQL 8 service + npm test
+.env.example      # CTO-08 unified environment variable template</code></pre><h2 id="sec-5-en">2.3 Business Analytics Module (added 2026-11)</h2><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Front-end Page</th>
+<th>API</th>
+<th>Migration</th>
+<th>Key Tables</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Multi-dimensional Profitability</td>
+<td><code>public/js/pages/profitAnalysis.js</code></td>
+<td><code>/api/profit</code></td>
+<td>030</td>
+<td>Reads <code>mgm_finance_summary</code>, <code>ermm_erp_so</code>, <code>ermm_erp_po</code></td>
+</tr>
+<tr>
+<td>Rolling Budget</td>
+<td><code>public/js/pages/rollingBudget.js</code></td>
+<td><code>/api/rolling-budget</code></td>
+<td>031</td>
+<td><code>rolling_budget_assumption</code> (assumptions)</td>
+</tr>
+<tr>
+<td>Inventory Turnover</td>
+<td><code>public/js/pages/inventoryTurnover.js</code></td>
+<td><code>/api/inventory-turnover</code></td>
+<td>032</td>
+<td><code>inv_slow_moving_action</code> (disposal order), <code>e2_xitems_daily_status</code> (stock age snapshot)</td>
+</tr>
+</tbody></table>
+<ul>
+<li>All three modules are mounted in <code>app.js</code> via <code>app.use(&#39;/api/xxx&#39;, routes)</code>, requiring login (<code>authRequired</code>) to access.</li>
+<li>Inventory Turnover added code table <code>INV_DISPOSAL_TYPE</code> (6 disposal types), permission row <code>inventoryTurnover</code> (for business decision group, not available to general staff).</li>
+<li>Inventory Turnover API list: <code>GET /overview|/aging|/slow-moving|/replenishment|/snapshots|/actions</code>, <code>POST/PUT/DELETE /actions</code>.</li>
+<li>Data rules: turnover ratio = cost of sales from <code>mgm_finance_summary</code> last 12 months ÷ average inventory value; stock age from <code>e2_xitems_daily_status</code> snapshot, defaulting to the most recent date with the most item rows; demand from SO delivery quantity, falling back to PO purchase quantity when missing.</li>
+</ul>
+<h2 id="sec-6-en">2.4 Expense / Payment / Approval / Organization Modules (added 2026-11)</h2><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Front-end Page</th>
+<th>API Prefix</th>
+<th>Service / Migration</th>
+<th>Key Tables</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Expense Reimbursement</td>
+<td><code>pages/expense.js</code></td>
+<td><code>/api/expense</code></td>
+<td>021 / 047</td>
+<td><code>exp_report</code> / <code>exp_report_item</code></td>
+</tr>
+<tr>
+<td>Advance &amp; Settlement</td>
+<td><code>pages/expense.js</code> (advance tab)</td>
+<td><code>/api/expense/advances/*</code></td>
+<td>047</td>
+<td><code>exp_advance</code> / <code>exp_advance_settle</code></td>
+</tr>
+<tr>
+<td>Payment Request / Schedule / Receipt / Write-off</td>
+<td><code>pages/payRequest.js</code></td>
+<td><code>/api/pay-request</code></td>
+<td>022 / 026</td>
+<td><code>pay_request</code> / <code>pay_request_item</code> / <code>pay_writeoff</code></td>
+</tr>
+<tr>
+<td>Approval Center</td>
+<td><code>pages/approvals.js</code></td>
+<td><code>/api/workflow</code></td>
+<td><code>services/workflow.js</code></td>
+<td><code>wf_process</code> / <code>wf_instance</code> / <code>wf_task</code> / <code>wf_log</code></td>
+</tr>
+<tr>
+<td>Organization Efficiency</td>
+<td><code>pages/hrEfficiency.js</code></td>
+<td><code>/api/hr-efficiency</code></td>
+<td><code>services/hrEfficiency.js</code></td>
+<td><code>hr_headcount_plan</code></td>
+</tr>
+<tr>
+<td>Strategy BSC</td>
+<td><code>pages/strategy.js</code></td>
+<td><code>/api/strategy</code></td>
+<td><code>services/bsc.js</code></td>
+<td><code>bsc_objective</code> / <code>bsc_progress</code></td>
+</tr>
+<tr>
+<td>Board Report Package</td>
+<td><code>pages/boardPack.js</code></td>
+<td><code>/api/board-pack</code></td>
+<td><code>services/boardPack.js</code></td>
+<td><code>board_pack</code></td>
+</tr>
+<tr>
+<td>Project Profit &amp; Loss</td>
+<td><code>pages/projectProfit.js</code></td>
+<td><code>/api/project-profit</code></td>
+<td><code>services/projectProfit.js</code></td>
+<td><code>project_budget</code> / <code>project_cost</code> / <code>project_revenue</code> / <code>project_customer_map</code></td>
+</tr>
+<tr>
+<td>Sales Credit</td>
+<td><code>pages/soCredit.js</code></td>
+<td><code>/api/so-credit</code></td>
+<td><code>services/soCredit.js</code></td>
+<td><code>sales_credit_limit</code> / <code>sales_return</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Approval flow is a generic engine</strong>: to connect a new business, just call <code>submitWorkflow(conn, { businessType, businessId, title, amount, applicantId, dept, buNo })</code> at the submission point, and create a corresponding <code>business_type</code> flow definition in <code>wf_process</code>; no new flow tables or engine code changes needed.</li>
+<li><strong>Permission registration</strong>: all of the above modules create rows in <code>cams_module_permission</code> (<code>module_code</code> matches <code>data-page</code> in <code>index.html</code>), the back-end performs a secondary check via <code>Auth.canAccess(page)</code>.</li>
+<li><strong>Read-only boundary</strong>: Efficiency / Strategy / Board / Project P&amp;L / Sales Credit are mostly summaries and configuration, do not write back to accounting; Expense and Payment write their own business tables + <code>wf_*</code>.</li>
+</ul>
+<h2 id="sec-7-en">2.5 Other Business Modules (live, maintain as needed)</h2><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Page</th>
+<th>API Prefix</th>
+<th>Key Tables</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Group Cockpit / War Room</td>
+<td><code>warRoom.js</code></td>
+<td><code>/api/war-room</code></td>
+<td>Reuses domain tables</td>
+<td>Three-ledger summary cockpit, read-only</td>
+</tr>
+<tr>
+<td>Month-end Closing</td>
+<td><code>closing.js</code></td>
+<td><code>/api/closing</code></td>
+<td><code>closing_calendar</code> / <code>closing_task</code> / <code>closing_task_instance</code></td>
+<td>Closing task checklist + close / reopen</td>
+</tr>
+<tr>
+<td>FX Exposure</td>
+<td><code>fxExposure.js</code></td>
+<td><code>/api/fx</code></td>
+<td><code>fx_exposure_item</code> / <code>fx_hedge</code></td>
+<td>Exposure and hedge coverage ratio, management view</td>
+</tr>
+<tr>
+<td>Cash Liquidity</td>
+<td><code>cashLiquidity.js</code></td>
+<td><code>/api/cash-liquidity</code></td>
+<td><code>cash_plan_item</code></td>
+<td>Weekly / monthly cash plan vs. actual</td>
+</tr>
+<tr>
+<td>Investment Management</td>
+<td><code>investment.js</code></td>
+<td><code>/api/investment</code></td>
+<td><code>investment_project</code> / <code>investment_budget</code> / <code>investment_cashflow</code></td>
+<td>Investment cash flow and payback projection</td>
+</tr>
+<tr>
+<td>Tax Planning</td>
+<td><code>taxPlanning.js</code></td>
+<td><code>/api/tax-planning</code></td>
+<td><code>tax_preference</code> / <code>vat_deductions</code></td>
+<td>Incentive eligibility and deductible items</td>
+</tr>
+<tr>
+<td>Tax Compliance</td>
+<td><code>taxCompliance.js</code></td>
+<td><code>/api/tax-compliance</code></td>
+<td><code>tax_regulation</code> / <code>tax_compliance_item</code> / <code>tax_filing_task</code></td>
+<td>Regulation → item → task</td>
+</tr>
+<tr>
+<td>Purchase Requisition</td>
+<td><code>prRequest.js</code></td>
+<td><code>/api/pr-request</code></td>
+<td><code>pr_request</code> / <code>pr_request_item</code></td>
+<td>Department requisition &amp; approval</td>
+</tr>
+<tr>
+<td>Goods Receipt</td>
+<td><code>poGrn.js</code></td>
+<td><code>/api/po-grn</code></td>
+<td><code>po_grn</code></td>
+<td>Delivery registration (incl. batches)</td>
+</tr>
+<tr>
+<td>Three-way Match</td>
+<td><code>poMatch.js</code></td>
+<td><code>/api/po-match</code></td>
+<td><code>po_match_result</code></td>
+<td>PO / Goods Receipt / Invoice comparison</td>
+</tr>
+<tr>
+<td>Receipt &amp; AR Write-off</td>
+<td>Supported by <code>receipt</code> + <code>arMatch</code> routes (no standalone page)</td>
+<td><code>/api/receipt</code>, <code>/api/ar-match</code></td>
+<td><code>receipt_detail</code> / <code>ar_match_result</code></td>
+<td>Receipt registration and invoice write-off</td>
+</tr>
+<tr>
+<td>Module Permissions</td>
+<td><code>permission.js</code></td>
+<td><code>/api/permission</code></td>
+<td><code>cams_module_permission</code></td>
+<td>Page-level authorization, front-end and back-end dual check</td>
+</tr>
+<tr>
+<td>Budget Approval Trail</td>
+<td><code>budget.js</code></td>
+<td><code>/api/budget</code></td>
+<td><code>budget_approval_log</code></td>
+<td>Budget version submission / approval records</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>Maintenance tip: when adding or adjusting modules, update this table and <code>docs/ERMM_System_Architecture_and_Module_Table_Relationship_Diagram.md</code>, then run <code>node scripts/generate_docs_html.js</code> to keep docs from drifting out of sync with code.</p>
+</blockquote>
+<h2 id="sec-8-en">2.6 CTO-05~CTO-09 New Modules (v4.0 delivery)</h2><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Migration</th>
+<th>Front-end Page</th>
+<th>Route</th>
+<th>Service / Middleware</th>
+<th>Key Table / File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CTO-02 Fine-grained Button Permissions</strong></td>
+<td>051</td>
+<td>—</td>
+<td>—</td>
+<td><code>middleware/perms.js</code> (<code>readScope</code> / <code>requireButton</code>)</td>
+<td><code>cams_permission_button</code> (55 buttons × 3-role allow matrix)</td>
+<td>Every sensitive button has role + scope dual interception; front-end hide + back-end hard block</td>
+</tr>
+<tr>
+<td><strong>CTO-03 Full Operation Audit</strong></td>
+<td>051</td>
+<td>—</td>
+<td><code>routes/audit.js</code></td>
+<td>—</td>
+<td><code>ermm_ai_audit</code></td>
+<td>Covers all CRUD + AI operations, <code>GET /api/audit</code> list / <code>/api/audit/stats</code> stats / <code>/api/audit/anomaly</code> AI auto anomaly detection</td>
+</tr>
+<tr>
+<td><strong>CTO-04 Backup &amp; Disaster Recovery</strong></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>MySQL 72 migrations, idempotent &amp; replayable</td>
+<td>7-step batch pipeline (listed in 2.5); all migration scripts support <code>--dry-run</code> / <code>--rollback</code> / transaction wrapping</td>
+</tr>
+<tr>
+<td><strong>CTO-05 Contract Master Data</strong></td>
+<td>057</td>
+<td><code>pages/contracts.js</code></td>
+<td><code>routes/contracts.js</code> 9 endpoints</td>
+<td>—</td>
+<td><code>ermm_contract</code> (28 columns: contract no. / party A / party B / amount / currency / sign date / expiry / status / linked PO etc.)</td>
+<td>Auto-seeds 10 samples from <code>ermm_erp_po</code>; contract → purchase → goods receipt → invoice → payment full chain traceable</td>
+</tr>
+<tr>
+<td><strong>CTO-06 Metric Center</strong></td>
+<td>056</td>
+<td>—</td>
+<td>—</td>
+<td><code>services/metricCenter.js</code></td>
+<td><code>cams_metric_def</code> (23 metrics 7 categories)</td>
+<td>Unified metric engine, ROE, gross margin, DSI, DSO, DPO etc. now have a single source of truth; invoked consistently by cockpit / rolling budget / multi-dimensional profitability</td>
+</tr>
+<tr>
+<td><strong>CTO-07 Notification</strong></td>
+<td>055</td>
+<td>—</td>
+<td>—</td>
+<td><code>services/notifier.js</code></td>
+<td><code>cams_notif_channel</code> + <code>cams_notif_subscription</code></td>
+<td>Email / Lark / WeCom webhook 3-channel unified entry; alerts, approvals, daily reports auto-push; users can subscribe / unsubscribe notification types</td>
+</tr>
+<tr>
+<td><strong>CTO-08 CI/CD</strong></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Jest test suite</td>
+<td><code>.github/workflows/ci.yml</code> + <code>.env.example</code> + <code>test/</code> 17 files</td>
+<td>MySQL 8 service container → npm ci → npm test (52+ points); <code>.env.example</code> unified environment variable template</td>
+</tr>
+<tr>
+<td><strong>CTO-09 AI Governance</strong></td>
+<td>058</td>
+<td><code>pages/llmAudit.js</code> (6-tab Dashboard)</td>
+<td><code>routes/llmAudit.js</code> 10 endpoints</td>
+<td><code>services/llmAudit.js</code> + <code>utils/llmClient.js</code> returnMeta mode</td>
+<td><code>ermm_ai_audit</code> + <code>cams_ai_model_pricing</code> (10 model pricing) + <code>cams_ai_rate_limit</code></td>
+<td>Full-chain AI call audit + cost tracking + model rate limiting + 6-tab Dashboard (Overview / Call Details / Cost Stats / Rate Limit Logs / Model Pricing / Anomaly Detection)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Difference between CTO-03 audit API and CTO-09 AI audit</strong>: CTO-03 audit is operation audit (who changed what business data and how), CTO-09 AI audit is AI call audit (who called which model, how many tokens, how much cost, whether rate-limited). Both write to the same <code>ermm_ai_audit</code> table, differentiated by the <code>audit_type</code> field.</p>
+</blockquote>
+<hr>
+<h1 id="sec-9-en">III. Account &amp; Permission Management (👤 User Management)</h1><blockquote>
+<p>Permissions have three layers: ① <strong>Navigation Visibility</strong> (<code>cams_module_permission</code>, page-level "Feature Permissions", checkbox by General / Operator / Admin × <strong>81 modules</strong>; front-end <code>canAccess()</code> is <strong>fail-closed</strong>, no cached permission = reject and hide menu) ② <strong>Module-level API Guard</strong> (<code>middleware/moduleGuard.js</code> maps modules by the first path segment after <code>/api</code>, returns 403 <code>MODULE_DENIED</code> if denied, see 9.1) ③ <strong>Button-level Fine-grained Permissions</strong> (<code>cams_permission_button</code> <strong>55 buttons</strong> × 3-role allow matrix, <code>middleware/perms.js</code>, see 3.1). Which column of the matrix a user falls into is determined by their <strong>action role</strong> (<code>cams_xuser.admin</code> / <code>xuser_type</code>). For the module matrix description, see Appendix A of the User Operations Manual.</p>
+</blockquote>
+<ul>
+<li><strong>Entry</strong>: System · Master Data → <strong>User Management</strong>.</li>
+<li><strong>User Types</strong>: General staff / Department head / Senior executive / Administrator.</li>
+<li><strong>Admin Determination</strong>: <code>cams_xuser.admin = &#39;Yes&#39;</code> (unified Yes/No in the system since migration 012).</li>
+<li><strong>Common Operations</strong>:<ol>
+<li>Add user → fill in account, name, department, role → save.</li>
+<li>Adjust role → change user type and admin flag.</li>
+<li>Disable leavers' accounts → set status to disabled (do not delete, keep audit trail).</li>
+</ol>
+</li>
+<li><strong>Test Accounts</strong>: <code>rocky / 68315711</code> (admin), <code>S10049 / 68315711</code> (general staff, used to verify permission blocking).</li>
+</ul>
+<h2 id="sec-10-en">3.1 CTO-02 Fine-grained Button Permissions (new in v4.0)</h2><p>In addition to module-level visibility, v4.0 introduces <strong>55 button-level permissions</strong>, covering all sensitive operations (approval, posting, deletion, payment, export, batch processing):</p>
+<ul>
+<li><strong>Permission Table</strong>: <code>cams_permission_button</code> (three columns: <code>button_code</code> / <code>role</code> / <code>allow</code>), each row represents "whether a certain role can press a certain button".</li>
+<li><strong>Middleware</strong>: <code>middleware/perms.js</code> provides two check functions:<ul>
+<li><code>readScope(conn, user)</code> — checks whether the user has read permission for that module</li>
+<li><code>requireButton(buttonCode)</code> — checks whether the user has operation permission for that button</li>
+</ul>
+</li>
+<li><strong>Interception Point</strong>: mounted on each sensitive route, e.g. payment API <code>router.post(&#39;/execute&#39;, perms.requireButton(&#39;pay_execute&#39;), ...)</code>.</li>
+<li><strong>Front-end Linkage</strong>: buttons shown / hidden by role (<code>data-btn=&quot;pay_execute&quot;</code> + JS check); back-end secondary check hard-blocks bypasses.</li>
+<li><strong>Troubleshooting</strong>:<ul>
+<li>User says "button invisible" → check whether front-end JS correctly read the permission matrix.</li>
+<li>User says "button clickable but returns 403" → check whether <code>middleware/perms.js</code> is correctly mounted on the corresponding route.</li>
+<li>New button → first create row in <code>cams_permission_button</code>, then mount <code>requireButton(&#39;new_code&#39;)</code> on the route, finally add <code>data-btn</code> on the front-end.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p><strong>Permission Design Principle</strong>: front-end only does <strong>experience-layer interception</strong> (menu hide, button show/hide); true data security relies on back-end JWT check in <code>authRequired</code> + <strong>module-level guard</strong> in <code>middleware/moduleGuard.js</code> (direct API calls also get 403) + hard button block in <code>middleware/perms.js</code>. Sensitive APIs must have dual constraints: module permission + button permission checked at route level.</p>
+</blockquote>
+<hr>
+<h1 id="sec-11-en">IV. System Settings &amp; Master Data (🔧)</h1><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Path</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>System Settings</td>
+<td>System · Master Data → System Settings</td>
+<td>System codes, company, period, parameters</td>
+</tr>
+<tr>
+<td>User Management</td>
+<td>Same as above</td>
+<td>Accounts &amp; roles</td>
+</tr>
+<tr>
+<td>KPI Threshold</td>
+<td>Same as above</td>
+<td>Red/yellow/green thresholds (changes apply site-wide after save)</td>
+</tr>
+<tr>
+<td>Branch Company</td>
+<td>Same as above</td>
+<td>HM / SZ / HN ledgers and basic info</td>
+</tr>
+<tr>
+<td>Trade Partners</td>
+<td>Same as above</td>
+<td>Customer / supplier master data</td>
+</tr>
+</tbody></table>
+<p><strong>Change Note</strong>: KPI thresholds and company information are <strong>global parameters</strong> — a single change affects all users and all pages. Back up before making changes and validate on a test account first.</p>
+<hr>
+<h1 id="sec-12-en">V. Batch Pipeline &amp; Third-party Integration (⚙️ / 🔌)</h1><h2 id="sec-13-en">5.1 Batch Pipeline (CTO-04, 7 steps, replayable)</h2><ul>
+<li><strong>Entry</strong>: System · Master Data → <strong>Batch Pipeline</strong>.</li>
+<li><strong>CTO-04 7-step Pipeline</strong>:<ol>
+<li><strong>PO Sync</strong> — pull ERP purchase orders</li>
+<li><strong>Exchange Rate Conversion</strong> — translate multi-currency to functional currency</li>
+<li><strong>Supplier Aggregation</strong> — aggregate by supplier dimension</li>
+<li><strong>Inventory Impairment</strong> — evaluate slow-moving item impairment loss</li>
+<li><strong>AR/AP Reconciliation</strong> — AR/AP ending balances and write-offs</li>
+<li><strong>Finance Summary Recalculation</strong> — refresh <code>mgm_finance_summary</code></li>
+<li><strong>Three Major Statements Generation</strong> — Balance Sheet / P&amp;L / Cash Flow Statement</li>
+</ol>
+</li>
+<li><strong>Idempotent &amp; Replayable</strong>: each step script supports <code>--dry-run</code> (preview) / <code>--apply</code> (execute) / <code>--rollback</code> (rollback), wrapped in a single MySQL transaction; re-running does not produce dirty data.</li>
+<li><strong>Operation</strong>: select company and month → execute → view each step status and duration → failed steps can be re-run (or rolled back and retried).</li>
+<li><strong>Disaster Recovery</strong>: all 72 migration scripts follow the idempotent pattern (first DELETE this batch's results, then rebuild). Always run <code>--dry-run</code> preview before operating in production, confirm affected row counts, then <code>--apply</code>.</li>
+<li><strong>Troubleshooting</strong>: if the cockpit shows no data for a month, first confirm whether that month's batch has finished; if a single step fails, view logs for location; if migration fails, roll back first then investigate the cause.</li>
+</ul>
+<h2 id="sec-14-en">5.2 Third-party Data Integration</h2><ul>
+<li><strong>Entry</strong>: System · Master Data → <strong>Third-party Data Integration</strong> (5 tabs).</li>
+<li><strong>Content</strong>: data source config (<code>intg_source</code>), job definition (<code>intg_job</code>), execution log (<code>intg_log</code>).</li>
+<li><strong>Operation</strong>:<ol>
+<li>Configure data source (third-party MySQL connection, read-only account).</li>
+<li>Define job and mapping (source table → target table).</li>
+<li>Manually trigger or wait for schedule (tick every minute).</li>
+<li>Check success/failure counts and duration on the log tab.</li>
+</ol>
+</li>
+<li><strong>Security</strong>: third-party databases use a <strong>read-only account</strong>; writes are limited to this system's <code>ermm_db</code>.</li>
+</ul>
+<h2 id="sec-15-en">5.3 Scheduler</h2><table>
+<thead>
+<tr>
+<th>Schedule</th>
+<th>Time</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Daily Report Alert</td>
+<td>Workdays 09:30 / 16:30</td>
+<td>Generate daily report reminders and warnings</td>
+</tr>
+<tr>
+<td>Month-end Alert</td>
+<td>Month-end 16:00</td>
+<td>Month-end closing reminder</td>
+</tr>
+<tr>
+<td>Integration Batch</td>
+<td>Tick every minute</td>
+<td>Check integration jobs pending execution</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="sec-16-en">VI. Data Quality Management (🛠️)</h1><ul>
+<li><strong>Entry</strong>: Daily Ops → <strong>Data Quality Scan</strong>.</li>
+<li><strong>Purpose</strong>: not for daily viewing, but for <strong>troubleshooting and pre-release health checks</strong>: 7 categories, 20+ items, returns in 39ms.</li>
+<li><strong>Typical Scenarios</strong>:<ul>
+<li>User reports "report numbers wrong" → run scan first, confirm whether it's a data issue or a metric definition issue.</li>
+<li>After migration/upgrade → run scan to confirm table health (8 core tables).</li>
+<li>After batch failure → run scan to confirm data integrity.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1 id="sec-17-en">VII. AI Intelligence Layer + AI Governance Cockpit (ops perspective)</h1><h2 id="sec-18-en">7.1 Five Original AI Capabilities</h2><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Endpoint</th>
+<th>Dependency</th>
+<th>Troubleshooting Hints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI Q&amp;A</td>
+<td><code>/api/aiqa/ask</code></td>
+<td><code>ermm_knowledge</code> + LLM</td>
+<td>No answer → first check <code>llm_config</code> default; no match → check <code>ermm_kb_miss_log</code></td>
+</tr>
+<tr>
+<td>Daily Summary</td>
+<td><code>/api/daily-summary/*</code></td>
+<td>LLM + finance tables</td>
+<td>Card blank → check provider and network; history in <code>daily_ai_summary</code></td>
+</tr>
+<tr>
+<td>AR Collection</td>
+<td><code>/api/ar-smart/*</code></td>
+<td><code>mgm_invoice_details</code></td>
+<td>List empty = no AR details</td>
+</tr>
+<tr>
+<td>Quality Scan</td>
+<td><code>/api/data-quality/scan</code></td>
+<td>Read-only full database</td>
+<td>Timeout = table volume too large, check indexes</td>
+</tr>
+<tr>
+<td>Probabilistic Forecast</td>
+<td><code>/api/cash-forecast/monte-carlo</code></td>
+<td>Cash history</td>
+<td>No data = period not yet processed</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>LLM Configuration</strong>: <code>llm_config</code> table, <code>is_default=1 AND status=&#39;USE&#39;</code> is the currently active provider. <strong>Prohibited</strong> from writing custom SQL to query the provider in other routes — always use <code>getDefaultProvider(pool)</code>.</li>
+<li><strong>AI Q&amp;A page is read-only</strong>: the provider badge (🧠 DeepSeek (default)) and API Key status on <code>pages/aiqa.js</code> are <strong>read-only display</strong>. The page no longer has a provider dropdown or "API Key Management" button; <code>/api/aiqa/ask</code> ignores the front-end <code>provider</code> parameter and always uses <code>getDefaultProvider(pool)</code> to fetch the default provider. If not configured, returns 400 telling the admin to go to "System Settings → LLM Provider Management".</li>
+<li><strong>2026-11 Fix</strong>: the knowledge base miss branch referenced an undefined variable <code>query</code> (should be <code>q</code>), triggering a ReferenceError that caused the query to return no response; same batch fixed the front-end always passing <code>provider=&#39;kimi&#39;</code> which made it ignore the default provider.</li>
+<li><strong>Security Boundary</strong>: AI layer is <strong>read-only</strong>, does not write accounting tables; writes are limited to <code>ermm_knowledge</code>, <code>ermm_kb_miss_log</code>, <code>daily_ai_summary</code>.</li>
+</ul>
+<h2 id="sec-19-en">7.2 CTO-09 AI Governance Cockpit (new in v4.0)</h2><ul>
+<li><strong>Front-end Page</strong>: <code>pages/llmAudit.js</code> — 6-tab Dashboard (Overview / Call Details / Cost Stats / Rate Limit Logs / Model Pricing / Anomaly Detection).</li>
+<li><strong>Back-end Endpoints</strong>: <code>routes/llmAudit.js</code> has 10 endpoints total:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/llm-audit/overview</code></td>
+<td>Overview cards (call count / total cost / avg response / rate limit count)</td>
+</tr>
+<tr>
+<td><code>GET /api/llm-audit/calls</code></td>
+<td>Call details (filterable by date / user / model / business scenario)</td>
+</tr>
+<tr>
+<td><code>GET /api/llm-audit/costs</code></td>
+<td>Cost stats (aggregated by model / business / time dimension)</td>
+</tr>
+<tr>
+<td><code>GET /api/llm-audit/rate-limits</code></td>
+<td>Rate limit logs</td>
+</tr>
+<tr>
+<td><code>GET /api/llm-audit/models</code></td>
+<td>Model pricing configuration</td>
+</tr>
+<tr>
+<td><code>PUT /api/llm-audit/models/:id</code></td>
+<td>Update model unit price</td>
+</tr>
+<tr>
+<td><code>GET /api/llm-audit/anomalies</code></td>
+<td>AI auto anomaly detection results</td>
+</tr>
+<tr>
+<td><code>GET /api/llm-audit/rules</code></td>
+<td>Rate limit rule configuration</td>
+</tr>
+<tr>
+<td><code>PUT /api/llm-audit/rules/:id</code></td>
+<td>Update rate limit threshold</td>
+</tr>
+<tr>
+<td><code>POST /api/llm-audit/anomalies/handle</code></td>
+<td>Mark anomaly as handled</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Core Mechanism</strong>:<ul>
+<li><code>utils/llmClient.js</code> <strong>returnMeta mode</strong>: all LLM calls return <code>{ text: &#39;...&#39;, meta: { tokens: 1500, cost_usd: 0.005, latency_ms: 820, model: &#39;deepseek-chat&#39; } }</code>, meta is automatically persisted to <code>ermm_ai_audit</code>.</li>
+<li><code>services/llmAudit.js</code>: periodically aggregates costs, detects anomalies (token surge / response slowdown / non-business-hours calls).</li>
+<li><code>cams_ai_model_pricing</code>: pricing for 10 models (DeepSeek Chat / Reasoner / Moonshot / GPT-4o-mini / Claude Haiku etc.).</li>
+<li><code>cams_ai_rate_limit</code>: configures QPS and daily call limits by user / endpoint / time slot.</li>
+</ul>
+</li>
+</ul>
+<h2 id="sec-20-en">7.3 CTO-06 Metric Center &amp;amp; CTO-07 Notification</h2><ul>
+<li><strong>CTO-06 Metric Center</strong> (<code>services/metricCenter.js</code> + <code>cams_metric_def</code> 23 metrics 7 categories): invoked consistently by cockpit / rolling budget / multi-dimensional profitability / inventory turnover; key metrics such as ROE, gross margin, DSI, DSO, DPO now have a single calculation source. <strong>Note</strong>: to add a metric, first create a row in <code>cams_metric_def</code>, then implement the calculation function in <code>metricCenter.js</code>.</li>
+<li><strong>CTO-07 Notification</strong> (<code>services/notifier.js</code>): Email / Lark / WeCom webhook 3-channel unified entry; auto-pushes alerts, approvals, and daily reports. <strong>Troubleshooting</strong>: not received → check <code>cams_notif_subscription</code> has the corresponding user + check <code>cams_notif_channel</code> channel is properly configured + check webhook / SMTP credentials.</li>
+</ul>
+<hr>
+<h1 id="sec-21-en">VIII. Document Maintenance (System Files)</h1><ul>
+<li><strong>Entry</strong>: bottom of sidebar "System Files" (admin-only visibility &amp; access):<ul>
+<li>🗺️ System Architecture &amp; Flow Diagram → <code>/docs/architecture</code></li>
+<li>📊 Executive Value Briefing → <code>/docs/executive</code></li>
+<li>🗄️ Module Data Table Relationship Diagram → <code>/docs/data-model</code></li>
+<li>👔💰🛠🚚 Four-role Operations Manual → <code>/docs/manual-ceo</code> etc.</li>
+</ul>
+</li>
+<li><strong>Update Process</strong>:<ol>
+<li>Modify <code>docs/*.md</code>.</li>
+<li>Run <code>node scripts/generate_docs_html.js</code> (generates both <code>docs/</code> and <code>public/</code> HTML copies simultaneously).</li>
+<li>Restart service (if needed) → browser <code>Ctrl+Shift+R</code> to verify.</li>
+</ol>
+</li>
+<li><strong>Non-admin clicks</strong> will show "Your permissions do not allow access to this module feature" — this is the front-end <code>openDocPage()</code> permission block.</li>
+</ul>
+<hr>
+<h1 id="sec-22-en">IX. Security &amp; Compliance</h1><ul>
+<li><strong>Authentication</strong>: all <code>/api/*</code> go through <code>authRequired</code>; expired token returns 401, front-end redirects to login page and clears <code>ermm_token</code> uniformly.</li>
+<li><strong>Password Policy</strong>: user passwords are hashed before storage; admin accounts are managed separately, not shared.</li>
+<li><strong>Module-level API Guard</strong>: <code>middleware/moduleGuard.js</code> checks 69 <code>/api</code> prefixes against <code>cams_module_permission</code>, non-admin without permission gets 403 <code>MODULE_DENIED</code>; cross-module shared APIs (workflow / codes etc.) only require login. See 9.1 for details.</li>
+<li><strong>CTO-02 Fine-grained Button Permissions</strong>: <code>middleware/perms.js</code> mounts <code>requireButton()</code> on sensitive routes (payment / approval / deletion / posting), controlled by the 55 buttons × 3-role allow matrix (<code>cams_permission_button</code>).</li>
+<li><strong>CTO-03 Full Operation Audit</strong>: <code>routes/audit.js</code> audit API covers all CRUD + AI operations, writes to <code>ermm_ai_audit</code>; <code>GET /api/audit</code> lists, <code>/api/audit/stats</code> shows stats, <code>/api/audit/anomaly</code> AI auto anomaly detection. Executive cockpit can see in real time who is doing what and what changes have been made.</li>
+<li><strong>CTO-09 AI Call Audit</strong>: all LLM calls are automatically persisted via <code>utils/llmClient.js returnMeta mode</code>, including token count / cost / latency / model / business scenario; <code>cams_ai_rate_limit</code> rate limiting prevents abuse.</li>
+<li><strong>Backup &amp; Disaster Recovery (CTO-04)</strong>: regular MySQL backups (recommended daily + one before each month-end closing); all 72 migration scripts are idempotent, support <code>--dry-run</code> / <code>--apply</code> / <code>--rollback</code>; always dry-run preview before production operations.</li>
+<li><strong>Sensitive Configuration</strong>: do not commit <code>llm_config.api_key</code>, third-party DB connection info, Lark / WeCom webhook URLs to the front-end or repository — put them in <code>.env</code> (see <code>.env.example</code>).</li>
+<li><strong>CTO-08 CI/CD</strong>: <code>.github/workflows/ci.yml</code> automatically starts a MySQL 8 service container on push → npm ci → npm test (17 files 52+ points); red must be fixed before merging to main.</li>
+</ul>
+<h2 id="sec-23-en">9.1 Three Permission Layers &amp; Module-level API Guard (middleware/moduleGuard.js)</h2><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it Controls</th>
+<th>Implementation Location</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>① Navigation Hide</td>
+<td>Whether left menu appears, whether page can be opened</td>
+<td><code>public/js/app.js</code> <code>Auth.canAccess()</code></td>
+<td><strong>fail-closed</strong>: no cached permission = always reject; when current page loses permission, auto-redirect to first accessible page</td>
+</tr>
+<tr>
+<td>② Module API Guard</td>
+<td>Whether direct <code>/api/xxx</code> calls are allowed</td>
+<td><code>middleware/moduleGuard.js</code> (mounted in <code>app.js</code> after <code>authRequired</code>)</td>
+<td>Maps modules by the first path segment after <code>/api</code> (69 entries), checks role column in <code>cams_module_permission</code>, 403 if denied</td>
+</tr>
+<tr>
+<td>③ Button Permissions</td>
+<td>Sensitive actions such as approval / posting / deletion / payment</td>
+<td><code>middleware/perms.js</code> + <code>cams_permission_button</code> (55 buttons)</td>
+<td>Front-end hide + back-end <code>requireButton()</code> hard block</td>
+</tr>
+</tbody></table>
+<p><strong>Decision Order</strong>:</p>
+<ol>
+<li><code>NODE_ENV=test</code> and <code>MODULE_GUARD_STRICT=1</code> not set → allow directly (for regression tests).</li>
+<li>First path segment after <code>/api</code> not registered in <code>PREFIX_MODULE</code> → treated as cross-module shared / internal API, only requires login.</li>
+<li>Not logged in (no <code>req.user</code>) → 401 <code>NO_AUTH</code>.</li>
+<li><code>cams_xuser.admin = &#39;Yes&#39;</code> → all pass.</li>
+<li>By role (admin / operator / general) check <code>allow_admin</code> / <code>allow_operator</code> / <code>allow_general</code>; if unregistered or 0 → 403.</li>
+</ol>
+<p><strong>Shared API Whitelist (login-only required)</strong>: <code>workflow</code>, <code>codes</code>, <code>kpi-query</code>, <code>metric-center</code>, <code>notifier</code>, <code>llm</code>, <code>diagnosis</code>, <code>daily-summary</code>, <code>batch</code>, <code>monitor</code>.</p>
+<p><strong>Example 403 Response</strong>:</p>
+<pre class="code-block"><code class="language-json">{
+  "success": false,
+  "code": "MODULE_DENIED",
+  "module": "contracts",
+  "message": "Your role does not have access permission to this feature module"
+}</code></pre><p><strong>Cache &amp; Switches</strong>:</p>
+<ul>
+<li>Permission decisions are cached by <code>role:module</code> for <strong>60 seconds</strong>; changes to the matrix by admin take at most 60 seconds to take effect; front-end <code>refreshPermissions()</code> additionally has a 30-second throttle, and auto-syncs <code>/api/auth/me</code> when the window regains focus — users don't need to log out.</li>
+<li>Test environment allows by default; set <code>MODULE_GUARD_STRICT=1</code> to force guard logic verification.</li>
+<li>Front-end "can't see menu" + back-end "direct API call also blocked" constitutes a double insurance: modifying front-end JS or manually curling both cannot bypass.</li>
+<li>On logout / 401, the front-end clears <code>ermm_permissions</code> and <code>ermm_role</code> to avoid stale cached permissions.</li>
+</ul>
+<hr>
+<h1 id="sec-24-en">X. Common Incident Troubleshooting Table</h1><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Troubleshooting Order</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Page won't open</td>
+<td>Is port 3008 listening → does <code>node app.js</code> error → <code>/api/health</code></td>
+</tr>
+<tr>
+<td>Kicked back to login page after login</td>
+<td>Does browser localStorage have <code>ermm_token</code> → is that endpoint returning 401 → did front-end mistakenly read <code>&#39;token&#39;</code> instead of <code>Auth.getToken()</code></td>
+</tr>
+<tr>
+<td>New page click has no reaction</td>
+<td>Browser cached old JS → <code>Ctrl+Shift+R</code>; was the page registered via <code>registerPage()</code></td>
+</tr>
+<tr>
+<td>Missing data for a certain month</td>
+<td>Did that company's batch finish running that month → integration logs → data quality scan</td>
+</tr>
+<tr>
+<td>Abnormal report numbers</td>
+<td>Data quality scan → finance summary → cross-check three major statements</td>
+</tr>
+<tr>
+<td>AI summary / Q&amp;A failed</td>
+<td><code>llm_config</code> default → outbound network → logs</td>
+</tr>
+<tr>
+<td>Doc page diagram not showing</td>
+<td>Is <code>/vendor/mermaid.min.js</code> returning 200 → is the page cached (doc routes already set no-store)</td>
+</tr>
+<tr>
+<td>Database connection failed</td>
+<td>MySQL service → account &amp; password → connection count limit (pool limit 20)</td>
+</tr>
+<tr>
+<td>Inventory Turnover has no stock age data</td>
+<td>Does that BU have a snapshot in <code>e2_xitems_daily_status</code> → check <code>bu_no</code> and <code>stock_date</code> → switch snapshot date</td>
+</tr>
+<tr>
+<td>Slow-moving disposal order submission returns 400</td>
+<td><code>bu_no</code> and <code>xitems</code> are required; check whether <code>INV_DISPOSAL_TYPE</code> code table migration 032 has been executed</td>
+</tr>
+<tr>
+<td>Inventory Turnover page has no permission / menu not showing</td>
+<td>Does <code>cams_module_permission</code> have an <code>inventoryTurnover</code> row → is the user's role allowed</td>
+</tr>
+<tr>
+<td>A feature menu not showing / page won't open</td>
+<td>① <code>SELECT allow_general,allow_operator,allow_admin FROM cams_module_permission WHERE module_code=&#39;xxx&#39;</code> (no row → run Migration 059 or manually add <code>module_code</code>) ② Is the user's role column set to 1 (role is determined by user category, not by identity <code>Operator</code>) ③ Is browser <code>ermm_permissions</code> stale cache → re-login or switch window and wait 30 seconds for auto-sync</td>
+</tr>
+<tr>
+<td>API call returns 403 <code>MODULE_DENIED</code></td>
+<td>The response <code>module</code> field is the module code → check that row's role column in <code>cams_module_permission</code> → after modifying the matrix wait <strong>60 seconds</strong> (moduleGuard cache) or re-login → confirm <code>moduleGuard</code> is mounted in <code>app.js</code> after <code>authRequired</code> and that path prefix is in <code>PREFIX_MODULE</code> → in test environment you need <code>MODULE_GUARD_STRICT=1</code> to force it</td>
+</tr>
+<tr>
+<td>Expense / Payment submission has no approval task</td>
+<td><code>wf_process</code> has no corresponding <code>business_type</code> or <code>enabled=0</code> → run migration 021/022 or add a flow definition</td>
+</tr>
+<tr>
+<td>Approval to-do not visible</td>
+<td>Does <code>wf_task</code> approver point to the current user → check <code>steps_json</code> role configuration</td>
+</tr>
+<tr>
+<td>Advance settlement returns 400</td>
+<td>Settlement amount &gt; <code>exp_advance.balance</code>; or status is not PAID → pay first, then settle</td>
+</tr>
+<tr>
+<td>Payment request marked as payment failed</td>
+<td><code>bank_receipt_no</code> / <code>receipt_date</code> not filled; or status is not APPROVED</td>
+</tr>
+<tr>
+<td>Write-off source list is empty</td>
+<td><code>mgm_invoice_details</code> has no records with <code>sub_amt &gt; payment</code> (already written off in that ledger / period)</td>
+</tr>
+<tr>
+<td>Organization Efficiency page has no data</td>
+<td><code>hr_headcount_plan</code> has no staffing row for that <code>bu_no + period</code> → add one or "copy previous month"</td>
+</tr>
+<tr>
+<td>Board Report Package export is empty</td>
+<td>That month's batch didn't finish running / <code>mgm_finance_summary</code> has no data</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="sec-25-en">XI. Change Management Checklist (pre-release self-check)</h1><ul>
+<li><input disabled="" type="checkbox"> Migration scripts executed in order (<strong>001~059</strong>, 72 scripts total including rollback), <code>run_all.sql</code> can build with one click; <strong>must <code>--dry-run</code> preview before production</strong></li>
+<li><input disabled="" type="checkbox"> New route mounted in <code>app.js</code> as <code>/api/xxx</code></li>
+<li><input disabled="" type="checkbox"> New sensitive route mounts <code>middleware/perms.js</code> <code>requireButton(&#39;button_code&#39;)</code></li>
+<li><input disabled="" type="checkbox"> New button first creates row in <code>cams_permission_button</code> (three-role allow matrix)</li>
+<li><input disabled="" type="checkbox"> New page registers <code>module_code</code> in <code>cams_module_permission</code>, matching <code>data-page</code> in <code>index.html</code></li>
+<li><input disabled="" type="checkbox"> New API prefix (<code>/api/xxx</code>) if belonging to a single module, add mapping in <code>middleware/moduleGuard.js</code> <code>PREFIX_MODULE</code>; cross-module shared APIs confirm whitelist semantics (login-only required)</li>
+<li><input disabled="" type="checkbox"> After adding module, run/supplement migration (follow 059 template), ensure the "Feature Permissions" page is visible and matrix row exists</li>
+<li><input disabled="" type="checkbox"> New front-end page uses <code>registerPage()</code>, and adds <code>?v=</code> cache stamp in <code>index.html</code></li>
+<li><input disabled="" type="checkbox"> New page copy completed with three-language i18n</li>
+<li><input disabled="" type="checkbox"> New business flow creates <code>business_type</code> definition in <code>wf_process</code>, and confirms <code>submitWorkflow()</code> is called</li>
+<li><input disabled="" type="checkbox"> Sensitive API checks role + button permission dual constraints at route level</li>
+<li><input disabled="" type="checkbox"> AI calls must go through <code>utils/llmClient.js</code> (returnMeta mode), no direct LLM SDK calls</li>
+<li><input disabled="" type="checkbox"> Notifications go through <code>services/notifier.js</code>, no direct webhook / SMTP in business code</li>
+<li><input disabled="" type="checkbox"> Metric calculation goes through <code>services/metricCenter.js</code>, no ad-hoc ROE formulas per module</li>
+<li><input disabled="" type="checkbox"> After changes, run <code>node scripts/generate_docs_html.js</code> to sync docs</li>
+<li><input disabled="" type="checkbox"> Regression: <code>npm test</code> (Jest) + login, cockpit, three major statements, expense reimbursement, payment request, approval center, data quality scan, AI Governance Cockpit</li>
+<li><input disabled="" type="checkbox"> Push to GitHub triggers CI: wait for <code>Actions</code> to turn green before merging to main</li>
+<li><input disabled="" type="checkbox"> Commit and push to GitHub</li>
+</ul>
+
+</article>
+</main>
+</div></div>
+
+<div id="lang-switch-bar" style="position:fixed;top:10px;right:10px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:'Segoe UI',sans-serif;">
+  <span id="ls-cn" style="cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;" onclick="setLang('zh')">繁中</span>
+  <span id="ls-en" style="cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;" onclick="setLang('en')">EN</span>
 </div>
+<script>
+function _getBaseHash(){
+  // 从当前 hash 里提取 base id（去掉 -en 后缀）
+  var h = location.hash.replace(/^#/,'');
+  if(!h) return '';
+  return h.replace(/-en$/,'');
+}
+function setLang(l){
+  var zh=document.getElementById('zh'), en=document.getElementById('en');
+  if(!zh||!en) return;
+  document.documentElement.lang = l==='en' ? 'en' : 'zh-Hant';
+  if(l==='en'){ zh.style.display='none'; en.style.display=''; }
+  else { zh.style.display=''; en.style.display='none'; }
+  try{ localStorage.setItem('ermm_doc_lang',l); }catch(e){}
+  var cn=document.getElementById('ls-cn'), enBtn=document.getElementById('ls-en');
+  if(l==='en'){ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;margin-left:4px;'; }
+  else{ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;'; }
+  // 迁移 hash：切语言后，用 base hash + 正确后缀滚到目标 section
+  var baseHash = _getBaseHash();
+  if(baseHash){
+    var targetId = baseHash + (l==='en' ? '-en' : '');
+    var targetEl = document.getElementById(targetId);
+    if(targetEl){
+      setTimeout(function(){
+        try{ targetEl.scrollIntoView({behavior:'smooth', block:'start'}); }
+        catch(e){ targetEl.scrollIntoView(); }
+        history.replaceState(null, null, '#' + targetId);
+      }, 80);
+    }
+  }
+  if(window.mermaid){ setTimeout(function(){ try{mermaid.contentLoaded();}catch(e){} }, 150); }
+}
+(function(){
+  var params=new URLSearchParams(location.search);
+  var saved=''; try{ saved=localStorage.getItem('ermm_doc_lang')||''; }catch(e){}
+  var l=(params.get('lang')||saved||'').toLowerCase();
+  // 如果 hash 里已经带了 -en，自动用 en
+  var h = location.hash.toLowerCase();
+  if(h.endsWith('-en')) l='en';
+  if(l.startsWith('en')) setLang('en');
+  else setLang('zh');
+})();
+</script>
+
 <script src="/vendor/mermaid.min.js"></script>
 <script>
   if (window.mermaid) {
@@ -978,5 +1931,7 @@ test/             # Jest 回归测试（17 个测试文件，52+ 测试点）
   document.addEventListener('scroll', spy, { passive: true });
   spy();
 </script>
+</body>
+</html>
 </body>
 </html>

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
+<head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ERMM 操作手冊 — COO</title>
 <style>
@@ -57,8 +56,9 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 }
 </style>
 </head>
+</head>
 <body>
-<div class="layout">
+<div id="zh"><div class="layout">
 <aside>
   <div class="brand">ERMM Docs</div>
   <div class="brand-sub">工作日报 · 行动追踪 · 预警纠偏 · 单据流程</div>
@@ -162,7 +162,8 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 </ul>
 <h2 id="sec-9">4.2 预警通知（🔔）</h2><ul>
 <li><strong>目的</strong>：系统按规则自动生成的营运异常提醒（如日报未交、指标偏离、数据异常）。</li>
-<li><strong>操作</strong>：进入即可查看；红色=当日处理，黄色=本周处理。</li>
+<li><strong>操作</strong>：进入即可查看；红色=当日处理，黄色=本周处理。</li><li><strong>规则结构</strong>：分两个页签 —— 🔔 <strong>日报告警</strong>（主管维护门槛：日报未交、单日工时异常、月度工时偏离、超期补录、月末未锁定）和 📈 <strong>财务 KPI 预警</strong>（10 条 CEO 关心的 KPI：毛利率、净利率、流动比率、负债比率、应收周转率、销售成长率、净利成长率、ROE、存货周转率、利息保障倍数，财务维护门槛）。</li>
+<li><strong>❓ 操作说明按钮</strong>：每条规则行右侧有 <strong>❓</strong> 按钮，点击显示该规则的目的、触发条件、操作建议与修改指引。</li>
 <li><strong>处理方式</strong>：能当场解决的直接解决；需跨部门协调的转「行动追踪」。</li>
 </ul>
 <h2 id="sec-10">4.3 仪表板（📊 财务仪表板）—— 只看不看懂的地方</h2><ul>
@@ -543,7 +544,543 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 
   </article>
 </main>
+</div></div>
+<div id="en" style="display:none"><div class="layout">
+<aside>
+  <div class="brand">ERMM Docs</div>
+  <div class="brand-sub">Daily Report · Actions · Alerts · Document Flow</div>
+  <nav id="toc">
+<a class="toc-item d1" href="#sec-2-en">2. Login and Global Operations</a>
+<a class="toc-item d1" href="#sec-3-en">3. Daily Must-Do: Daily Report</a>
+<a class="toc-item d2" href="#sec-4-en">3.1 Submit Daily Report (📝 Daily Report Form)</a>
+<a class="toc-item d2" href="#sec-5-en">3.2 Review Daily Report (Department Manager)</a>
+<a class="toc-item d2" href="#sec-6-en">3.3 Incomplete Work Analysis (📊)</a>
+<a class="toc-item d1" href="#sec-7-en">4. Execution and Tracking</a>
+<a class="toc-item d2" href="#sec-8-en">4.1 Actions (✅ Business Decision Group)</a>
+<a class="toc-item d2" href="#sec-9-en">4.2 Alert Notifications (🔔)</a>
+<a class="toc-item d2" href="#sec-10-en">4.3 Dashboard (📊 Financial Dashboard) — What to Glance At, What to Skip</a>
+<a class="toc-item d1" href="#sec-11-en">5. Documents and Process Operations</a>
+<a class="toc-item d2" href="#sec-12-en">5.1 ERP Source Documents (🛒 / 📦 / 🚚 / 📥)</a>
+<a class="toc-item d2" href="#sec-13-en">5.2 Payments and Instruments (💳 / 📝 / 🏦)</a>
+<a class="toc-item d2" href="#sec-14-en">5.3 Cash Forecast (💧 Business Decision Group) — Just Read the Conclusion</a>
+<a class="toc-item d2" href="#sec-15-en">5.4 Receivables and Payables (📐)</a>
+<a class="toc-item d2" href="#sec-16-en">5.5 Inventory Turnover and Obsolete Stock (📦 Business Decision Group)</a>
+<a class="toc-item d2" href="#sec-17-en">5.6 Project P&L (📊 COO-02)</a>
+<a class="toc-item d2" href="#sec-18-en">5.7 Sales Credit and Returns (🛡️ COO-03)</a>
+<a class="toc-item d2" href="#sec-19-en">5.8 Approval Center (✅)</a>
+<a class="toc-item d2" href="#sec-20-en">5.9 Purchase Request → Procurement → Goods Receipt → 3-Way Match (📦)</a>
+<a class="toc-item d2" href="#sec-21-en">5.10 Contract Master and Procurement Closed-Loop Linkage (📝 CTO-05 New)</a>
+<a class="toc-item d1" href="#sec-22-en">6. Batches and Data (Operational Side Support)</a>
+<a class="toc-item d2" href="#sec-23-en">6.1 Batch Pipeline (⚙️ System Team)</a>
+<a class="toc-item d2" href="#sec-24-en">6.2 Data Quality Scan (🛠️ Daily Operations Team)</a>
+<a class="toc-item d1" href="#sec-25-en">7. Weekly / Monthly Recurring Actions</a>
+<a class="toc-item d1" href="#sec-26-en">8. Your Permission Scope</a>
+<a class="toc-item d1" href="#sec-27-en">9. Frequently Asked Questions</a>
+  </nav>
+  <div class="side-foot">
+    Generated: 2026-11-17 04:59<br>
+    <a href="http://localhost:3008/" target="_blank">← Back to ERMM System</a><br>
+    <a href="/docs/architecture">Switch to another document</a>
+  </div>
+</aside>
+<main>
+  <div class="hero">
+    <h1>ERMM Operation Manual — COO</h1>
+    <p>Daily Report · Actions · Alerts · Document Flow ｜ Auto-generated from Markdown (read-only document)</p>
+  </div>
+  <article class="doc">
+<blockquote>
+<p>Applicable Role: COO (Chief Operating Officer / Department Manager / Daily Operations Lead) ｜ Applicable Version: v4.0 (2026-11-16)
+System URL: <a href="http://localhost:3008">http://localhost:3008</a> ｜ Recommended Browser: Chrome / Edge
+This manual focuses on the "daily deliverables, progress to track, and exceptions to follow up on."
+New in this version: <strong>Project P&L (COO-02) / Sales Credit and Returns (COO-03) / Approval Center (expense and payment pending tasks) / Contract Master and Procurement Closed-Loop Linkage (CTO-05)</strong>.</p>
+</blockquote>
+<p>In the system, the COO / department manager plays the role of <strong>operations execution and exception correction</strong>:</p>
+<ol>
+<li><strong>Submit deliverables</strong>: Fill out the Daily Report every day, review weekly, summarize monthly.</li>
+<li><strong>Monitor progress</strong>: Actions, Incomplete Work Analysis — who hasn't finished, where they are blocked.</li>
+<li><strong>Correct exceptions</strong>: Alert notifications, data quality scans — resolve issues the same day/week, don't drag them to month-end.</li>
+<li><strong>Manage documents</strong>: ERP source documents (purchase orders, Sales Orders, delivery notes) and payment / instrument processes.</li>
+</ol>
+<hr>
+<h1 id="sec-2-en">2. Login and Global Operations</h1><ul>
+<li><strong>Login</strong>: <a href="http://localhost:3008">http://localhost:3008</a> → account and password → Dashboard.</li><li><strong>📖 Module Guide button</strong>: A 📖 button appears at the top-right of every page title bar — click to show the module's purpose and usage.</li>
+<li><strong>Company Switch</strong>: HM / SZ / HN — switch to whichever company you are responsible for.</li>
+<li><strong>Period Selection</strong>: Determines the period for Daily Reports, statistics, and reports.</li>
+<li><strong>Language Switch</strong>: Simplified Chinese / Traditional Chinese / English.</li>
+<li><strong>Top-left 🏢 ERMM</strong>: Opens the system architecture diagram (to understand how data flows).</li>
+</ul>
+<hr>
+<h1 id="sec-3-en">3. Daily Must-Do: Daily Report</h1><h2 id="sec-4-en">3.1 Submit Daily Report (📝 Daily Report Form)</h2><ul>
+<li><strong>Purpose</strong>: Record what you did today, how long it took, what problems you encountered — forming quantifiable workload data.</li>
+<li><strong>Steps</strong>:<ol>
+<li>Sidebar "Daily Operations · Daily Report" → <strong>Daily Report Form</strong>.</li>
+<li>Select date (defaults to today) → Add entry: fill in task description, associated project, start/end time or Work Hours, completion status.</li>
+<li>Save → the Daily Report for the day becomes "Submitted".</li>
+<li>Missed entries can be backfilled (subject to period-lock rules; cross-month backfill is usually not allowed).</li>
+</ol>
+</li>
+<li><strong>Fill-in Requirements</strong>:<ul>
+<li>One record per task, to facilitate Work Hours statistics later.</li>
+<li>Mark unfinished tasks as "Incomplete" and write the reason / assignee (they will automatically enter Incomplete Work Analysis later).</li>
+</ul>
+</li>
+<li><strong>Common Mistakes</strong>: Writing only "handled routine matters" → cannot be used to count Work Hours; break it down into specific tasks as required.</li>
+</ul>
+<h2 id="sec-5-en">3.2 Review Daily Report (Department Manager)</h2><ul>
+<li><strong>Operation</strong>: Open the Daily Report Form → switch to "Review" view → select subordinate(s) and date → confirm each entry one by one or reject.</li>
+<li><strong>Review Checklist</strong>: Are Work Hours reasonable? Is the task specific? Is the reason for incompleteness clearly stated?</li>
+<li><strong>Rejection</strong>: Enter a rejection reason; the subordinate corrects and resubmits.</li>
+</ul>
+<h2 id="sec-6-en">3.3 Incomplete Work Analysis (📊)</h2><ul>
+<li><strong>Purpose</strong>: Identify tasks and blockers that are "repeatedly incomplete", as input for weekly meetings.</li>
+<li><strong>Operation</strong>: Open the page → select company and period → view incomplete list and ratios by person / project.</li>
+<li><strong>Usage</strong>: Review once every Friday → convert high-frequency incomplete items into <strong>Actions</strong> and assign owners.</li>
+</ul>
+<hr>
+<h1 id="sec-7-en">4. Execution and Tracking</h1><h2 id="sec-8-en">4.1 Actions (✅ Business Decision Group)</h2><ul>
+<li><strong>Purpose</strong>: Turn verbal assignments into trackable tasks, avoiding "said but forgotten".</li>
+<li><strong>Operation</strong>:<ol>
+<li>Open "Actions" → add a new item: task description, owner, due date, priority.</li>
+<li>The owner updates the status upon completion; you view overdue items here.</li>
+</ol>
+</li>
+<li><strong>Suggestion</strong>: Before each weekly meeting, filter all overdue items and confirm their blockers one by one.</li>
+</ul>
+<h2 id="sec-9-en">4.2 Alert Notifications (🔔)</h2><ul>
+<li><strong>Purpose</strong>: Automatically generated operational exception reminders based on system rules (e.g., missing Daily Report submissions, metric deviation, data anomalies).</li>
+<li><strong>Operation</strong>: Open to view; red = handle today, yellow = handle this week.</li><li><strong>Structure</strong>: Two tabs — 🔔 <strong>Daily Report Rules</strong> (supervisors manage thresholds: missing reports, daily hours anomaly, monthly hours deviation, delayed records, month-end lock reminder) and 📈 <strong>Financial KPI Rules</strong> (10 CEO-level KPIs managed by Finance: Gross Margin, Net Margin, Current Ratio, Debt Ratio, AR Turnover, Revenue Growth, Profit Growth, ROE, Inventory Turnover, Interest Coverage).</li>
+<li><strong>❓ Operation Guide button</strong>: Each rule row has a <strong>❓</strong> button on the right — click to see purpose, trigger condition, action suggestion, and edit path.</li>
+<li><strong>Handling</strong>: Resolve immediately if possible; items requiring cross-department coordination go to <strong>Actions</strong>.</li>
+</ul>
+<h2 id="sec-10-en">4.3 Dashboard (📊 Financial Dashboard) — What to Glance At, What to Skip</h2><ul>
+<li><strong>What you focus on</strong>: AI executive summary (what to watch today), status lights for core metrics, number of alerts.</li>
+<li><strong>No need</strong> to drill deeply into financial accounts — that's the CFO's job; but operational issues mentioned in the summary must be followed up.</li>
+</ul>
+<hr>
+<h1 id="sec-11-en">5. Documents and Process Operations</h1><h2 id="sec-12-en">5.1 ERP Source Documents (🛒 / 📦 / 🚚 / 📥)</h2><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Purpose</th>
+<th>Operation Tips</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Purchase Order PO</td>
+<td>Check purchase orders placed and Goods Receipt status</td>
+<td>Filter by Supplier / document number; track status</td>
+</tr>
+<tr>
+<td>Sales Order SO</td>
+<td>Check orders received and Shipment status</td>
+<td>Filter by Customer / order number</td>
+</tr>
+<tr>
+<td>SO Delivery Note</td>
+<td>Check Shipment details</td>
+<td>Cross-check against SO</td>
+</tr>
+<tr>
+<td>PO Draft</td>
+<td>Storage area for unconfirmed purchase orders</td>
+<td>Transfer to formal PO after confirmation</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Note</strong>: These are for <strong>querying and reconciling source documents</strong>; the entry point is in the ERP system. This system is read-only / synchronized — please make changes back in ERP to avoid inconsistencies.</li>
+</ul>
+<h2 id="sec-13-en">5.2 Payments and Instruments (💳 / 📝 / 🏦)</h2><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Purpose</th>
+<th>Operation Tips</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Payment Details</td>
+<td>Check payment plans and execution</td>
+<td>Filter by Supplier / period</td>
+</tr>
+<tr>
+<td>Instrument Management</td>
+<td>Register receivable/payable instruments and maturity reminders</td>
+<td>Handle before maturity</td>
+</tr>
+<tr>
+<td>Bank Loans</td>
+<td>Loan ledger and repayment plans</td>
+<td>Watch repayment dates and credit limits</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Operational Requirement</strong>: Before applying for payment, first check the "Cash Forecast" water level (see 5.3) to avoid running short of cash during the week.</li>
+</ul>
+<h2 id="sec-14-en">5.3 Cash Forecast (💧 Business Decision Group) — Just Read the Conclusion</h2><ul>
+<li><strong>Operation</strong>: Open "Cash Forecast" → view the 13-week curve and safety water level; if probability mode is shown, look at "Negative Cash Probability".</li>
+<li><strong>Your Usage</strong>: Glance at it before scheduling large payments; if needed, apply to the CFO to adjust the payment pace.</li>
+</ul>
+<h2 id="sec-15-en">5.4 Receivables and Payables (📐)</h2><ul>
+<li><strong>Operation</strong>: Open "Receivables and Payables" → view balances and aging by Customer / Supplier → use together with the AR smart collection list (collection is led by the CFO; you are responsible for business-side coordination).</li>
+</ul>
+<h2 id="sec-16-en">5.5 Inventory Turnover and Obsolete Stock (📦 Business Decision Group)</h2><ul>
+<li><strong>Entry</strong>: Business Decision → <strong>Inventory Turnover</strong>; select company and stock-age snapshot date at the page header.</li>
+<li><strong>Five Tabs</strong>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Purpose</th>
+<th>What You Need to Do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Turnover Overview</td>
+<td>Inventory value, turnover rate / DSI, obsolete ratio, stock-age structure</td>
+<td>First check whether obsolete value ratio and trend are worsening</td>
+</tr>
+<tr>
+<td>Stock-Age Structure</td>
+<td>Buckets: 0-30 / 31-90 / 91-180 / &gt;180 days; can view item details</td>
+<td>Identify high-value, long-stock-age items</td>
+</tr>
+<tr>
+<td>Obsolete List</td>
+<td>Items with stock age &gt; 90 days, including reason and suggested disposal</td>
+<td>Click "Dispatch for Handling" on each item</td>
+</tr>
+<tr>
+<td>Replenishment Suggestion</td>
+<td>Target coverage days, reorder point, suggested replenishment qty / hold procurement</td>
+<td>Only arrange procurement when suggested qty &gt; 0; dispose of overstocked items first</td>
+</tr>
+<tr>
+<td>Handling Records</td>
+<td>All obsolete handling orders and their statuses</td>
+<td>Track responsible persons to complete on time and update status</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Dispatch for Handling Workflow</strong>:<ol>
+<li>Click "Dispatch for Handling" on the "Obsolete List".</li>
+<li>Select disposal method (discount promotion / return to Supplier / write-off / convert to WIP / pause procurement / transfer to other company), fill in disposal quantity, expected recovery amount, owner, and completion deadline.</li>
+<li>After confirming dispatch, go to "Handling Records" to move status from "Pending" to "In Progress / Completed".</li>
+</ol>
+</li>
+<li><strong>Notes</strong>:<ul>
+<li>Stock age comes from daily Inventory snapshots; the system defaults to the most recent date with complete item data, to avoid structural distortion from individual backfill dates.</li>
+<li>Turnover rate / DSI come from financial aggregates over the last 12 months — different scope from stock-age snapshots; consider both together.</li>
+<li>Replenishment demand prioritizes sales shipment quantities; for raw materials without sales data, procurement quantity is used as an approximation — for reference only.</li>
+<li>When obsolete disposal involves write-off / discount, confirm impairment and approval rules with the CFO first.</li>
+</ul>
+</li>
+</ul>
+<h2 id="sec-17-en">5.6 Project P&L (📊 COO-02)</h2><ul>
+<li><strong>Entry</strong>: Business Decision → <strong>Project P&L</strong>.</li>
+<li><strong>Purpose</strong>: Answer "does this project actually make money?" rather than only looking at contract amount.</li>
+<li><strong>Five Tabs</strong>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Content</th>
+<th>What You Need to Do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Project Budget</td>
+<td>Maintain Budget by project / ledger (revenue, cost, gross margin)</td>
+<td>Enter Budget during project initiation; changes require approval</td>
+</tr>
+<tr>
+<td>Actual Cost</td>
+<td>Aggregated material, labor, outsourcing, and other costs</td>
+<td>Check for missing entries / misattributed projects</td>
+</tr>
+<tr>
+<td>Project Revenue</td>
+<td>Revenue recognized per contract and invoice</td>
+<td>Confirm revenue accounting treatment is consistent with Sales</td>
+</tr>
+<tr>
+<td>Customer Mapping</td>
+<td>Project ↔ Customer correspondence</td>
+<td>Maintain mapping so revenue aligns with Customer</td>
+</tr>
+<tr>
+<td>P&L Summary</td>
+<td>Budget vs Actual, gross margin, variance</td>
+<td>Identify projects with large Budget variance</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>What to Watch For</strong>:<ol>
+<li>Projects with negative gross margin or significantly below Budget.</li>
+<li>Projects where cost has been incurred but revenue not yet recognized (possible missing invoicing).</li>
+<li>Projects where Budget has not been maintained for a long time (data distortion).</li>
+</ol>
+</li>
+<li><strong>Decision Usage</strong>: In project review meetings, sort by "Budget variance"; for variance &gt; 10%, require the project manager to explain and rectify.</li>
+</ul>
+<h2 id="sec-18-en">5.7 Sales Credit and Returns (🛡️ COO-03)</h2><ul>
+<li><strong>Entry</strong>: Business Decision → <strong>Sales Credit</strong> (tabs: Credit Limit / Returns / Risk).</li>
+<li><strong>Credit Limit</strong>:<ol>
+<li>Set credit limit and payment terms by Customer; the system alerts when orders exceed the limit.</li>
+<li>Check the Customer's remaining limit before accepting orders, to avoid "accepted the order but can't collect payment".</li>
+</ol>
+</li>
+<li><strong>Sales Returns</strong>: Register return orders (Customer, item, quantity, amount, reason); returns reverse revenue and gross margin, and the return rate can be viewed on the tabs.</li>
+<li><strong>Risk View</strong>: By Customer, view limit utilization, overdue amounts, and return rates — identify high-risk customers.</li>
+<li><strong>Note</strong>: Credit limit is a <strong>suggestive control</strong>; final approval is jointly decided by you and the CFO; all approvals exceeding limit must have written records.</li>
+</ul>
+<h2 id="sec-19-en">5.8 Approval Center (✅)</h2><ul>
+<li><strong>Entry</strong>: Daily Operations → <strong>Approval Center</strong> → "Pending My Approval".</li>
+<li><strong>Tasks You Will Receive</strong>: Your department's <strong>expense reimbursements</strong>, <strong>advance requests</strong>, <strong>payment applications</strong> (depending on process configuration).</li>
+<li><strong>Handling</strong>: Click the document → view amount and details → <strong>Approve / Reject</strong> (rejection must include a reason, which the applicant will see).</li>
+<li><strong>Key Points</strong>:<ol>
+<li>Only approve documents within your scope; escalate items exceeding your authority to your manager.</li>
+<li>Rejection reasons should clearly state "what is missing / what needs to change" to avoid back-and-forth.</li>
+<li>All approval actions are logged (approver, time, comment) and can be reviewed later.</li>
+</ol>
+</li>
+</ul>
+<h2 id="sec-20-en">5.9 Purchase Request → Procurement → Goods Receipt → 3-Way Match (📦)</h2><ul>
+<li><strong>Entry</strong>: ERP Source Documents → <strong>Purchase Request</strong>, <strong>Goods Receipt</strong>, <strong>3-Way Match</strong>.</li>
+<li><strong>Process</strong>:<ol>
+<li><strong>Purchase Request</strong>: Department submits demand (item, quantity, required date, purpose) → submit → approve.</li>
+<li><strong>Procurement</strong>: Procurement creates PO (<code>mgm_po</code>) from the Purchase Request.</li>
+<li><strong>Goods Receipt</strong>: Warehouse registers received goods (<code>po_grn</code>), quantity and batches per actual goods.</li>
+<li><strong>3-Way Match</strong>: System compares PO, Goods Receipt, and invoice on item / quantity / unit price; differences land in <code>po_match_result</code>.</li>
+</ol>
+</li>
+<li><strong>What to Watch For</strong>:<ol>
+<li>Purchase Requests not yet converted to POs (demand being held up).</li>
+<li>Goods Receipt quantity less than PO (short delivery) or over-delivered.</li>
+<li>3-Way Match difference rows — unit price or quantity mismatch must be resolved before posting.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: Do not proceed with payment before differences are resolved — otherwise the book and actuals will not match; differences are adjusted after joint confirmation by Procurement and the Warehouse.</li>
+</ul>
+<h2 id="sec-21-en">5.10 Contract Master and Procurement Closed-Loop Linkage (📝 CTO-05 New)</h2><ul>
+<li><strong>Entry</strong>: ERP Source Documents → <strong>Contract Master</strong>.</li>
+<li><strong>Purpose</strong>: Bring contract information into end-to-end procurement-to-payment control, avoiding "placing orders without a contract" and "contract price wildly different from procurement price".</li>
+<li><strong>Contract → Procurement → Goods Receipt → Invoice → Payment Full Chain</strong>:</li>
+</ul>
+<pre class="code-block"><code>Contract Master                 3-Way Match Auto Linkage
+  │                             │
+  ├── Linked PO No. ──────────→ PO unit price vs contract price differences auto-flagged in red
+  ├── Contract Amount ────────→ 3-Way Match total amount must not exceed contract amount
+  └── Expiry Date ────────────→ System auto-reminds renewal 30 days before expiry</code></pre><ul>
+<li><strong>COO Daily Usage</strong>:<ol>
+<li><strong>Check contract before procurement</strong>: Before creating a PO, check whether the Supplier has a contract, what the contract unit price is, and how much contract amount remains unused.</li>
+<li><strong>Contract expiry and renewal</strong>: Review the contract expiry list once a month, negotiate renewal with Suppliers in advance, and avoid stock-outs.</li>
+<li><strong>Contract price difference</strong>: 3-Way Match auto-flags contract vs PO price differences; Procurement must explain why.</li>
+<li><strong>Contract not linked</strong>: If a new Supplier has no contract → have Procurement create a contract before placing an order (the CFO will block payment otherwise).</li>
+</ol>
+</li>
+<li><strong>Operation</strong>:<ul>
+<li>Contract Master supports create / edit / view / filter by Supplier / status / expiry date.</li>
+<li>The system has automatically seeded 10 demo records from <code>ermm_erp_po</code>; ask the CTO to clean them up before production use.</li>
+<li>New contract entry: fill in contract number, Supplier, amount, currency, sign date, expiry date, payment terms → save → link to an existing PO or wait for a new PO to link.</li>
+</ul>
+</li>
+<li><strong>Note</strong>: A contract is a prerequisite for procurement; purchase orders without a contract will be blocked by the CFO at payment time — don't let the process reach payment before creating the contract.</li>
+</ul>
+<hr>
+<h1 id="sec-22-en">6. Batches and Data (Operational Side Support)</h1><h2 id="sec-23-en">6.1 Batch Pipeline (⚙️ System Team)</h2><ul>
+<li><strong>Purpose</strong>: Process current-period raw data into analyzable data.</li>
+<li><strong>Your Role</strong>: Usually executed by IT / Finance; if you are authorized, the operation is "select company and period → execute → check each step's status".</li>
+<li><strong>Important</strong>: If the batch pipeline has not finished running, the Dashboard, reports, and alerts will have no current-period data — if data is missing, ask about this first.</li>
+</ul>
+<h2 id="sec-24-en">6.2 Data Quality Scan (🛠️ Daily Operations Team)</h2><ul>
+<li><strong>Purpose</strong>: Check whether data is dirty, missing, duplicated, or contradictory.</li>
+<li><strong>Your Usage</strong>: Run once when weekly / monthly reports show data anomalies; forward results to Finance or IT for repair.</li>
+<li><strong>Note</strong>: Scan only — does not repair automatically. Repair requires the responsible person's confirmation.</li>
+</ul>
+<hr>
+<h1 id="sec-25-en">7. Weekly / Monthly Recurring Actions</h1><ul>
+<li><strong>Before end of each day</strong>: Confirm all Daily Reports in your department have been submitted (remind those who haven't, same day).</li>
+<li><strong>Every Friday</strong>: Run Incomplete Work Analysis → filter high-frequency blockers → convert to Actions → sync in weekly meeting; review Obsolete List once, dispatch items not yet assigned today.</li>
+<li><strong>Every Monday</strong>: Review the battle-board across the three companies, confirm this week's priorities.</li>
+<li><strong>Start of each month</strong>: Review last month's Daily Report summary, confirm Work Hours and outputs; support Finance in completing data backfills.</li>
+</ul>
+<hr>
+<h1 id="sec-26-en">8. Your Permission Scope</h1><blockquote>
+<p>The table below shows <strong>action-level</strong> boundaries; whether a menu appears is determined by the module matrix under "System · Master Management → Function Permissions" (General / Operator / Administrator). The complete list of <strong>78 modules</strong> can be found in Appendix A of the User Operation Manual.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Can Do</th>
+<th>Requires Higher Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Submit / review own and subordinates' Daily Reports</td>
+<td>Financial posting, vouchers</td>
+</tr>
+<tr>
+<td>Actions, Alert handling</td>
+<td>Tax calculation and filing</td>
+</tr>
+<tr>
+<td>View ERP source documents, payments / instruments / loans</td>
+<td>System settings, user management, KPI thresholds</td>
+</tr>
+<tr>
+<td>View Cash Forecast, Receivables and Payables</td>
+<td>Batch Pipeline execution (unless authorized)</td>
+</tr>
+<tr>
+<td>View Inventory Turnover, dispatch / update obsolete handling orders</td>
+<td>System files (Admin only)</td>
+</tr>
+<tr>
+<td>View Project P&L, maintain Customer Mapping</td>
+<td>Advance disbursement (Admin only)</td>
+</tr>
+<tr>
+<td>Check Sales Credit Limits, register Sales Returns</td>
+<td>Approval process configuration (Admin only)</td>
+</tr>
+<tr>
+<td>Submit Purchase Request, register Goods Receipt, resolve 3-Way Match differences</td>
+<td>Advance disbursement, payment execution (Finance)</td>
+</tr>
+<tr>
+<td>Approve departmental expense reimbursement / advance / payment application</td>
+<td>Financial posting, tax filing</td>
+</tr>
+<tr>
+<td>Data Quality Scan</td>
+<td>System files (Admin only)</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="sec-27-en">9. Frequently Asked Questions</h1><table>
+<thead>
+<tr>
+<th>Phenomenon</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Daily Report save fails</td>
+<td>Check if the date crosses a locked period and whether all required fields are filled</td>
+</tr>
+<tr>
+<td>My tasks from today are not in Incomplete Analysis</td>
+<td>The task in the Daily Report must be marked "Incomplete" and have a reason written</td>
+</tr>
+<tr>
+<td>No current-month data on Dashboard</td>
+<td>The batch pipeline for that month hasn't finished running; contact IT / Finance to execute it</td>
+</tr>
+<tr>
+<td>Too many alerts, don't know where to start</td>
+<td>Handle red ones first (today); batch-process yellow ones on Friday</td>
+</tr>
+<tr>
+<td>No stock-age data on Inventory Turnover page</td>
+<td>No daily Inventory snapshot for this company; contact Finance / IT to confirm whether <code>e2_xitems_daily_status</code> has synced</td>
+</tr>
+<tr>
+<td>Obsolete List is empty</td>
+<td>No items with stock age &gt; 90 days in the current snapshot; switch to another snapshot date to verify</td>
+</tr>
+<tr>
+<td>Replenishment Suggestion is empty</td>
+<td>No outbound / procurement demand data in the past 12 months, or current Inventory already covers the reorder point</td>
+</tr>
+<tr>
+<td>Error when dispatching a handling order</td>
+<td>Confirm company and item are selected; disposal method and quantity are required fields</td>
+</tr>
+<tr>
+<td>Cash shortage after payment</td>
+<td>Check Cash Forecast water level before payment; coordinate pace with CFO</td>
+</tr>
+<tr>
+<td>ERP document cannot be modified in this system</td>
+<td>Source documents are authoritative in ERP — go back to ERP to modify and it will sync</td>
+</tr>
+<tr>
+<td>Clicking system files has no response</td>
+<td>Requires an Admin account; regular accounts will see a permission-denied message</td>
+</tr>
+<tr>
+<td>No data on Project P&L page</td>
+<td>Project Budget not maintained or cost / revenue not aggregated; first complete Budget and Customer Mapping</td>
+</tr>
+<tr>
+<td>No customers visible on Sales Credit page</td>
+<td>That Customer has no credit limit set; first add one under "Credit Limit"</td>
+</tr>
+<tr>
+<td>Approval Center shows no pending tasks for me</td>
+<td>The document workflow hasn't reached your node; have the applicant verify the process configuration</td>
+</tr>
+<tr>
+<td>Document hasn't changed after my approval</td>
+<td>There are subsequent nodes not yet completed; go to "My Initiated" or the document detail to see the current node</td>
+</tr>
+</tbody></table>
+
+  </article>
+</main>
+</div></div>
+
+<div id="lang-switch-bar" style="position:fixed;top:10px;right:10px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:'Segoe UI',sans-serif;">
+  <span id="ls-cn" style="cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;" onclick="setLang('zh')">繁中</span>
+  <span id="ls-en" style="cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;" onclick="setLang('en')">EN</span>
 </div>
+<script>
+function _getBaseHash(){
+  // 从当前 hash 里提取 base id（去掉 -en 后缀）
+  var h = location.hash.replace(/^#/,'');
+  if(!h) return '';
+  return h.replace(/-en$/,'');
+}
+function setLang(l){
+  var zh=document.getElementById('zh'), en=document.getElementById('en');
+  if(!zh||!en) return;
+  document.documentElement.lang = l==='en' ? 'en' : 'zh-Hant';
+  if(l==='en'){ zh.style.display='none'; en.style.display=''; }
+  else { zh.style.display=''; en.style.display='none'; }
+  try{ localStorage.setItem('ermm_doc_lang',l); }catch(e){}
+  var cn=document.getElementById('ls-cn'), enBtn=document.getElementById('ls-en');
+  if(l==='en'){ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;margin-left:4px;'; }
+  else{ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;'; }
+  // 迁移 hash：切语言后，用 base hash + 正确后缀滚到目标 section
+  var baseHash = _getBaseHash();
+  if(baseHash){
+    var targetId = baseHash + (l==='en' ? '-en' : '');
+    var targetEl = document.getElementById(targetId);
+    if(targetEl){
+      setTimeout(function(){
+        try{ targetEl.scrollIntoView({behavior:'smooth', block:'start'}); }
+        catch(e){ targetEl.scrollIntoView(); }
+        history.replaceState(null, null, '#' + targetId);
+      }, 80);
+    }
+  }
+  if(window.mermaid){ setTimeout(function(){ try{mermaid.contentLoaded();}catch(e){} }, 150); }
+}
+(function(){
+  var params=new URLSearchParams(location.search);
+  var saved=''; try{ saved=localStorage.getItem('ermm_doc_lang')||''; }catch(e){}
+  var l=(params.get('lang')||saved||'').toLowerCase();
+  // 如果 hash 里已经带了 -en，自动用 en
+  var h = location.hash.toLowerCase();
+  if(h.endsWith('-en')) l='en';
+  if(l.startsWith('en')) setLang('en');
+  else setLang('zh');
+})();
+</script>
+
 <script src="/vendor/mermaid.min.js"></script>
 <script>
   if (window.mermaid) {
@@ -560,5 +1097,7 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
   document.addEventListener('scroll', spy, { passive: true });
   spy();
 </script>
+</body>
+</html>
 </body>
 </html>

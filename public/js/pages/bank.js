@@ -98,11 +98,15 @@ async function loadBank() {
 const BankForm = {
     async open() {
         const typeList = await CodeHelper.list('LOAN_TYPE', [
-            { code_value: 'Short-term', value_description: '短期贷款' },
-            { code_value: 'Long-term',  value_description: '长期贷款' },
-            { code_value: 'FX Loan',    value_description: '外汇贷款' }
+            { code_value: 'Short-term', value_description: '短期贷款 / Short-term Loan' },
+            { code_value: 'Long-term',  value_description: '长期贷款 / Long-term Loan' },
+            { code_value: 'FX Loan',    value_description: '外汇贷款 / FX Loan' }
         ]);
-        const typeSel = typeList.map(o => `<option value="${o.code_value}">${o.code_value}${o.value_description ? ' — ' + o.value_description : ''}</option>`).join('');
+        const typeSel = typeList.map(o => {
+            const parts = (o.value_description || '').split(' / ');
+            const label = I18N.lang === 'en' ? (parts[1] || o.code_value) : (parts[0] || o.code_value);
+            return `<option value="${o.code_value}">${o.code_value} — ${label}</option>`;
+        }).join('');
         UI.modal(t('bank.add'), `
             <div class="form-row">
                 <div class="form-group"><label>${t('bank.loan_id')}</label><input id="bf_id" placeholder="LOAN001"></div>

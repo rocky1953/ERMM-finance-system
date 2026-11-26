@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
+<head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ERMM 操作手冊 — CFO</title>
 <style>
@@ -57,8 +56,9 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 }
 </style>
 </head>
+</head>
 <body>
-<div class="layout">
+<div id="zh"><div class="layout">
 <aside>
   <div class="brand">ERMM Docs</div>
   <div class="brand-sub">月度结账七步 · 现金预测 · AR 催收 · 数据质检 · 报税</div>
@@ -154,6 +154,12 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 </ul>
 <h2 id="sec-7">3.4 ④ 风险预警（⚠️）</h2><ul>
 <li><strong>操作</strong>：进入「风险预警」→ 查看 5 套模型：Z-Score / Z2 / Z3 / BZ 破产概率 / JZ 营运能力。</li>
+            <li><strong>财务 KPI 预警规则（Financial KPI Alert Rules）</strong>：<ul>
+                <li><strong>已上线 10 条</strong>：毛利率、净利率、流动比率、负债比率、应收周转率、<strong>销售成长率、净利成长率、ROE、存货周转率、利息保障倍数</strong>。</li>
+                <li><strong>管理入口</strong>：Alerts 页面 → Financial KPI Rules 页签 → 可编辑门槛、开关、预警对象。</li>
+                <li><strong>❓ 操作说明按钮</strong>：每条规则行右侧，一键查看规则的目的、触发条件与操作建议。</li>
+            </ul></li>
+            <li><strong>联动</strong>：预警项可转「行动追踪」，指派责任人。</li>
 <li><strong>判断</strong>：灯号红色优先处理；Z-Score 卡片可查看评分公式与区间。</li>
 <li><strong>联动</strong>：预警项可转「行动追踪」，指派责任人。</li>
 </ul>
@@ -553,7 +559,558 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 
   </article>
 </main>
+</div></div>
+<div id="en" style="display:none"><div class="layout">
+<aside>
+  <div class="brand">ERMM Docs</div>
+  <div class="brand-sub">Seven-Step Monthly Close · Cash Forecast · AR Smart Collection · Data Quality · Tax Filing</div>
+  <nav id="toc">
+<a class="toc-item d1" href="#sec-2-en">II. Login and Global Operations</a>
+<a class="toc-item d1" href="#sec-3-en">III. Standard Monthly Close Process (Execute in Order)</a>
+<a class="toc-item d2" href="#sec-4-en">3.1 ① Data Quality Scan (🛠️ Daily Operations Group)</a>
+<a class="toc-item d2" href="#sec-5-en">3.2 ② Finance Summary Reconciliation (📋 Financial Analysis Group)</a>
+<a class="toc-item d2" href="#sec-6-en">3.3 ③ Three Financial Statements (📈)</a>
+<a class="toc-item d2" href="#sec-7-en">3.4 ④ Risk Alerts (⚠️)</a>
+<a class="toc-item d2" href="#sec-8-en">3.5 ⑤ Accounting Entries / Vouchers (📒)</a>
+<a class="toc-item d2" href="#sec-9-en">3.6 ⑥ Electronic Tax Filing (🧮)</a>
+<a class="toc-item d2" href="#sec-10-en">3.7 ⑦ Consolidation (📋)</a>
+<a class="toc-item d1" href="#sec-11-en">IV. Cash Management (💧 + 🎯)</a>
+<a class="toc-item d2" href="#sec-12-en">4.1 Cash Forecast (13 Weeks + Probability)</a>
+<a class="toc-item d2" href="#sec-13-en">4.2 AR Smart Collection (🎯)</a>
+<a class="toc-item d2" href="#sec-14-en">4.3 Expense Reimbursement and Advance Settlement (🧾 CFO-01)</a>
+<a class="toc-item d3" href="#sec-15-en">Expense Reimbursement</a>
+<a class="toc-item d3" href="#sec-16-en">Advances and Settlement</a>
+<a class="toc-item d2" href="#sec-17-en">4.4 Payment Request / Payment Schedule / Bank Receipt / AR·AP Matching (💳 CFO-02)</a>
+<a class="toc-item d3" href="#sec-18-en">Payment Request</a>
+<a class="toc-item d3" href="#sec-19-en">Payment Schedule</a>
+<a class="toc-item d3" href="#sec-20-en">Bank Receipt Registration</a>
+<a class="toc-item d3" href="#sec-21-en">AR / AP Matching</a>
+<a class="toc-item d2" href="#sec-22-en">4.5 Approval Center (✅)</a>
+<a class="toc-item d2" href="#sec-23-en">4.6 Monthly Close (📅)</a>
+<a class="toc-item d2" href="#sec-24-en">4.7 FX Exposure and Hedging (🌐)</a>
+<a class="toc-item d2" href="#sec-25-en">4.8 Tax Planning and Tax Compliance (🧾)</a>
+<a class="toc-item d2" href="#sec-26-en">4.9 Liquidity and Investment (💧)</a>
+<a class="toc-item d1" href="#sec-27-en">V. Budgeting and Analysis</a>
+<a class="toc-item d2" href="#sec-28-en">5.1 Rolling Budget and Three-Statement Linkage (🔄)</a>
+<a class="toc-item d2" href="#sec-29-en">5.2 Multi-Dimensional P&amp;L (💹)</a>
+<a class="toc-item d2" href="#sec-30-en">5.3 Inventory Turnover and Obsolete Stock (📦)</a>
+<a class="toc-item d2" href="#sec-31-en">5.4 Contract Master and 3-Way Match Linkage (📝 New CTO-05)</a>
+<a class="toc-item d2" href="#sec-32-en">5.5 Metric Center Unified P&amp;L Definitions (📊 New CTO-06)</a>
+<a class="toc-item d1" href="#sec-33-en">VI. Weekly / Monthly / Quarterly Actions</a>
+<a class="toc-item d1" href="#sec-34-en">VII. Permissions and Boundaries</a>
+<a class="toc-item d1" href="#sec-35-en">VIII. FAQ</a>
+  </nav>
+  <div class="side-foot">
+    Generated: 2026-11-17 04:59<br>
+    <a href="http://localhost:3008/" target="_blank">← Back to ERMM System</a><br>
+    <a href="/docs/architecture">Switch to another document</a>
+  </div>
+</aside>
+<main>
+  <div class="hero">
+    <h1>ERMM Operation Manual — CFO</h1>
+    <p>Seven-Step Monthly Close · Cash Forecast · AR Collection · Data Quality · Tax Filing ｜ Auto-generated from Markdown (read-only)</p>
+  </div>
+  <article class="doc">
+<blockquote>
+<p>Applicable role: CFO (Chief Financial Officer / Finance Manager) ｜ Applicable version: v4.0 (2026-11-16)
+System URL: <a href="http://localhost:3008">http://localhost:3008</a> ｜ Recommended browser: Chrome / Edge
+This manual covers the modules you actually operate daily: reading numbers, closing the books, filing taxes, managing cash, collection, quality checks, <strong>expense and payment approvals</strong>.
+New in this version: <strong>Expense Reimbursement and Advance Settlement (CFO-01) / Payment Request · Schedule · Bank Receipt · AR · AP Matching (CFO-02) / Approval Center / Contract Master and 3-Way Match Linkage (CTO-05) / Metric Center Unified P&amp;L Definitions (CTO-06)</strong>.</p>
+</blockquote>
+<p>The CFO is the system's <strong>primary deep user</strong>: you need to view results (financial statements), manage processes (entries, tax filing, cash, collection, expenses and payments), and ensure data trustworthiness (quality scans). Of the <strong>68</strong> entry points in the system, approximately 36 are directly related to your responsibilities.</p>
+<hr>
+<h1 id="sec-2-en">II. Login and Global Operations</h1><ul>
+<li><strong>Login</strong>: <a href="http://localhost:3008">http://localhost:3008</a> → account and password → Dashboard.</li>
+<li><strong>Company Switching (HM / SZ / HN)</strong>: All pages pull data by <code>bu_no</code>; switching company switches the ledger set.</li>
+<li><strong>Period Selection (YYYY-MM)</strong>: The period口径 for statements, daily reports, and tax filing.</li>
+<li><strong>Language Switch</strong>: Simplified / Traditional / English.</li>
+<li><strong>Top-left 🏢 ERMM</strong>: Opens the system architecture diagram.</li>
+</ul>
+<hr>
+<h1 id="sec-3-en">III. Standard Monthly Close Process (Execute in Order)</h1><pre class="code-block"><code>① Data Quality Scan → ② Finance Summary Reconciliation → ③ Three Financial Statements produced
+→ ④ Risk Alerts handled → ⑤ Accounting Entries / Vouchers → ⑥ Electronic Tax Filing → ⑦ Consolidation
+→ ⑧ Expense reimbursement / payment documents settled (approval, disbursement, receipt, matching)</code></pre><blockquote>
+<p>Step ⑧ runs throughout the month: reimbursement and payment are daily actions, but <strong>before month-end close you must disburse all approved payments, register all receipts, and complete all matching</strong>; otherwise expense and payable balances will not tie.</p>
+</blockquote>
+<h2 id="sec-4-en">3.1 ① Data Quality Scan (🛠️ Daily Operations Group)</h2><ul>
+<li><strong>Purpose</strong>: Before producing statements, confirm that underlying data has no dirty, missing, duplicate, or contradictory records.</li>
+<li><strong>How to</strong>: <ol>
+<li>Sidebar "Daily Operations · Work Daily" → <strong>Data Quality Scan</strong>.</li>
+<li>Click <strong>"Start Scan"</strong>, returns in tens of milliseconds.</li>
+<li>View results by <strong>7 categories</strong>: Finance Summary 6 items / Invoices 5 items / Bank Loans 3 items / Cash 1 item / Forecast 2 items / Cross-check 1 item / Data Table Health 8 tables.</li>
+<li>🔴 Red = High risk (statement out of balance, empty amounts, duplicate documents) — must fix; 🟡 Yellow = Informational, handle when convenient.</li>
+<li>Click a problem card to see affected record counts and samples, then return to the corresponding business page to correct.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: Current version <strong>scans only, does not auto-fix</strong>; fixes require manual confirmation to avoid corrupting historical accounts.</li>
+</ul>
+<h2 id="sec-5-en">3.2 ② Finance Summary Reconciliation (📋 Financial Analysis Group)</h2><ul>
+<li><strong>How to</strong>: Enter "Finance Summary" → select company and period → reconcile the six key groups: revenue, cost, expense, profit, assets, liabilities.</li>
+<li><strong>Key Checks</strong>: Cross-compare with "Three Financial Statements"; compare month-over-month for abnormal jumps.</li>
+</ul>
+<h2 id="sec-6-en">3.3 ③ Three Financial Statements (📈)</h2><ul>
+<li><strong>How to</strong>: Enter "Three Financial Statements" → toggle Balance Sheet / Income Statement / Cash Flow Statement → select period.</li>
+<li><strong>Validation</strong>: Balance Sheet must balance (108 months in system all balanced to date); if out of balance, go back to 3.1 Quality Scan first.</li>
+<li><strong>Export</strong>: Page supports export for external submission or archiving.</li>
+</ul>
+<h2 id="sec-7-en">3.4 ④ Risk Alerts (⚠️)</h2><ul>
+<li><strong>How to</strong>: Enter "Risk Alerts" → view 5 models: Z-Score / Z2 / Z3 / BZ Bankruptcy Probability / JZ Operating Ability.</li>
+            <li><strong>Financial KPI Alert Rules</strong>:<ul>
+                <li><strong>10 rules live</strong>: Gross Margin, Net Margin, Current Ratio, Debt Ratio, AR Turnover, plus <strong>Revenue Growth, Profit Growth, ROE, Inventory Turnover, Interest Coverage</strong>.</li>
+                <li><strong>Manage</strong>: Alerts page → "Financial KPI Rules" tab → edit threshold, on/off, and alert recipients.</li>
+                <li><strong>❓ Operation Guide button</strong>: Each rule row on the right — one click shows purpose, trigger condition, and action suggestion.</li>
+            </ul></li>
+            <li><strong>Linkage</strong>: Alert items can be forwarded to "Action Tracker" and assigned to responsible persons.</li>
+<li><strong>Judgment</strong>: Red-lights get priority; the Z-Score card shows the scoring formula and ranges.</li>
+<li><strong>Linkage</strong>: Alert items can be forwarded to "Action Tracker" and assigned to responsible persons.</li>
+</ul>
+<h2 id="sec-8-en">3.5 ⑤ Accounting Entries / Vouchers (📒)</h2><ul>
+<li><strong>How to</strong>: Enter "Accounting Entries / Tax Filing" → filter pending-entry documents by period → reconcile then enter/generate vouchers.</li>
+<li><strong>Note</strong>: Entry actions affect statement numbers — <strong>always run a Data Quality Scan before entering</strong>; corrections to already-entered vouchers use reversal, not direct edits.</li>
+</ul>
+<h2 id="sec-9-en">3.6 ⑥ Electronic Tax Filing (🧮)</h2><ul>
+<li><strong>How to</strong> (three taxes across four tabs): <ol>
+<li><strong>VAT (Value-Added Tax)</strong>: Select period → pull data to calculate tax → reconcile output/input → submit (local simulated acceptance, returns receipt number and status).</li>
+<li><strong>CIT (Corporate Income Tax)</strong>: Enter/confirm revenue and cost parameters (supports manual override) → calculate tax → submit.</li>
+<li><strong>IIT (Individual Income Tax)</strong>: Import payroll details (including separate taxation for year-end bonus) → calculate → submit.</li>
+<li><strong>Input Maintenance</strong>: Original inputs for VAT adjustments, CIT parameters, payroll, year-end bonus.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: Submission is a <strong>local simulated acceptance</strong> — it does not produce real tax authority effect; the full filing record is traceable (<code>tax_submit_receipts</code>).</li>
+</ul>
+<h2 id="sec-10-en">3.7 ⑦ Consolidation (📋)</h2><ul>
+<li><strong>How to</strong>: Select period → view consolidated Three Financial Statements; system automatically eliminates inter-company transactions.</li>
+<li><strong>Note</strong>: Consolidation口径 depends on complete data from all companies for the period — if one company is missing, results are distorted; first confirm all three have finished their batch runs.</li>
+</ul>
+<hr>
+<h1 id="sec-11-en">IV. Cash Management (💧 + 🎯)</h1><h2 id="sec-12-en">4.1 Cash Forecast (13 Weeks + Probability)</h2><ul>
+<li><strong>How to</strong>: <ol>
+<li>"Operating Decisions" → <strong>Cash Forecast</strong> → default 13-week rolling forecast.</li>
+<li>Toggle <strong>Monte Carlo Probability Mode</strong> → P10 / P50 / P90 interval bands + negative cash probability.</li>
+<li>Adjust assumptions (collection days, payment plan) → recalculate to perform what-if analysis.</li>
+</ol>
+</li>
+<li><strong>Judgment</strong>: Safety level = weekly average outflow × 3 (floor 3 million CNY); breach triggers red flag; probability &gt;30% requires advance financing or expense cuts.</li>
+</ul>
+<h2 id="sec-13-en">4.2 AR Smart Collection (🎯)</h2><ul>
+<li><strong>Purpose</strong>: Automatically sort receivables by "who to collect from first" — avoid relying on intuition.</li>
+<li><strong>How to</strong>: <ol>
+<li>"Daily Operations" → <strong>AR Smart Collection</strong> → top view shows counts and amounts for four risk levels.</li>
+<li>List is sorted by composite score, showing aging, overdue days, amount, customer, and level light.</li>
+<li>Handle by light: <ul>
+<li>🔴 Urgent (≥70): Contact today, suspend shipments if necessary</li>
+<li>🟠 High Priority (50~70): Follow up this week</li>
+<li>🟡 Routine (30~50): Standard reminder</li>
+<li>🟢 Normal (&lt;30): No proactive collection needed</li>
+</ul>
+</li>
+<li>Switch company to view each ledger's list.</li>
+</ol>
+</li>
+<li><strong>Scoring Formula</strong>: Aging 40% + Overdue 30% + Amount Scale 15% + Composite Risk 10% + Single Item Proportion 5%.</li>
+<li><strong>Note</strong>: The list is a <strong>suggested order</strong>; the system does not auto-send collection letters.</li>
+</ul>
+<h2 id="sec-14-en">4.3 Expense Reimbursement and Advance Settlement (🧾 CFO-01)</h2><p><strong>Entry</strong>: Daily Operations · Work Daily → <strong>Expense Reimbursement</strong> (tabs: My Reimbursements / Pending My Approval / Advance Management / All Reimbursements).</p>
+<h3 id="sec-15-en">Expense Reimbursement</h3><ul>
+<li><strong>Purpose</strong>: Move paper reimbursement forms online — approval and payment status are auditable.</li>
+<li><strong>New Flow</strong>: <ol>
+<li>Click "New Reimbursement" → fill in <strong>reason, expense type (travel / transportation / business entertainment / office / other), company, notes</strong>.</li>
+<li>Add <strong>detail rows</strong>: expense date, expense category, description, amount, invoice number, tax amount; total auto-summed.</li>
+<li><strong>Save Draft</strong> (status DRAFT) or <strong>Save &amp; Submit</strong> (status PENDING, enters approval flow).</li>
+<li>After submission, system generates number <code>BX+date+serial</code>; view progress under "My Reimbursements".</li>
+</ol>
+</li>
+<li><strong>Approval</strong>: Approvers handle in "Pending My Approval" tab or "Approval Center"; after approval, status becomes APPROVED; administrators then click "Mark Paid" → PAID.</li>
+<li><strong>Withdraw</strong>: During approval (PENDING), the submitter may withdraw — status becomes CANCELLED; if rejected (REJECTED), modify and resubmit.</li>
+</ul>
+<h3 id="sec-16-en">Advances and Settlement</h3><ul>
+<li><strong>Purpose</strong>: Employees borrow cash for travel / procurement, then settle with receipts upon return; balance auto-cleared.</li>
+<li><strong>Advance Request</strong>: Advance Management tab → New → select type (<strong>Travel Advance / General Advance / Petty Cash</strong>), amount, purpose → submit for approval; number <code>JK+YYYYMMDD+serial</code>.</li>
+<li><strong>Disbursement</strong>: After approval (APPROVED), <strong>only administrators</strong> may execute "Mark Disbursed" → PAID.</li>
+<li><strong>Settlement</strong>: After travel ends, click "Settle" on the advance → enter settlement amount and description; <strong>settlement amount must not exceed remaining balance</strong>; when balance reaches zero, auto SETTLED.</li>
+<li><strong>Note</strong>: Advance balance is a hard constraint; multiple settlements cumulatively reduce it; settled advances cannot be settled again.</li>
+</ul>
+<hr>
+<h2 id="sec-17-en">4.4 Payment Request / Payment Schedule / Bank Receipt / AR·AP Matching (💳 CFO-02)</h2><p><strong>Entry</strong>: Daily Operations → <strong>Payment Request</strong> (tabs: My Requests / Pending My Approval / All / Payment Schedule).</p>
+<h3 id="sec-18-en">Payment Request</h3><ol>
+<li>New → fill supplier, reason, company, amount, add payment detail rows → save or submit.</li>
+<li>Number <code>PK+YYYYMM</code>; status: DRAFT → PENDING → APPROVED → PAID (or REJECTED / CANCELLED).</li>
+<li>Only after approval does it enter the payment execution stage.</li>
+</ol>
+<h3 id="sec-19-en">Payment Schedule</h3><ul>
+<li><strong>Purpose</strong>: Calendarize "what to pay this month" — preview cash pressure in advance.</li>
+<li><strong>How to</strong>: Switch to "Payment Schedule" tab → monthly summary of pending amounts → set <strong>planned pay date</strong> (<code>planned_pay_date</code>) per item → save.</li>
+<li><strong>Usage</strong>: Combine with "Cash Forecast" 13-week curve — stagger large payments away from cash low points.</li>
+</ul>
+<h3 id="sec-20-en">Bank Receipt Registration</h3><ul>
+<li><strong>How to</strong>: After actual payment, on an APPROVED payment request click "Register Receipt" → fill <strong>receipt number (required), receipt date, actual paid amount</strong> → save.</li>
+<li><strong>Result</strong>: Status auto changes APPROVED → <strong>PAID</strong>; books and reality are in sync; receipt number and actual amount are archived for audit.</li>
+</ul>
+<h3 id="sec-21-en">AR / AP Matching</h3><ul>
+<li><strong>Purpose</strong>: Confirm "which invoices does this payment actually settle" — avoid duplicate payments and missed matching.</li>
+<li><strong>How to</strong>: <ol>
+<li>Switch to "Matching" tab → select payment request → click "Choose Matching Source".</li>
+<li>System lists matchable invoices (unmatched items where <code>sub_amt &gt; payment</code> in <code>mgm_invoice_details</code>); check and enter matching amount.</li>
+<li>Supports <strong>partial matching</strong>: cumulative matched amount ≥ invoice total → status <strong>WRITTEN (full)</strong>; otherwise <strong>PARTIAL (partial)</strong>.</li>
+<li>Mistaken matches can be "undone" and re-done.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: Matched amount must not exceed invoice unmatched balance; cross-ledger mixing is not allowed.</li>
+</ul>
+<hr>
+<h2 id="sec-22-en">4.5 Approval Center (✅)</h2><ul>
+<li><strong>Entry</strong>: Daily Operations → <strong>Approval Center</strong> (tabs: Pending My Approval / I Initiated / Workflow Settings).</li>
+<li><strong>Handle Pending</strong>: Enter "Pending My Approval" → click document to view details (amount, detail rows, reason) → <strong>Approve / Reject</strong> (rejection requires reason).</li>
+<li><strong>View Mine</strong>: Track where your submitted document is in the flow and who is holding it.</li>
+<li><strong>Workflow Settings (admin only)</strong>: Maintain approval hierarchy (<code>steps_json</code>) in <code>wf_process</code>; separately set approvers and order for expense reimbursement / advances / payment requests.</li>
+<li><strong>Key Point</strong>: Approval actions write to <code>wf_log</code> (approver, reason, time); full traceability; only one active instance per document.</li>
+</ul>
+<h2 id="sec-23-en">4.6 Monthly Close (📅)</h2><ul>
+<li><strong>Entry</strong>: Operating Decisions → <strong>Monthly Close</strong>.</li>
+<li><strong>Purpose</strong>: Turn month-end close from "verbal reminders" into "task list + deadlines" — see at a glance who hasn't finished.</li>
+<li><strong>How to</strong>: <ol>
+<li>Select company and period → system generates task list by close calendar (<code>closing_calendar</code> / <code>closing_task</code> / <code>closing_task_instance</code>).</li>
+<li>Execute each item: quality scan, accrual, amortization, carry-forward, reconciliation, statement production.</li>
+<li>Mark each task complete (records owner and time); after all complete, execute <strong>Close</strong> — once closed, no further modifications allowed for the period.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: Before closing, finish all expense reimbursements, payments, receipts, and matching (see step ⑧ of 3.1); adjustments use "Re-open Close" which requires elevated permissions and leaves an audit trail.</li>
+</ul>
+<h2 id="sec-24-en">4.7 FX Exposure and Hedging (🌐)</h2><ul>
+<li><strong>Entry</strong>: Operating Decisions → <strong>FX Exposure</strong>.</li>
+<li><strong>Use</strong>: Aggregate unsettled FX exposure (receivables / payables / borrowings) by currency, and register hedge instruments already taken (forward / option).</li>
+<li><strong>How to</strong>: <ol>
+<li>View exposure table: currency, exposure amount, home-currency equivalent, hedged ratio.</li>
+<li>"Hedge Registration": enter hedge instrument type, amount, rate, maturity (<code>fx_hedge</code>).</li>
+<li>View "Coverage Ratio": hedged / total exposure; if coverage is low and home currency is volatile, consider additional hedges.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: This module is for <strong>management口径</strong> only — it does not auto-generate accounting entries; actual settlement still goes through cash and banking modules.</li>
+</ul>
+<h2 id="sec-25-en">4.8 Tax Planning and Tax Compliance (🧾)</h2><ul>
+<li><strong>Entry</strong>: Financial Analysis · Tax Filing → <strong>Tax Planning</strong>, <strong>Tax Compliance</strong>.</li>
+<li><strong>Tax Planning</strong>: View applicable tax incentives (<code>tax_preference</code>) and deductible items (<code>vat_deductions</code>), assess tax-saving space; plans do not directly modify filing data — must be manually confirmed and entered.</li>
+<li><strong>Tax Compliance</strong>: <ol>
+<li>Regulation list (<code>tax_regulation</code>) and compliance items (<code>tax_compliance_item</code>): view required actions by tax type and period.</li>
+<li>Filing tasks (<code>tax_filing_task</code>): shows deadline and status; overdue items flagged red.</li>
+<li>Mark tasks complete after finishing, forming the compliance evidence chain "regulation → item → task".</li>
+</ol>
+</li>
+<li><strong>Usage</strong>: Review the task list before each monthly filing to avoid missing; do a quarterly review of incentive policies.</li>
+</ul>
+<h2 id="sec-26-en">4.9 Liquidity and Investment (💧)</h2><ul>
+<li><strong>Entry</strong>: Operating Decisions → <strong>Liquidity</strong>, <strong>Investment Management</strong>.</li>
+<li><strong>Liquidity</strong>: View weekly/monthly cash plan (<code>cash_plan_item</code>) vs actual inflows/outflows, assess liquidity gap and financing need.</li>
+<li><strong>Investment Management</strong>: Register investment projects, budget and actual cash flows (<code>investment_project</code> / <code>investment_budget</code> / <code>investment_cashflow</code>), view payback period and IRR口径.</li>
+<li><strong>Usage</strong>: Check liquidity gap before scheduling large payments; use this module for cash flow projections before approving investment projects — avoid disconnect from the Cash Forecast.</li>
+</ul>
+<hr>
+<h1 id="sec-27-en">V. Budgeting and Analysis</h1><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Path</th>
+<th>Purpose</th>
+<th>Key Operations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Budget Preparation</td>
+<td>Operating Decisions → Budget Preparation</td>
+<td>Annual/monthly budget issuance and execution comparison</td>
+<td>Select period → fill/import budget → view monthly execution progress</td>
+</tr>
+<tr>
+<td>Rolling Budget</td>
+<td>Operating Decisions → Rolling Budget</td>
+<td>12-month rolling forecast + three-statement linkage + 13-week cash</td>
+<td>Select company → adjust assumptions → save → view P&amp;L / Balance Sheet / Cash Flow</td>
+</tr>
+<tr>
+<td>Multi-Dimensional P&amp;L</td>
+<td>Operating Decisions → Multi-Dimensional P&amp;L</td>
+<td>Break down gross and net profit by customer / product / region / channel</td>
+<td>Select dimension and period → view contribution ranking and margin distribution</td>
+</tr>
+<tr>
+<td>Inventory Turnover</td>
+<td>Operating Decisions → Inventory Turnover</td>
+<td>Aging structure, turnover rate / DSI, obsolete list and restocking suggestions</td>
+<td>Select company and aging snapshot → review obsolete list → dispatch disposal orders</td>
+</tr>
+<tr>
+<td>Break-Even Analysis</td>
+<td>Financial Analysis → Break-Even Analysis</td>
+<td>Calculate break-even point</td>
+<td>Input fixed cost / variable cost rate → get break-even revenue</td>
+</tr>
+<tr>
+<td>Management Accounting</td>
+<td>Operating Decisions → Management Accounting</td>
+<td>Department P&amp;L (dept P&amp;L)</td>
+<td>Select department and period</td>
+</tr>
+<tr>
+<td>Annual Trend</td>
+<td>Financial Analysis → Annual Trend</td>
+<td>View 36-month trend</td>
+<td>Suitable for annual review</td>
+</tr>
+<tr>
+<td>Inventory Impairment</td>
+<td>Financial Analysis → Inventory Impairment</td>
+<td>Inventory write-down provision calculation</td>
+<td>Calculate by aging / selling price</td>
+</tr>
+<tr>
+<td>KPI Thresholds</td>
+<td>System Management → KPI Thresholds</td>
+<td>Set red-yellow-green light thresholds</td>
+<td>Modifications affect all site alerts (admin required)</td>
+</tr>
+<tr>
+<td>YG003 Anomaly Detection</td>
+<td>Financial Alerts → YG003</td>
+<td>Auto-detect statement anomalies</td>
+<td>Run once after monthly close</td>
+</tr>
+<tr>
+<td>Budget Approval Trail</td>
+<td>Operating Decisions → Budget Preparation → Approval</td>
+<td>Budget version submission / approval / rejection records (<code>budget_approval_log</code>)</td>
+<td>Confirm version number and period before submission; rejection requires reason</td>
+</tr>
+<tr>
+<td>Receipt and AR Matching</td>
+<td>Daily Operations → Receipt Management</td>
+<td>Register receipts and match against AR (<code>receipt_detail</code> / <code>ar_match_result</code>)</td>
+<td>Register receipt first → select invoice to match → supports partial matching</td>
+</tr>
+<tr>
+<td>PO / Goods Receipt / 3-Way Match</td>
+<td>ERP Source Documents → Purchase Order / Goods Receipt / 3-Way Match</td>
+<td>Purchase → procurement → receipt → invoice amount comparison</td>
+<td>Diff rows flagged red; manual confirmation before entry</td>
+</tr>
+</tbody></table>
+<h2 id="sec-28-en">5.1 Rolling Budget and Three-Statement Linkage (🔄)</h2><ul>
+<li><strong>Entry</strong>: Operating Decisions → Rolling Budget.</li>
+<li><strong>Default口径</strong>: Use the latest actual month of Finance Summary as base; derive revenue and cost structure from the most recent 3-month average; if no saved assumptions, derive automatically from actuals.</li>
+<li><strong>How to</strong>: <ol>
+<li>Select company, confirm "Assumption Parameters": revenue growth rate, cost of sales ratio, effective tax rate, AR / AP / inventory days, capital expenditure, monthly principal repayment.</li>
+<li>After saving, Income Statement → Balance Sheet → Cash Flow Statement recalculate in linkage with the same assumptions, and perform "Assets = Liabilities + Equity" cross-check.</li>
+<li>Switch to "13-Week Cash" to view rolling cash forecast and safety level.</li>
+</ol>
+</li>
+<li><strong>Focus Areas</strong>: Month of lowest cash balance, period-end cash, three-statement balance difference (should be near 0). Budget is <strong>assumption-driven</strong> — changing any single assumption affects all three statements; lock assumption versions before review.</li>
+</ul>
+<h2 id="sec-29-en">5.2 Multi-Dimensional P&amp;L (💹)</h2><ul>
+<li><strong>Entry</strong>: Operating Decisions → Multi-Dimensional P&amp;L.</li>
+<li><strong>Use</strong>: Break down revenue, gross profit and net profit by customer, product, region, channel and other dimensions; identify "high revenue, low margin" customers/products.</li>
+<li><strong>How to</strong>: Select company and period → toggle analysis dimension → view contribution ranking and margin distribution; export findings for pricing and resource adjustment.</li>
+<li><strong>Note</strong>: Dimension rollup depends on completeness of source document fields; if a dimension shows many "Unclassified", ask COO/operations side to complete the master data first.</li>
+</ul>
+<h2 id="sec-30-en">5.3 Inventory Turnover and Obsolete Stock (📦)</h2><ul>
+<li><strong>Entry</strong>: Operating Decisions → Inventory Turnover.</li>
+<li><strong>Core Metrics</strong>: Inventory Turnover = Cost of Sales for last 12 months ÷ Average Inventory Value; Days Sales of Inventory (DSI) = 365 ÷ Turnover.</li>
+<li><strong>Aging</strong>: Sourced from daily inventory snapshots; default selects the most recent date with complete item coverage — snapshots can be toggled in the page header; four buckets: 0-30 / 31-90 / 91-180 / &gt;180 days.</li>
+<li><strong>Obsolete</strong>: Inventory with age &gt; 90 days enters the obsolete list, sorted by amount and severity; can "dispatch disposal" (price-cut promo / return / write-off / re-allocation / suspend purchase / transfer) — executed by COO/warehouse.</li>
+<li><strong>Restocking Suggestions</strong>: Target coverage days adjustable; reorder point = lead time + safety days; items without sales data use purchase quantity to approximate demand.</li>
+<li><strong>Finance Usage</strong>: Monthly review of "obsolete ratio + write-down provision", cross-check with Inventory Impairment module; push purchase suspension for overstocked items.</li>
+</ul>
+<h2 id="sec-31-en">5.4 Contract Master and 3-Way Match Linkage (📝 New CTO-05)</h2><ul>
+<li><strong>Entry</strong>: ERP Source Documents → <strong>Contract Master</strong>.</li>
+<li><strong>Purpose</strong>: Bring contract information into the 3-Way Match (PO / Goods Receipt / Invoice), preventing payments when "purchase price does not match contract price".</li>
+<li><strong>Contract Master Structure</strong>: 28 columns (<code>ermm_contract</code>), core fields: contract number / Party A / Party B / contract amount / currency / signing date / expiry date / contract status / linked PO number / payment terms.</li>
+<li><strong>3-Way Match Linkage</strong>: <ol>
+<li>Previously, the 3-way match only compared quantity and unit price across PO / Goods Receipt / Invoice.</li>
+<li>Now adds a <strong>contract price validation</strong>: PO unit price vs contract agreed price; if the difference exceeds the configurable threshold, it is flagged red.</li>
+<li>Contract → Purchase → Receipt → Invoice → Payment — full chain is traceable; payment requires confirmed linkage to contract with no price variance.</li>
+</ol>
+</li>
+<li><strong>Finance Usage</strong>: <ul>
+<li>Run 3-Way Match before month-end close and surface items with contract price variance for handling.</li>
+<li>Before paying new suppliers, confirm a contract exists; if not, have procurement sign one before the process moves forward.</li>
+<li>Contract expiry alert: system auto-reminds renewal 30 days before expiry.</li>
+</ul>
+</li>
+<li><strong>Note</strong>: The Contract Master system has auto-seeded 10 sample records from <code>ermm_erp_po</code>; before go-live, have CTO run the cleanup script to delete the sample data.</li>
+</ul>
+<h2 id="sec-32-en">5.5 Metric Center Unified P&amp;L Definitions (📊 New CTO-06)</h2><ul>
+<li><strong>Entry</strong>: You do not need to operate this module directly — it is a底层 engine (<code>services/metricCenter.js</code> + <code>cams_metric_def</code> with 23 metrics across 7 categories), called uniformly by Dashboard, Rolling Budget, Multi-Dimensional P&amp;L, and Inventory Turnover.</li>
+<li><strong>Impact on You</strong>: <ol>
+<li><strong>Gross Margin口径 Unified</strong>: Previously Dashboard gross margin = revenue - invoice cost, Multi-Dimensional P&amp;L gross margin = revenue - Finance Summary cost — occasionally differed by a few percentage points. Now all pull from the Metric Center with one authoritative formula.</li>
+<li><strong>ROE Calculation Transparent</strong>: ROE = Net Income / Average Shareholders' Equity (equity = opening + closing / 2), formula is public in <code>cams_metric_def</code> — anyone can look it up.</li>
+<li><strong>DSI / DSO / DPO From Same Source</strong>: Inventory Turnover Days = 365 × Average Inventory / Cost of Sales, Receivables Turnover Days = 365 × Average AR / Revenue — all pull from Finance Summary, no more each module computing its own.</li>
+</ol>
+</li>
+<li><strong>Finance Usage</strong>: <ul>
+<li>Someone asks "why is Dashboard ROE different from what I calculated?" → Point them to the Metric Center to compare formulas and confirm the difference.</li>
+<li>New metric or口径 change → Have CTO modify <code>cams_metric_def</code> + update <code>metricCenter.js</code> — don't change it in multiple Excel files separately.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1 id="sec-33-en">VI. Weekly / Monthly / Quarterly Actions</h1><ul>
+<li><strong>Daily</strong>: View Dashboard AI summary → AR Smart Collection list (handle 🔴 same day).</li>
+<li><strong>Weekly</strong>: Cash Forecast 13-week gap check → update collection/payment plan → alert handling.</li>
+<li><strong>Monthly</strong>: Complete close in order of Chapter III ①~⑦; run a Data Quality Scan before filing taxes; review Rolling Budget and Inventory Turnover (obsolete ratio, DSI) once.</li>
+<li><strong>Quarterly</strong>: Budget execution review + risk model re-check + industry benchmark comparison.</li>
+</ul>
+<hr>
+<h1 id="sec-34-en">VII. Permissions and Boundaries</h1><blockquote>
+<p>The table below is <strong>action-level</strong> boundaries; module (menu) visibility is controlled under "System · Master Data Management → Function Permissions" for General / Operator / Administrator. The complete <strong>78 modules</strong> list is in Appendix A of the <em>User Operation Manual</em>. As Administrator you can adjust directly from that page.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Your Permissions</th>
+<th>Requires CTO / Administrator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View all financial data and statements</td>
+<td>User management, system settings</td>
+</tr>
+<tr>
+<td>Data Quality Scan, AR Collection</td>
+<td>Batch pipeline execution, 3rd-party integration configuration</td>
+</tr>
+<tr>
+<td>Accounting entries, tax calculation and filing</td>
+<td>Exchange rate and system code maintenance</td>
+</tr>
+<tr>
+<td>Budget preparation, risk alert handling</td>
+<td>System files (requires admin=&#39;Yes&#39;)</td>
+</tr>
+<tr>
+<td>Rolling Budget assumption maintenance, obsolete disposal dispatch</td>
+<td>User management, system settings</td>
+</tr>
+<tr>
+<td>Expense reimbursement / advance / payment request approval</td>
+<td>Advance disbursement (admin only)</td>
+</tr>
+<tr>
+<td>Payment schedule, bank receipt registration, AR/AP matching</td>
+<td>Approval workflow settings (admin only)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>Sensitive operations such as accounting entry and tax submission are controlled by role permissions; if a button is unavailable, your current account role is insufficient — contact the administrator.</p>
+</blockquote>
+<hr>
+<h1 id="sec-35-en">VIII. FAQ</h1><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Balance sheet out of balance</td>
+<td>Run Data Quality Scan first → check cross-check issues → correct then re-produce statement</td>
+</tr>
+<tr>
+<td>Tax filing amount differs from book</td>
+<td>Check whether VAT adjustment / CIT override parameters are entered; confirm period is consistent</td>
+</tr>
+<tr>
+<td>AR Smart Collection list is empty</td>
+<td>No invoices in period with <code>TX_type=&#39;AR&#39;</code>, or no receivables for that company</td>
+</tr>
+<tr>
+<td>Cash Forecast chart shows only one line</td>
+<td>Monte Carlo Probability Mode not enabled</td>
+</tr>
+<tr>
+<td>Data Quality Scan flags duplicate documents</td>
+<td>Confirm on invoice management page then void in the business page — do not modify database directly</td>
+</tr>
+<tr>
+<td>Statement numbers changed after entry but won't propagate</td>
+<td>Check if entries were made across periods; for posted entries use reversal</td>
+</tr>
+<tr>
+<td>System files won't open</td>
+<td>Requires admin account; non-admin will see no-permission prompt</td>
+</tr>
+<tr>
+<td>No pending task after submitting reimbursement</td>
+<td>Check whether "Workflow Settings" has this <code>business_type</code> enabled; confirm approver is assigned</td>
+</tr>
+<tr>
+<td>Advance settlement reports amount over limit</td>
+<td>Settlement amount must ≤ remaining balance; multiple settlements cumulatively reduce; balance 0 auto-settles</td>
+</tr>
+<tr>
+<td>Payment request cannot be marked paid</td>
+<td>Must register bank receipt first (receipt number required, actual paid amount); status must be APPROVED</td>
+</tr>
+<tr>
+<td>Matching list is empty</td>
+<td>No unmatched invoices (<code>sub_amt &gt; payment</code>) for that ledger / period</td>
+</tr>
+<tr>
+<td>Payment Schedule shows no documents</td>
+<td>Only APPROVED payment requests enter the schedule view</td>
+</tr>
+</tbody></table>
+
+  </article>
+</main>
+</div></div>
+
+<div id="lang-switch-bar" style="position:fixed;top:10px;right:10px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:'Segoe UI',sans-serif;">
+  <span id="ls-cn" style="cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;" onclick="setLang('zh')">繁中</span>
+  <span id="ls-en" style="cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;" onclick="setLang('en')">EN</span>
 </div>
+<script>
+function _getBaseHash(){
+  // 从当前 hash 里提取 base id（去掉 -en 后缀）
+  var h = location.hash.replace(/^#/,'');
+  if(!h) return '';
+  return h.replace(/-en$/,'');
+}
+function setLang(l){
+  var zh=document.getElementById('zh'), en=document.getElementById('en');
+  if(!zh||!en) return;
+  document.documentElement.lang = l==='en' ? 'en' : 'zh-Hant';
+  if(l==='en'){ zh.style.display='none'; en.style.display=''; }
+  else { zh.style.display=''; en.style.display='none'; }
+  try{ localStorage.setItem('ermm_doc_lang',l); }catch(e){}
+  var cn=document.getElementById('ls-cn'), enBtn=document.getElementById('ls-en');
+  if(l==='en'){ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;margin-left:4px;'; }
+  else{ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;'; }
+  // 迁移 hash：切语言后，用 base hash + 正确后缀滚到目标 section
+  var baseHash = _getBaseHash();
+  if(baseHash){
+    var targetId = baseHash + (l==='en' ? '-en' : '');
+    var targetEl = document.getElementById(targetId);
+    if(targetEl){
+      setTimeout(function(){
+        try{ targetEl.scrollIntoView({behavior:'smooth', block:'start'}); }
+        catch(e){ targetEl.scrollIntoView(); }
+        history.replaceState(null, null, '#' + targetId);
+      }, 80);
+    }
+  }
+  if(window.mermaid){ setTimeout(function(){ try{mermaid.contentLoaded();}catch(e){} }, 150); }
+}
+(function(){
+  var params=new URLSearchParams(location.search);
+  var saved=''; try{ saved=localStorage.getItem('ermm_doc_lang')||''; }catch(e){}
+  var l=(params.get('lang')||saved||'').toLowerCase();
+  // 如果 hash 里已经带了 -en，自动用 en
+  var h = location.hash.toLowerCase();
+  if(h.endsWith('-en')) l='en';
+  if(l.startsWith('en')) setLang('en');
+  else setLang('zh');
+})();
+</script>
+
 <script src="/vendor/mermaid.min.js"></script>
 <script>
   if (window.mermaid) {
@@ -570,5 +1127,7 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
   document.addEventListener('scroll', spy, { passive: true });
   spy();
 </script>
+</body>
+</html>
 </body>
 </html>

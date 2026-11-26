@@ -473,6 +473,140 @@ const Diagnosis = {
     }
 };
 
+// ===== 模組操作與說明 =====
+const ModuleGuide = {
+    guides: {
+        dashboard: {
+            zh: { 功能: '財務營運一頁總覽：企業概況卡、KPI 即時水準與趨勢、現金水位、存貨與應收天數、關鍵告警。', 操作: '1. 切換 Business Unit / 月份篩選區間；2. 點擊 KPI 卡片右上角診斷按鈕可進入異常診斷與 AI 歸因；3. 底部告警列表可一鍵進入對應模組處理。', 輸出: '每日首選決策總覽，快速掌握企業財務健康度。' },
+            en: { Purpose: 'One-page financial ops dashboard: business overview cards, KPI levels & trends, cash position, inventory/AR days, key alerts.', Operation: '1. Switch Business Unit and month filters; 2. Click the diagnostic button on any KPI card for anomaly diagnosis & AI attribution; 3. Alert list at bottom links directly to action modules.', Output: 'Daily decision cockpit — quick health check of the enterprise.' }
+        },
+        kpiQuery: {
+            zh: { 功能: '企業全部 KPI 的即時運算與查詢：獲利能力、償債能力、營運能力、成長能力四大構面，及 Z1/Z2/BZ 風險評級。', 操作: '1. 選定 Business Unit 與月份後自動重新計算；2. 點擊單一 KPI 值可進入診斷與 AI 歸因；3. 頂部切換構面或 KPI 類別。', 輸出: '30+ 財務 KPI 即時數值 + 跨期趨勢 + 風險評級。' },
+            en: { Purpose: 'Real-time computation of all enterprise KPIs: profitability, solvency, operations, growth — plus Z1/Z2/BZ risk scores.', Operation: '1. Auto-recalculation after selecting BU & month; 2. Click any KPI value to open diagnosis + AI attribution; 3. Switch sections at the top.', Output: '30+ financial KPIs with period trends and risk scores.' }
+        },
+        cashForecast: {
+            zh: { 功能: '未來 13 週現金流預測：點估計 + Monte Carlo 概率分佈 + 壓力測試（Revenue Drop / Cost Rise）。', 操作: '1. 拉動頂部壓力測試滑桿調整情境；2. Overall Risk Level 顯示 Monte Carlo 綜合風險等級；3. 13-Week Cash Balance Trend 顯示點估計與 Monte Carlo 區間。', 輸出: '未來 13 週現金平衡水位與風險預測，最差狀況下的現金缺口金額。' },
+            en: { Purpose: '13-week cash-flow forecast: point estimate + Monte Carlo probability + stress test (Revenue Drop / Cost Rise).', Operation: '1. Drag stress-test sliders at the top for scenario adjustment; 2. Overall Risk Level shows Monte Carlo composite risk grade; 3. 13-Week Cash Balance Trend visualizes point estimate vs. Monte Carlo bands.', Output: '13-week cash position forecast + worst-case gap amount.' }
+        },
+        cashLiquidity: {
+            zh: { 功能: '企業流動性結構分析：流動比率 / 速動比率 / 現金比率三層防線，搭配應收與存貨週轉天數。', 操作: '1. 切換 Business Unit 與月份；2. 查看比率柱狀圖與警戒線；3. 可下鑽應收帳齡與存貨庫齡細節。', 輸出: '流動性三層指標 + 應收/存貨天數 + 歷史趨勢。' },
+            en: { Purpose: 'Liquidity structure analysis: Current / Quick / Cash Ratio — three lines of defense, with AR and inventory days.', Operation: '1. Switch BU & month; 2. Review ratio bars and warning lines; 3. Drill down to AR aging and inventory aging details.', Output: 'Three-tier liquidity ratios + AR/inventory days + historical trends.' }
+        },
+        alerts: {
+            zh: { 功能: '預警通知中心：實時告警列表、日報規則管理、財務 KPI 規則管理。每條規則右側 ❓ 按鈕可查看操作說明。', 操作: '1. 🔔 告警列表：按網域篩選、標記已讀、建立行動；2. 📋 日報規則：主管維護門檻與開關；3. 📈 財務 KPI 規則：財務維護門檻與預警對象。', 輸出: '告警通知、規則管理入口、一鍵進入行動追蹤。' },
+            en: { Purpose: 'Alert Center: real-time alerts, daily-report rules management, financial KPI rules management. The ❓ button on each rule row shows a step-by-step guide.', Operation: '1. 🔔 Alert list: domain filter, mark read, create action; 2. 📋 Daily report rules (manager): thresholds and toggles; 3. 📈 Financial KPI rules: thresholds and recipients.', Output: 'Alert notifications + rule management + one-click action tracker.' }
+        },
+        approvals: {
+            zh: { 功能: '內部審批流程中心：付款請求、採購請求、合約變更、預算調整等審批單據的待辦與歷史。', 操作: '1. 待辦頁籤顯示需自己審批的單據；2. 可按單據類型、金額、申請人篩選；3. 點選單據進入詳情頁審批。', 輸出: '審批單據處理與歷史追溯。' },
+            en: { Purpose: 'Approval workflow hub: pending and historical approvals for payment requests, PR, contract changes, budget adjustments, etc.', Operation: '1. Pending tab shows items awaiting your approval; 2. Filter by document type, amount, requester; 3. Click a document to review and act.', Output: 'Approval processing and traceable audit trail.' }
+        },
+        dailyReport: {
+            zh: { 功能: '員工每日工時與工作紀錄上傳與檢視。', 操作: '1. 選擇當日或補錄日期；2. 逐筆填寫工作項目、工時、進度；3. 主管版本可檢視團隊成員的日報與工時異常。', 輸出: '每日工時紀錄 + 團隊工時匯總 + 異常標示。' },
+            en: { Purpose: 'Daily work-report and hours submission / review.', Operation: '1. Select today or a past make-up date; 2. Log work item, hours, progress; 3. Manager view: review team reports and flag anomalies.', Output: 'Daily hours records + team summary + anomaly flags.' }
+        },
+        budget: {
+            zh: { 功能: '年度預算編製、滾動預算調整、部門間分配與實際 vs 預算差異分析。', 操作: '1. 頂部選定預算年度與 Business Unit；2. 部門別預算編製與審批；3. 滾動預算按季更新；4. 與實際財務數自動對比。', 輸出: '預算編製入口 + 實際 vs 預算差異報表。' },
+            en: { Purpose: 'Annual budget preparation, rolling budget, department allocation, and actual vs. budget variance analysis.', Operation: '1. Select budget year and BU; 2. Department-level preparation & approval; 3. Quarterly rolling updates; 4. Auto-matching with actuals.', Output: 'Budget workspace + variance reports.' }
+        },
+        actions: {
+            zh: { 功能: '行動追蹤中心：從告警、診斷、風險評估衍生出的改善行動，含負責人、截止日、進度。', 操作: '1. 新增 / 編輯行動卡；2. 進度狀態標記與截止日倒數；3. 連結原始告警與診斷報告。', 輸出: '問題追蹤閉環：告警 → 行動 → 驗收。' },
+            en: { Purpose: 'Action tracker: improvement actions derived from alerts, diagnosis, and risk assessments — with owner, due date, and progress.', Operation: '1. Create/edit action cards; 2. Mark progress and countdown due dates; 3. Link back to the originating alert or diagnosis.', Output: 'Problem-closure loop: Alert → Action → Acceptance.' }
+        },
+        profitAnalysis: {
+            zh: { 功能: '獲利結構多維分析：按產品、客戶、業務單位、期間拆解毛利與淨利貢獻。', 操作: '1. 選定 Business Unit 與期間；2. 切換分析維度（產品 / 客戶 / 部門）；3. 檢視利潤貢獻排名與結構變化。', 輸出: '毛利 / 淨利貢獻分解 + 結構趨勢。' },
+            en: { Purpose: 'Profit structure analysis: gross margin and net profit contribution by product, customer, BU, and period.', Operation: '1. Select BU and period; 2. Switch dimension tabs (product / customer / dept); 3. Review contribution ranking and structural shifts.', Output: 'Gross / net profit breakdown + structural trends.' }
+        },
+        so: {
+            zh: { 功能: '銷售訂單管理與信用檢查：新單自動檢查客戶信用額度、逾期應收、超期付款紀錄。', 操作: '1. 建立銷售訂單時自動彈出信用審查結果；2. 若觸及信用閾值可走特批流程；3. 批量匯入 SO 並自動風險標示。', 輸出: '訂單風險標記 + 信用額度即時檢查 + 特批審批入口。' },
+            en: { Purpose: 'Sales Order management with automated credit check: customer limit, overdue AR, and payment history.', Operation: '1. Auto credit-check on SO creation; 2. Escalation workflow if threshold hit; 3. Batch import with auto risk tagging.', Output: 'SO risk flags + real-time credit check + escalation entry.' }
+        },
+        arSmart: {
+            zh: { 功能: '智慧催收中心：應收帳齡分級 + 自動催收行動建議 + 催收進度追蹤。', 操作: '1. 檢視客戶帳齡與催收優先級分數；2. 系統建議最佳催收策略（電話 / 郵件 / 拜訪）；3. 記錄每次催收互動與回復。', 輸出: '催收行動建議 + 催收率追蹤 + 高風險客戶預警。' },
+            en: { Purpose: 'Smart AR collection: aging tiers + suggested collection actions + progress tracking.', Operation: '1. Review customer aging and collection priority scores; 2. System recommends best strategy (phone / email / visit); 3. Log each interaction and response.', Output: 'Collection plan suggestion + collection rate tracking + high-risk customer alert.' }
+        },
+        expense: {
+            zh: { 功能: '費用報銷與預算控管：員工費用單上傳、審批流程、與部門預算扣減即時同步。', 操作: '1. 上傳費用單據與金額；2. 系統自動檢查預算餘額；3. 超預算需額外審批；4. 主管可檢視團隊費用分布。', 輸出: '費用單據 + 預算控管 + 部門費用分析。' },
+            en: { Purpose: 'Expense reimbursement with budget control: upload, approval workflow, real-time budget deduction.', Operation: '1. Upload receipts and amounts; 2. Auto budget check; 3. Over-budget items need extra approval; 4. Manager view: team expense breakdown.', Output: 'Expense records + budget control + department expense analysis.' }
+        },
+        tax: {
+            zh: { 功能: '稅務合規與籌劃：當期稅金計算、稅務風險掃描、跨區稅負優化建議。', 操作: '1. 選定稅務別（營業稅 / 所得稅 / 加值稅）；2. 系統自動檢查稅率與申報閾值；3. 高風險稅項自動觸發合規審批。', 輸出: '稅額計算 + 風險提示 + 合規審批入口。' },
+            en: { Purpose: 'Tax compliance & planning: current-period tax calculation, risk scan, and cross-jurisdiction optimization suggestions.', Operation: '1. Select tax type (VAT / income / local levy); 2. Auto-check rates and filing thresholds; 3. High-risk items trigger compliance approval.', Output: 'Tax amount + risk hints + compliance entry.' }
+        },
+        risk: {
+            zh: { 功能: '企業風險管理總覽：Z1/Z2/BZ 破產風險、信用風險矩陣、供應商集中度、外匯敞口。', 操作: '1. 頂部顯示企業綜合風險等級；2. 切換風險類別卡片（信用 / 市場 / 營運 / 財務）；3. 點擊風險因子可查看驅動力與改善建議。', 輸出: '企業風險地圖 + 風險驅動因子 + 改善行動建議。' },
+            en: { Purpose: 'Enterprise risk management overview: Z1/Z2/BZ bankruptcy risk, credit risk matrix, supplier concentration, FX exposure.', Operation: '1. Top card shows composite risk level; 2. Switch risk category cards (credit / market / ops / financial); 3. Click any risk factor for drivers and remediation suggestions.', Output: 'Risk map + drivers + remediation suggestions.' }
+        },
+    },
+
+    inject(pageId, container) {
+        // 找到頁面的第一個標題（h2/h3）或 flex space-between 容器
+        const hdr = container.querySelector('h2, h3, [style*="justify-content:space-between"], [style*="justify-content: space-between"]');
+        if (!hdr) return;
+        // 檢查是否已注入（避免重複）
+        if (hdr.querySelector('#__module_guide_btn')) return;
+        const btn = document.createElement('button');
+        btn.id = '__module_guide_btn';
+        btn.type = 'button';
+        const title = I18N.lang === 'en' ? 'Module guide & operations' : (I18N.lang === 'zh-TW' ? '模組功能與操作說明' : '模块功能与操作说明');
+        btn.title = title;
+        btn.textContent = '📖';
+        Object.assign(btn.style, {
+            marginLeft: '8px', padding: '4px 10px', background: '#3498db', color: '#fff',
+            border: 'none', borderRadius: '4px', fontSize: '14px', cursor: 'pointer',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.1)'
+        });
+        btn.onclick = () => ModuleGuide.show(pageId);
+        // 找到適合的插入點：優先插到 hdr 最後面
+        // 如果 hdr 本身就是標題，則插到其父 flex 容器的最後
+        if (/^H[23]$/.test(hdr.tagName)) {
+            const parent = hdr.parentElement;
+            if (parent && parent.style && parent.style.display === 'flex') {
+                parent.appendChild(btn);
+            } else {
+                hdr.parentNode.insertBefore(btn, hdr.nextSibling);
+            }
+        } else {
+            hdr.appendChild(btn);
+        }
+    },
+
+    show(pageId) {
+        const lang = I18N.lang === 'en' ? 'en' : (I18N.lang === 'zh-TW' ? 'zh' : 'zh');
+        const g = this.guides[pageId];
+        const fallback = lang === 'en'
+            ? { Purpose: 'This module\'s operation guide is being drafted. Please refer to the page elements or contact the admin.', Operation: 'Explore the page controls — most inputs have tooltips, and key actions are at the top.', Output: 'For specific questions, check the Alert Center or the Module owner.' }
+            : { 功能: '此模組的操作說明仍在編撰中，請參考頁面上的控件或聯絡系統管理員。', 操作: '點擊頁面上的按鈕與輸入控件，大多數有提示；告警可進入 Alert Center 追蹤。', 輸出: '若有疑問，可透過系統留言聯絡模組負責人。' };
+        const data = g ? g[lang] : fallback;
+        const sections = lang === 'en'
+            ? [['🎯 Purpose', data.Purpose], ['🛠️ How to use', data.Operation], ['📤 Output', data.Output]]
+            : [['🎯 功能目的', data.功能], ['🛠️ 操作指引', data.操作], ['📤 產出結果', data.輸出]];
+        const body = sections.map(([h, v]) => `
+            <div style="margin-bottom:12px;">
+                <div style="font-weight:600;color:#2c3e50;margin-bottom:4px;font-size:14px;">${h}</div>
+                <div style="color:#555;font-size:13px;line-height:1.7;padding:8px 12px;background:#f8f9fa;border-left:3px solid #27ae60;border-radius:2px;">${v}</div>
+            </div>`).join('');
+        UI.modal(
+            `📖 ${this._pageTitle(pageId, lang)}`,
+            `<div style="max-width:480px;min-width:320px;">${body}</div>`,
+            `<button class="btn btn-outline" onclick="UI.closeModal()">${lang === 'en' ? 'Close' : '關閉'}</button>`
+        );
+    },
+
+    _pageTitle(id, lang) {
+        const map = {
+            zh: { dashboard: '儀表板總覽', kpiQuery: 'KPI 即時分析', cashForecast: '現金流預測', cashLiquidity: '流動性分析',
+                  alerts: '預警通知中心', approvals: '審批中心', dailyReport: '日報管理', budget: '預算管理',
+                  actions: '行動追蹤', profitAnalysis: '獲利分析', so: '銷售訂單', arSmart: '智慧催收',
+                  expense: '費用報銷', tax: '稅務中心', risk: '風險管理' },
+            en: { dashboard: 'Dashboard', kpiQuery: 'KPI Analytics', cashForecast: 'Cash Forecast', cashLiquidity: 'Liquidity Analysis',
+                  alerts: 'Alert Center', approvals: 'Approvals', dailyReport: 'Daily Report', budget: 'Budget',
+                  actions: 'Action Tracker', profitAnalysis: 'Profit Analysis', so: 'Sales Orders', arSmart: 'Smart AR',
+                  expense: 'Expense', tax: 'Tax Center', risk: 'Risk Management' }
+        };
+        return (map[lang] || {})[id] || id;
+    }
+};
+
 // ===== 页面管理 =====
 const pages = {};
 function registerPage(id, fn) { pages[id] = fn; }
@@ -495,6 +629,7 @@ async function navigate(pageId, params = {}) {
     container.innerHTML = `<div style="text-align:center;padding:40px;color:#999">${t('loading')}</div>`;
     try {
         await fn(container, params);
+        ModuleGuide.inject(pageId, container);
     } catch (err) {
         container.innerHTML = `<div class="card"><p style="color:#e74c3c">❌ ${t('load_failed')}: ${err.message}</p></div>`;
     }
@@ -507,7 +642,8 @@ function openDocPage(url) {
         UI.toast(t('docs.noPermission'), 'error');
         return false;
     }
-    window.open(url, '_blank', 'noopener');
+    const sep = url.includes('?') ? '&' : '?';
+    window.open(url + sep + 'lang=' + encodeURIComponent(I18N.lang), '_blank', 'noopener');
     return false;
 }
 

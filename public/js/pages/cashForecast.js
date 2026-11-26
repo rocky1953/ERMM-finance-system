@@ -358,13 +358,13 @@ async function openSafeLevelModal() {
         const res = await API.get(`/api/cash-forecast/safe-level?bu_no=${bu}`);
         cur = res.data?.safe_amount ?? '';
     } catch (e) { /* 無設定時保留空值 */ }
-    UI.modal(t('cash.safe_level_title') || '⚙ 安全水位設定',
+    UI.modal(CF_L('⚙ 安全水位设定', '⚙ 安全水位設定', '⚙ Safe Level Setup'),
         `<div style="min-width:340px;">
-            <div style="margin-bottom:10px;font-size:13px;color:#555;">公司别：<b>${bu}</b></div>
-            <label style="display:block;font-size:13px;color:#555;margin-bottom:4px;">安全水位金额（元）</label>
-            <input id="safeAmt" type="number" min="0" step="1" class="form-control" value="${cur}" placeholder="例：5000000">
+            <div style="margin-bottom:10px;font-size:13px;color:#555;">${CF_L('公司别', '公司別', 'BU')}：<b>${bu}</b></div>
+            <label style="display:block;font-size:13px;color:#555;margin-bottom:4px;">${CF_L('安全水位金额（元）', '安全水位金額（元）', 'Safe Level Amount (CNY)')}</label>
+            <input id="safeAmt" type="number" min="0" step="1" class="form-control" value="${cur}" placeholder="${CF_L('例：5000000', '例：5000000', 'e.g. 5000000')}">
             <div style="font-size:12px;color:#95a5a6;margin-top:6px;">
-                ${t('cash.safe_hint') || '低于此金额的周次会标红警示。建议值：未来每周平均流出 × 3（约 3 周营运周转金）。'}
+                ${t('cash.safe_hint') || CF_L('低于此金额的周次会标红警示。建议值：未来每周平均流出 × 3（约 3 周营运周转金）。', '低於此金額的週次會標紅警示。建議值：未來每週平均流出 × 3（約 3 週營運週轉金）。', 'Weeks below this level are flagged red. Suggestion: avg weekly outflow × 3 (≈ 3 weeks operating capital).')}
             </div>
          </div>`,
         `<button class="btn btn-outline" onclick="UI.closeModal()">${t('cancel')}</button>

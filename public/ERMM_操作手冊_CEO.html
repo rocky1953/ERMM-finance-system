@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
+<head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ERMM 操作手冊 — CEO</title>
 <style>
@@ -57,8 +56,9 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 }
 </style>
 </head>
+</head>
 <body>
-<div class="layout">
+<div id="zh"><div class="layout">
 <aside>
   <div class="brand">ERMM Docs</div>
   <div class="brand-sub">看全局 · 抓方向 · 定資源｜每日 5 分鐘例行</div>
@@ -228,7 +228,12 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 <li><strong>建议</strong>：只要概率超过 30%，就该让 CFO 准备融资或压缩支出。</li>
 </ul>
 <h2 id="sec-13">4.9 预警通知（🔔）与行动追踪（✅）</h2><ul>
-<li><strong>预警通知</strong>：系统按规则自动生成；红色=需当日处理，黄色=本周内处理。</li>
+<li><strong>预警通知</strong>：分两个页签：<ul>
+                <li>🔔 <strong>日报告警</strong>（Daily Report Rules）：日报未交、单日工时异常、月度工时偏离、超期补录、月末未锁定 —— 主管维护门槛与开关。</li>
+                <li>📈 <strong>财务 KPI 预警</strong>（Financial KPI Rules）：毛利率、净利率、流动比率、负债比率、应收周转率、<strong>销售成长率、净利成长率、ROE、存货周转率、利息保障倍数</strong> —— 财务维护门槛；CEO 直接看到结果。</li>
+            </ul>每条规则行右侧有 <strong>❓ 操作说明按钮</strong>，一键显示该规则的目的、触发条件、操作建议与修改指引。</li>
+            <li><strong>行动追踪</strong>：在此登记你要推动的事项，指定负责人与期限；后续在此看完成状态。</li>
+            <li><strong>建议</strong>：所有口头交办都落一条，避免「说过但没人做」。</li><li><strong>📖 模块操作手册按钮</strong>：进入每个功能页面后，标题栏右上角会出现 📖 按钮，点击弹出该模块的功能说明、操作指引与产出结果。</li>
 <li><strong>行动追踪</strong>：在此登记你要推动的事项，指定负责人与期限；后续在此看完成状态。</li>
 <li><strong>建议</strong>：所有口头交办都落一条，避免「说过但没人做」。</li>
 </ul>
@@ -471,7 +476,474 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
 
   </article>
 </main>
+</div></div>
+<div id="en" style="display:none"><div class="layout">
+<aside>
+  <div class="brand">ERMM Docs</div>
+  <div class="brand-sub">See the big picture · Steer direction · Allocate resources ｜ 5-minute daily routine</div>
+  <nav id="toc">
+<a class="toc-item d1" href="#sec-2-en">II. Login &amp; Interface (every session)</a>
+<a class="toc-item d1" href="#sec-3-en">III. Daily 5-minute Routine (suggested order)</a>
+<a class="toc-item d1" href="#sec-4-en">IV. Core Operations</a>
+<a class="toc-item d2" href="#sec-5-en">4.1 Dashboard (📊 Finance Dashboard)</a>
+<a class="toc-item d2" href="#sec-6-en">4.2 AI Q&amp;A (�经营决策组)</a>
+<a class="toc-item d2" href="#sec-7-en">4.3 War Room (⚔️)</a>
+<a class="toc-item d2" href="#sec-8-en">4.4 Multi-Drill (🔍)</a>
+<a class="toc-item d2" href="#sec-9-en">4.5 Benchmark (📊)</a>
+<a class="toc-item d2" href="#sec-10-en">4.6 Scenario Simulation (🎯)</a>
+<a class="toc-item d2" href="#sec-11-en">4.7 Consolidated Reports (📋)</a>
+<a class="toc-item d2" href="#sec-12-en">4.8 Cash Forecast (💧)</a>
+<a class="toc-item d2" href="#sec-13-en">4.9 Alerts (🔔) &amp; Actions (✅)</a>
+<a class="toc-item d2" href="#sec-14-en">4.10 System Files (🗺️ / 📊 / 🗄️)</a>
+<a class="toc-item d2" href="#sec-15-en">4.11 Rolling Budget (🔄)</a>
+<a class="toc-item d2" href="#sec-16-en">4.12 Multi-Dimensional P&amp;L (💹)</a>
+<a class="toc-item d2" href="#sec-17-en">4.13 Inventory Turnover (📦)</a>
+<a class="toc-item d2" href="#sec-18-en">4.14 BSC Strategic Objectives (🎯 经营决策组)</a>
+<a class="toc-item d2" href="#sec-19-en">4.15 Board Pack (📦)</a>
+<a class="toc-item d2" href="#sec-20-en">4.16 Org Efficiency (👥 CEO-05)</a>
+<a class="toc-item d2" href="#sec-21-en">4.17 Monthly Close Progress (📅)</a>
+<a class="toc-item d2" href="#sec-22-en">4.18 FX Exposure &amp; Tax Compliance (🌐)</a>
+<a class="toc-item d2" href="#sec-23-en">4.19 AI Governance Cockpit (🤖 AI 智能组, new in CTO-09)</a>
+<a class="toc-item d2" href="#sec-24-en">4.20 Unified Metric Center (📊 经营决策组, new in CTO-06)</a>
+<a class="toc-item d1" href="#sec-25-en">V. Your Permission Scope</a>
+<a class="toc-item d1" href="#sec-26-en">VI. Weekly / Monthly Routines</a>
+<a class="toc-item d1" href="#sec-27-en">VII. FAQ</a>
+  </nav>
+  <div class="side-foot">
+    Generated: 2026-11-17 04:59<br>
+    <a href="http://localhost:3008/" target="_blank">← Back to ERMM System</a><br>
+    <a href="/docs/architecture">Switch to another doc</a>
+  </div>
+</aside>
+<main>
+  <div class="hero">
+    <h1>ERMM Operation Manual — CEO</h1>
+    <p>See the big picture · Steer direction · Allocate resources ｜ 5-minute daily routine ｜ Auto-generated from Markdown (read-only)</p>
+  </div>
+  <article class="doc">
+<blockquote>
+<p>Target role: CEO (General Manager / Chairman) ｜ Version: v4.0 (2026-11-16)
+System URL: <a href="http://localhost:3008">http://localhost:3008</a> ｜ Recommended browser: Chrome / Edge
+This manual only covers <strong>what you will actually click</strong>: menu names, page names, action order. Technical details are out of scope.
+New in this version: <strong>BSC Strategic Objectives (CEO-01) / Board Pack (CEO-02) / Org Efficiency (CEO-05) / AI Governance Cockpit (CTO-09, 6-tab Dashboard) / Unified Metric Center (CTO-06, ROE now has one formula)</strong>.</p>
+</blockquote>
+<p>Your role in ERMM is to <strong>see the big picture, steer direction, allocate resources</strong> — not to enter documents or bookkeeping. So your daily work has only three types of action:</p>
+<ol>
+<li><strong>Glance</strong>: Dashboard, War Room, daily AI brief — 30 seconds to grasp today's state of the company.</li>
+<li><strong>Ask</strong>: AI Q&amp;A — type your question directly, no waiting for Finance to run reports.</li>
+<li><strong>Push</strong>: Actions, Alerts — assign the right person to each issue and follow up until closure.</li>
+</ol>
+<hr>
+<h1 id="sec-2-en">II. Login &amp; Interface (every session)</h1><ul>
+<li><strong>Login</strong>: Open <a href="http://localhost:3008">http://localhost:3008</a> → enter credentials → land on Dashboard. Session persists automatically; usually no re-login needed on browser restart.</li>
+<li><strong>Top-left 🏢 ERMM</strong>: click to open the system architecture diagram (read-only, for understanding the big picture).</li>
+<li><strong>Top BU switcher</strong>: HM / SZ / HN — after switching, all pages show only that BU's data. For consolidated data use "Consolidated Reports".</li>
+<li><strong>Top Month selector</strong>: determines which month's data you see. For trends, switch to the full year in the "Yearly Trend" page.</li>
+<li><strong>Top-right language switch</strong>: Simplified Chinese / Traditional Chinese / English.</li>
+</ul>
+<hr>
+<h1 id="sec-3-en">III. Daily 5-minute Routine (suggested order)</h1><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Menu Path</th>
+<th>What to look at</th>
+<th>Judgment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Dashboard → <strong>Daily AI Brief</strong> card</td>
+<td>What happened yesterday, what to watch today</td>
+<td>Read the 3-line brief, note any risks mentioned</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Dashboard → core KPI cards (Revenue / Gross Margin / Cash / Z-Score)</td>
+<td>Compare vs. last month vs. target</td>
+<td>Any red/yellow light needs attention</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Alerts</strong> (经营决策组)</td>
+<td>System-pushed anomalies</td>
+<td>Red alerts: handle or assign today</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>War Room</strong></td>
+<td>Side-by-side comparison of the three BUs</td>
+<td>Spot which one is clearly lagging</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Actions</strong></td>
+<td>Whether previously assigned items are closed</td>
+<td>Call out overdue uncompleted items</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>If the AI Brief card is blank, current-period data hasn't been generated yet — click "Regenerate" on the card (takes a moment for the LLM response).</p>
+</blockquote>
+<hr>
+<h1 id="sec-4-en">IV. Core Operations</h1><h2 id="sec-5-en">4.1 Dashboard (📊 Finance Dashboard)</h2><ul>
+<li><strong>Purpose</strong>: One screen covering five lines: revenue, cost, gross profit, cash, risk.</li>
+<li><strong>Action</strong>:<ol>
+<li>Pick BU and month → page auto-loads.</li>
+<li>Top: <strong>AI Executive Brief</strong>; middle: core KPI cards; bottom: trend charts.</li>
+<li>Click any KPI card → jumps to the corresponding detail page (e.g. click Z-Score for the scoring-band description).</li>
+</ol>
+</li>
+<li><strong>Note</strong>: KPI card numbers share the same definitions as "Three Financial Statements". If they disagree, run "Data Quality Scan" first.</li>
+</ul>
+<h2 id="sec-6-en">4.2 AI Q&amp;A (🤖 经营决策组)</h2><ul>
+<li><strong>Purpose</strong>: Ask business questions in plain language; the system retrieves internal knowledge base (tax policies, annual reports, peer data, data dictionary) and answers with citations.</li>
+<li><strong>Steps</strong>:<ol>
+<li>Sidebar "经营决策" → <strong>AI Q&amp;A</strong>.</li>
+<li>Type in the input box, e.g.:<ul>
+<li>"What is the main reason gross margin dropped this month?"</li>
+<li>"Which BU has the tightest cash position?"</li>
+<li>"How do I replace a lost invoice?"</li>
+</ul>
+</li>
+<li>Below the answer there are <strong>citation sources</strong> you can click to verify. If "no supporting reference found", the knowledge base doesn't cover the topic — ask Finance or CTO to add it.</li>
+<li>Left side shows history of conversations for follow-up questions; the system remembers context.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: AI answers are <strong>decision references</strong>; for amounts and compliance conclusions, use reports and official documents.</li>
+</ul>
+<h2 id="sec-7-en">4.3 War Room (⚔️)</h2><ul>
+<li><strong>Purpose</strong>: Side-by-side comparison of three BUs, quickly spotting "who's falling behind".</li>
+<li><strong>Action</strong>: Enter and view; compare by KPI (revenue / gross profit / cash flow / risk); switch months to view different periods.</li>
+<li><strong>Suggestion</strong>: Check this every Monday as the weekly meeting opener.</li>
+</ul>
+<h2 id="sec-8-en">4.4 Multi-Drill (🔍)</h2><ul>
+<li><strong>Purpose</strong>: Drill from summary numbers down to specific documents, answering "where does this number come from".</li>
+<li><strong>Action</strong>: Pick BU → month → KPI (revenue / cost / expense / cash) → drill layer by layer down to detail records.</li>
+<li><strong>Typical use</strong>: When gross profit is anomalous, drill into cost items → find the abnormal account → pass to Finance for verification.</li>
+</ul>
+<h2 id="sec-9-en">4.5 Benchmark (📊)</h2><ul>
+<li><strong>Purpose</strong>: Compare with industry benchmarks to judge "are we doing poorly or is the whole industry down".</li>
+<li><strong>Action</strong>: Pick KPI and period → view your BU vs. industry percentile.</li>
+<li><strong>Note</strong>: Benchmark data is maintained by Finance; if it hasn't been updated for a while, remind CFO.</li>
+</ul>
+<h2 id="sec-10-en">4.6 Scenario Simulation (🎯)</h2><ul>
+<li><strong>Purpose</strong>: Run "what if" simulations (e.g., revenue down 10%, collections delayed 30 days).</li>
+<li><strong>Action</strong>: Enter the page → adjust assumption parameters (revenue change, cost change, collection days) → submit simulation → view impact on profit and cash.</li>
+<li><strong>Suggestion</strong>: Before major decisions, run 2–3 scenarios (optimistic / neutral / pessimistic) and bring the conclusions into the decision meeting.</li>
+</ul>
+<h2 id="sec-11-en">4.7 Consolidated Reports (📋)</h2><ul>
+<li><strong>Purpose</strong>: See the combined operating results of all three BUs (after eliminating internal transactions).</li>
+<li><strong>Action</strong>: Enter the page → pick period → view Consolidated P&amp;L / Consolidated Balance Sheet / Consolidated Cash Flow.</li>
+<li><strong>Note</strong>: Consolidation rules are maintained by Finance; if numbers don't match the sum of individual BUs, that's normal — it's internal-transaction elimination.</li>
+</ul>
+<h2 id="sec-12-en">4.8 Cash Forecast (💧)</h2><ul>
+<li><strong>Purpose</strong>: Know whether you have enough cash for the next 13 weeks.</li>
+<li><strong>Action</strong>:<ol>
+<li>Enter "Cash Forecast" — default shows a 13-week point-estimate curve.</li>
+<li>Switch to <strong>Monte Carlo probability mode</strong> → shows P10 / P50 / P90 bands and the "probability of negative cash".</li>
+</ol>
+</li>
+<li><strong>Suggestion</strong>: Any probability above 30% means CFO should prepare financing or cut costs.</li>
+</ul>
+<h2 id="sec-13-en">4.9 Alerts (🔔) &amp; Actions (✅)</h2><ul>
+<li><strong>Alerts</strong>: Two tabs — <ul>
+                <li>🔔 <strong>Daily Report Rules</strong>: missing reports, daily hours anomaly, monthly hours deviation, delayed records, month-end lock reminder — managed by supervisors.</li>
+                <li>📈 <strong>Financial KPI Rules</strong>: Gross Margin, Net Margin, Current Ratio, Debt Ratio, AR Turnover, plus <strong>Revenue Growth, Profit Growth, ROE, Inventory Turnover, Interest Coverage</strong> — thresholds maintained by Finance; CEO sees the results.</li>
+            </ul>Each rule row has a <strong>❓ Operation Guide button</strong> on the right: one click shows purpose, trigger condition, action suggestion, and edit path.</li>
+            <li><strong>Actions</strong>: Register items you want to push, assign owners and deadlines; check closure status here later.</li>
+            <li><strong>Suggestion</strong>: Log every verbal assignment as an Action — avoid "I told them but nobody did it".</li><li><strong>📖 Module Guide button</strong>: Once inside any page, a 📖 button appears at the top-right of the title bar. Clicking it shows purpose, how to use, and expected output for that module.</li>
+<li><strong>Actions</strong>: Register items you want to push, assign owners and deadlines; check closure status here later.</li>
+<li><strong>Suggestion</strong>: Log every verbal assignment as an Action — avoid "I told them but nobody did it".</li>
+</ul>
+<h2 id="sec-14-en">4.10 System Files (🗺️ / 📊 / 🗄️)</h2><ul>
+<li><strong>Visible and usable only by admin accounts</strong>. Includes: System Architecture &amp; Flow, Executive Value Briefing, Module Data-Model Diagram.</li>
+<li>Non-admins clicking will see "Your permission does not allow this module".</li>
+</ul>
+<h2 id="sec-15-en">4.11 Rolling Budget (🔄)</h2><ul>
+<li><strong>Purpose</strong>: View the next 12 months of P&amp;L, Balance Sheet, Cash Flow forecast, plus 13-week cash sufficiency.</li>
+<li><strong>Action</strong>: Enter "Rolling Budget" → pick BU → switch between P&amp;L / Balance Sheet / Cash Flow Statement / 13-week Cash / Assumptions.</li>
+<li><strong>What to look at</strong>:<ol>
+<li>Forecast revenue and cumulative net profit — do they support the annual target.</li>
+<li>Year-end cash and the month when the <strong>minimum cash balance</strong> occurs.</li>
+<li>Whether the balance-sheet checksum is near zero (Assets = Liabilities + Equity).</li>
+</ol>
+</li>
+<li><strong>Decision use</strong>: When target vs. forecast gaps open up, have CFO adjust growth / cost / turnover assumptions, and compare optimistic vs. conservative versions live.</li>
+</ul>
+<h2 id="sec-16-en">4.12 Multi-Dimensional P&amp;L (💹)</h2><ul>
+<li><strong>Purpose</strong>: Not just how much you earn, but <strong>who earns it and what earns it</strong>.</li>
+<li><strong>Action</strong>: Enter "Multi-Dimensional P&amp;L" → pick BU and period → switch between Customer / Product / Region / Channel dimensions.</li>
+<li><strong>What to look at</strong>: Top 20% of customers and products by contribution, combinations with unusually low gross margin, and hidden-loss items with "high revenue but low margin".</li>
+<li><strong>Decision use</strong>: Before pricing, rebates, or resource allocation — check the true gross-margin contribution of that customer / product.</li>
+</ul>
+<h2 id="sec-17-en">4.13 Inventory Turnover (📦)</h2><ul>
+<li><strong>Purpose</strong>: Judge whether inventory is tying up too much capital or becoming obsolete.</li>
+<li><strong>Action</strong>: Enter "Inventory Turnover" → pick BU and ageing snapshot → view turnover overview, ageing structure, obsolete list, restock suggestions.</li>
+<li><strong>What to look at</strong>:<ol>
+<li>Inventory turnover (times/year) and DSI — is the trend worsening.</li>
+<li>Obsolete amount and its % of inventory (ageing &gt; 90 days).</li>
+<li>"Delay purchase" items in restock suggestions — avoid buying more while stock is piling up.</li>
+</ol>
+</li>
+<li><strong>Decision use</strong>: When DSI rises AND obsolete % rises — that's the signal to push inventory reduction; have COO assign each obsolete item a handler, CFO tracks write-downs.</li>
+</ul>
+<h2 id="sec-18-en">4.14 BSC Strategic Objectives (🎯 经营决策组)</h2><ul>
+<li><strong>Purpose</strong>: Break the "company annual strategy" into department and individual objectives, and track achievement rates so they don't die in the last meeting.</li>
+<li><strong>Action</strong>:<ol>
+<li>Enter "Strategic Objectives" → pick BU and period (annual / quarterly).</li>
+<li>Three-level structure: <strong>Company Objectives → Department Objectives → Individual Objectives</strong>. Each level shows weight, target, actual, achievement rate.</li>
+<li>Add / Edit an objective: fill in name, perspective (Financial / Customer / Process / Learning), owner, target value, deadline.</li>
+<li>After progress is entered, upper-level objectives roll up automatically — no manual summing.</li>
+</ol>
+</li>
+<li><strong>What to look at</strong>: Departments and objectives where achievement is red (&lt; 80%), and objectives with no progress for two consecutive periods.</li>
+<li><strong>Decision use</strong>: Open this page directly in quarterly reviews — go through each red/yellow/green item and decide resources and owners on the spot.</li>
+</ul>
+<h2 id="sec-19-en">4.15 Board Pack (📦)</h2><ul>
+<li><strong>Purpose</strong>: Have a board-ready package in 1 minute before a meeting — no waiting for Finance to assemble a PPT.</li>
+<li><strong>Action</strong>:<ol>
+<li>Enter "Board Pack" → pick BU and period.</li>
+<li>Auto-assembled: <strong>Finance Summary + Operating KPI + Budget Execution + Risk Warnings</strong>.</li>
+<li>Click export to generate PDF / PPTX; preview each chapter online before exporting.</li>
+</ol>
+</li>
+<li><strong>Note</strong>: Board Pack content comes from already-processed period data. <strong>Confirm that that month's batch has run before exporting</strong> — otherwise numbers will be missing.</li>
+<li><strong>Suggestion</strong>: Export a preview version one day before the board meeting to give CFO time to verify definitions.</li>
+</ul>
+<h2 id="sec-20-en">4.16 Org Efficiency (👥 CEO-05)</h2><ul>
+<li><strong>Purpose</strong>: Answer "do we have too many people, and does output match labor cost".</li>
+<li><strong>Action</strong>:<ol>
+<li>Enter "Org Efficiency" → pick BU and month.</li>
+<li>Top: <strong>12 KPI cards</strong> — planned headcount, active headcount, under/over-plan, revenue per employee, labor cost ratio, labor cost per employee, etc.</li>
+<li>Bottom: <strong>6-month trend chart</strong> — is efficiency up or down.</li>
+<li>Switch to "Department Planning" tab: maintain planned headcount by department with one-click "copy last month" then fine-tune.</li>
+</ol>
+</li>
+<li><strong>What to look at</strong>:<ol>
+<li>Revenue per employee trending down while headcount trending up — more hires aren't producing more output.</li>
+<li>Labor cost ratio above industry or above the same month last year.</li>
+<li>Department over-planned but output below target.</li>
+</ol>
+</li>
+<li><strong>Decision use</strong>: Before approving headcount, check this page first — reframe "hire N more people" to "revenue per employee must reach X".</li>
+</ul>
+<h2 id="sec-21-en">4.17 Monthly Close Progress (📅)</h2><ul>
+<li><strong>Entry</strong>: 经营决策 → <strong>Monthly Close</strong>.</li>
+<li><strong>Purpose</strong>: Know "has this month's books actually been closed" — avoid meeting on un-closed numbers.</li>
+<li><strong>Action</strong>: Pick BU and month → view close calendar and task list (<code>closing_calendar</code> / <code>closing_task</code>) → each task shows owner, status, completion time.</li>
+<li><strong>What to look at</strong>: this month's close-task completion rate, overdue tasks, expected close date.</li>
+<li><strong>Decision use</strong>: Before monthly close is finished, report numbers are reference-only — schedule monthly operating meetings after close is complete.</li>
+</ul>
+<h2 id="sec-22-en">4.18 FX Exposure &amp; Tax Compliance (🌐)</h2><ul>
+<li><strong>Entry</strong>: 经营决策 → <strong>FX Exposure</strong>; 财务预警 → <strong>Tax Compliance</strong>.</li>
+<li><strong>FX Exposure</strong>: View unsettled FX exposure by currency (<code>fx_exposure_item</code>) and hedges in place (<code>fx_hedge</code>) — how much of the exposure is covered.</li>
+<li><strong>Tax Compliance</strong>: View applicable tax incentives, regulation list, and filing-task completion (<code>tax_compliance_item</code> / <code>tax_filing_task</code>); red means overdue.</li>
+<li><strong>How to use</strong>: Don't need to look at detail accounts — just two things: "is exposure hedged" and "are tax tasks overdue". Any anomaly → CFO.</li>
+</ul>
+<h2 id="sec-23-en">4.19 AI Governance Cockpit (🤖 AI 智能组, new in CTO-09)</h2><ul>
+<li><strong>Purpose</strong>: See all company-wide AI usage at a glance — who's using AI, how much it costs, anything anomalous.</li>
+<li><strong>Action</strong>:<ol>
+<li>Sidebar "AI 智能" → <strong>AI Governance Cockpit</strong>.</li>
+<li>6 tabs:</li>
+</ol>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What to look at</th>
+<th>Judgment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Overview</td>
+<td>Total calls / Total cost USD / Avg response / Rate-limit hits</td>
+<td>Total cost spikes → click through to see which model / scenario</td>
+</tr>
+<tr>
+<td>Call Detail</td>
+<td>Every AI call (who, which model, how many tokens)</td>
+<td>Heavy calls outside business hours → possible abuse or runaway test script</td>
+</tr>
+<tr>
+<td>Cost Stats</td>
+<td>Cost aggregation by model / business / time</td>
+<td>Cost concentrated in one business scenario → evaluate if it's worth it</td>
+</tr>
+<tr>
+<td>Rate-limit Log</td>
+<td>Calls that were rate-limited</td>
+<td>Frequent rate limits → that scenario's QPS config may be insufficient</td>
+</tr>
+<tr>
+<td>Model Pricing</td>
+<td>Unit-price config for 10 LLM models</td>
+<td>Review new model unit prices here before launch</td>
+</tr>
+<tr>
+<td>Anomaly Detection</td>
+<td>Auto-flagged anomalous AI calls</td>
+<td>Red anomalies → assign CTO to investigate same day</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Note</strong>: Admin permission required. Regular executives can view Overview and Call Detail but cannot change model pricing or rate-limit rules.</li>
+</ul>
+<h2 id="sec-24-en">4.20 Unified Metric Center (📊 经营决策组, new in CTO-06)</h2><ul>
+<li><strong>Purpose</strong>: Ensure all key metrics company-wide (ROE, Gross Margin, DSI, DSO, DPO) have <strong>one formula</strong> — no more "A department says ROE 15%, B department says 12%".</li>
+<li><strong>Action</strong>: You do <strong>not</strong> need to operate this module directly. It's a system-level engine (<code>services/metricCenter.js</code> + <code>cams_metric_def</code>, 23 metrics in 7 categories). Dashboard, Rolling Budget, Multi-Dimensional P&amp;L, and Inventory Turnover all call it for unified results.</li>
+<li><strong>What you need to know</strong>:<ol>
+<li>All pages displaying ROE / Gross Margin / DSI now use the same formulas.</li>
+<li>If you see the same metric with different numbers on two pages → that's not a data issue — that page hasn't migrated to the new engine yet → have CTO check which page still uses old logic.</li>
+</ol>
+</li>
+<li><strong>Decision use</strong>: In quarterly reviews, use Metric Center numbers directly — no need to ask each department for "their version".</li>
+</ul>
+<hr>
+<h1 id="sec-25-en">V. Your Permission Scope</h1><blockquote>
+<p>The table below is <strong>action-level</strong> boundaries. Whether you can see a given menu also depends on the module matrix in "System → Master Data → Function Permissions" (Regular / Operator / Admin). The full <strong>78 modules</strong> list is in the Appendix of the Users Manual.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Can do</th>
+<th>Cannot do (needs CFO / CTO account)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View all reports and dashboards</td>
+<td>Accounting entries / voucher posting</td>
+</tr>
+<tr>
+<td>AI Q&amp;A, scenario simulation</td>
+<td>Tax filing calculation and submission</td>
+</tr>
+<tr>
+<td>Register and view Actions</td>
+<td>System settings, user management, KPI thresholds</td>
+</tr>
+<tr>
+<td>View alerts</td>
+<td>Batch pipeline execution, third-party integration config</td>
+</tr>
+<tr>
+<td>View Rolling Budget, Multi-Dimensional P&amp;L, Inventory Turnover</td>
+<td>— (view-only)</td>
+</tr>
+<tr>
+<td>View BSC Strategic Objectives, export Board Pack</td>
+<td>Directly edit business documents</td>
+</tr>
+<tr>
+<td>View Org Efficiency KPIs and trends (planning-maintenance needs senior / admin)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>View expense reimbursement / payment-approval progress (approval action done by CFO / supervisor)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Open system files (admin accounts only)</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="sec-26-en">VI. Weekly / Monthly Routines</h1><ul>
+<li><strong>Every Monday</strong>: War Room + unclosed Actions → 5 minutes for the weekly meeting opener.</li>
+<li><strong>Before the 3rd of each month</strong>: view last month's consolidated report and monthly trend, confirm operating conclusions; view Rolling Budget and Inventory Turnover (DSI, obsolete %).</li>
+<li><strong>Monthly</strong>: view Org Efficiency once (revenue per employee, labor cost ratio, over-plan status); if there's a board meeting, export Board Pack preview first.</li>
+<li><strong>Quarterly</strong>: run Scenario Simulation (quarter target assumptions) + Benchmark + Multi-Dimensional P&amp;L structure review + <strong>BSC achievement review</strong>, adjust resource allocation.</li>
+<li><strong>Anytime</strong>: see red alert → assign same day; see risk mentioned in AI Brief → follow up with AI Q&amp;A.</li>
+</ul>
+<hr>
+<h1 id="sec-27-en">VII. FAQ</h1><table>
+<thead>
+<tr>
+<th>Phenomenon</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dashboard numbers disagree with financial statements</td>
+<td>Have Finance run "Data Quality Scan" to rule out dirty data first</td>
+</tr>
+<tr>
+<td>AI Brief card is blank</td>
+<td>Click "Regenerate"; if it still fails contact CTO to check LLM settings</td>
+</tr>
+<tr>
+<td>AI Q&amp;A answers "no supporting reference found"</td>
+<td>The knowledge base doesn't cover this topic — ask CTO to add entries</td>
+</tr>
+<tr>
+<td>Clicking system files does nothing</td>
+<td>Browser cached an old version — hard refresh with <code>Ctrl+Shift+R</code></td>
+</tr>
+<tr>
+<td>Can't see one BU's data</td>
+<td>Check the top BU switcher, or that month's data hasn't been processed yet (ask COO to run the batch pipeline)</td>
+</tr>
+<tr>
+<td>Kicked back to login after login</td>
+<td>Re-login with admin or valid account; if persistent contact CTO</td>
+</tr>
+</tbody></table>
+<hr>
+<p><em>Companion reading: 《ERMM Executive Value Briefing》 (System Files → 📊 Executive Value Briefing).</em></p>
+  </article>
+</main>
+</div></div>
+
+<div id="lang-switch-bar" style="position:fixed;top:10px;right:10px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:'Segoe UI',sans-serif;">
+  <span id="ls-cn" style="cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;" onclick="setLang('zh')">繁中</span>
+  <span id="ls-en" style="cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;" onclick="setLang('en')">EN</span>
 </div>
+<script>
+function _getBaseHash(){
+  // 从当前 hash 里提取 base id（去掉 -en 后缀）
+  var h = location.hash.replace(/^#/,'');
+  if(!h) return '';
+  return h.replace(/-en$/,'');
+}
+function setLang(l){
+  var zh=document.getElementById('zh'), en=document.getElementById('en');
+  if(!zh||!en) return;
+  document.documentElement.lang = l==='en' ? 'en' : 'zh-Hant';
+  if(l==='en'){ zh.style.display='none'; en.style.display=''; }
+  else { zh.style.display=''; en.style.display='none'; }
+  try{ localStorage.setItem('ermm_doc_lang',l); }catch(e){}
+  var cn=document.getElementById('ls-cn'), enBtn=document.getElementById('ls-en');
+  if(l==='en'){ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;margin-left:4px;'; }
+  else{ cn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;background:#e65100;color:#fff;font-weight:600;'; enBtn.style.cssText='cursor:pointer;padding:2px 8px;border-radius:4px;color:#666;margin-left:4px;'; }
+  // 迁移 hash：切语言后，用 base hash + 正确后缀滚到目标 section
+  var baseHash = _getBaseHash();
+  if(baseHash){
+    var targetId = baseHash + (l==='en' ? '-en' : '');
+    var targetEl = document.getElementById(targetId);
+    if(targetEl){
+      setTimeout(function(){
+        try{ targetEl.scrollIntoView({behavior:'smooth', block:'start'}); }
+        catch(e){ targetEl.scrollIntoView(); }
+        history.replaceState(null, null, '#' + targetId);
+      }, 80);
+    }
+  }
+  if(window.mermaid){ setTimeout(function(){ try{mermaid.contentLoaded();}catch(e){} }, 150); }
+}
+(function(){
+  var params=new URLSearchParams(location.search);
+  var saved=''; try{ saved=localStorage.getItem('ermm_doc_lang')||''; }catch(e){}
+  var l=(params.get('lang')||saved||'').toLowerCase();
+  // 如果 hash 里已经带了 -en，自动用 en
+  var h = location.hash.toLowerCase();
+  if(h.endsWith('-en')) l='en';
+  if(l.startsWith('en')) setLang('en');
+  else setLang('zh');
+})();
+</script>
+
 <script src="/vendor/mermaid.min.js"></script>
 <script>
   if (window.mermaid) {
@@ -488,5 +960,7 @@ main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1080px;}
   document.addEventListener('scroll', spy, { passive: true });
   spy();
 </script>
+</body>
+</html>
 </body>
 </html>
