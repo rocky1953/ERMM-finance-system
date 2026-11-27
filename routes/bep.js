@@ -111,7 +111,9 @@ router.get('/query', async (req, res) => {
     const result = calcBEP(sale_amt, db);
     result.uid = db.uid || null;
     result.bu_no = bu_no;
-    result.YYYY_MM = YYYY_MM;
+    result.YYYY_MM = usedYM;                       // 实际取到数据的期间
+    result.requested_YM = YYYY_MM;                 // 前端请求的期间
+    result.is_fallback = usedYM !== YYYY_MM;       // 是否回退到其他月份
 
     ok(res, result);
   } catch (err) { fail500(res, err); }

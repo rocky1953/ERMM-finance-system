@@ -6487,6 +6487,34 @@ const I18N = {
         re.forEach(([a, b]) => { t = t.replace(a, b); });
         const lit = [
             // ═══════════════════════════════════════════════════════════
+            // alert_log.title 實測句型（動態拼接的告警標題，優先於短條目）
+            // ═══════════════════════════════════════════════════════════
+            ['毛利率跌破门槛', 'Gross Margin below threshold'],
+            ['毛利率跌破門檻', 'Gross Margin below threshold'],
+            ['流动比率偏低', 'Current Ratio low'],
+            ['流動比率偏低', 'Current Ratio low'],
+            ['应收周转率下降', 'AR Turnover declining'],
+            ['應收周轉率下降', 'AR Turnover declining'],
+            ['應收週轉率下降', 'AR Turnover declining'],
+            ['目标偏差预警：', 'Target deviation alert: '],
+            ['目標偏差預警：', 'Target deviation alert: '],
+            ['触发预警', 'triggered alert'],
+            ['觸發預警', 'triggered alert'],
+            ['跌破门槛', 'below threshold'],
+            ['跌破門檻', 'below threshold'],
+            ['個工作日未交日報', 'workdays without daily report'],
+            ['个工作日未交日报', 'workdays without daily report'],
+            ['未交日报', 'daily report not submitted'],
+            ['未交日報', 'daily report not submitted'],
+            ['当月工时超载', 'monthly overtime overload'],
+            ['當月工時超載', 'monthly overtime overload'],
+            ['工时超载', 'overtime overload'],
+            ['工時超載', 'overtime overload'],
+            ['偏低', 'low'],
+            ['偏高', 'high'],
+            ['下降', 'declining'],
+            ['上升', 'rising'],
+            // ═══════════════════════════════════════════════════════════
             // 長條目優先級區（alert_rule rule_name + mgm_kpi_desc.KPI_name）
             // 完全對齊 DB 實際值；繁簡都覆蓋；長條目先，避免被後續短條目拆散
             // ═══════════════════════════════════════════════════════════

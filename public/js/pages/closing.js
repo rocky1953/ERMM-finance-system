@@ -137,12 +137,28 @@ const ClosingPage = {
         const res = await API.get(`/api/closing/checklist?bu_no=${bu}&YYYY_MM=${this.YYYY_MM}`);
         const items = res.data;
         const cats = { INPUT:APP_L('输入项','輸入項','Input'), CALC:APP_L('计算项','計算項','Calc'), CONSOL:APP_L('合并项','合併項','Consol'), REPORT:APP_L('报表项','報表項','Report') };
+        // 关账任务名称翻译（DB 存繁体中文，依语言显示）
+        const TASK_NAMES = {
+            INPUT_AR:       APP_L('应收帐款确认与核销', '應收帳款確認與核銷', 'AR confirmation & write-off'),
+            INPUT_AP:       APP_L('应付帐款确认与入帐', '應付帳款確認與入帳', 'AP confirmation & posting'),
+            INPUT_INV:      APP_L('存货盘点与跌价测试', '存貨盤點與跌價測試', 'Inventory count & NRV test'),
+            INPUT_PAY:      APP_L('薪资/奖金/费用确认', '薪資/獎金/費用確認', 'Payroll / bonus / expense confirmation'),
+            INPUT_TAX:      APP_L('税金计提与申报确认', '稅金計提與申報確認', 'Tax accrual & filing confirmation'),
+            CALC_DEPR:      APP_L('折旧与摊销计提', '折舊與攤銷計提', 'Depreciation & amortisation'),
+            CALC_INT:       APP_L('利息收入/费用计提', '利息收入/費用計提', 'Interest income / expense accrual'),
+            CALC_FX:        APP_L('外币换算损益计算', '外幣換算損益計算', 'FX translation gain / loss'),
+            CALC_CLOSING:   APP_L('收益/费用结转', '收益/費用結轉', 'Revenue / expense closing'),
+            CONSOL_ELIM:    APP_L('内部交易冲销', '內部交易沖銷', 'Intercompany elimination'),
+            CONSOL_FX:      APP_L('多币别折算', '多幣別折算', 'Multi-currency translation'),
+            CONSOL_CHECK:   APP_L('合并报表勾稽核对', '合併報表勾稽核對', 'Consolidation reconciliation check'),
+            REPORT_PUBLISH: APP_L('董事会/管理层报告', '董事會/管理層報告', 'Board / management report')
+        };
 
         const rows = items.map(it => `
             <tr>
                 <td style="width:32px;"><input type="checkbox" ${it.status==='DONE'||it.status==='NA'?'checked':''} onchange="ClosingPage.toggleTask(${it.id}, this.checked)"></td>
                 <td>${it.sort_order}</td>
-                <td><b>${appEsc(it.task_name)}</b><br><small style="color:#7f8c8d;">${appEsc(it.task_code)}</small></td>
+                <td><b>${appEsc(TASK_NAMES[it.task_code] || it.task_name)}</b><br><small style="color:#7f8c8d;">${appEsc(it.task_code)}</small></td>
                 <td>${cats[it.category] || it.category}</td>
                 <td>${it.status==='DONE'?APP_L('已完成','已完成','Done'):it.status==='NA'?APP_L('不适用','不適用','N/A'):APP_L('待处理','待處理','Open')}</td>
                 <td>${appEsc(it.done_by || '-')}</td>

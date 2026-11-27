@@ -180,7 +180,7 @@ const ExpensePage = {
                     <td><b>${expEsc(r.title || '')}</b><br><small style="color:#7f8c8d;">#${r.business_id}</small></td>
                     <td>${expEsc(r.applicant_name || r.applicant_id)}</td>
                     <td style="text-align:right;">${UI.fmt(r.amount)}</td>
-                    <td>${expEsc(r.step_name || '')} (${r.step_no}/${r.total_steps})</td>
+                    <td>${expEsc((typeof ApprovalPage !== 'undefined' && ApprovalPage.stepLabel) ? ApprovalPage.stepLabel(r.step_name || '') : (r.step_name || ''))} (${r.step_no}/${r.total_steps})</td>
                     <td style="white-space:nowrap;">${r.submit_time ? expEsc(String(r.submit_time).substring(0, 16).replace('T', ' ')) : '-'}</td>
                     <td><button class="btn btn-primary" onclick="ExpensePage.detail(${r.business_id}, ${r.task_id})">${EXP_L('审批', '審批', 'Review')}</button></td>
                 </tr>`).join('')}

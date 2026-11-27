@@ -128,6 +128,17 @@ router.get('/vat/reconcile', async (req, res) => {
         const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
         // 稅率來源：cams_system_codes.TAX_TYPE（CIT=一般納稅人、IIT=小型納稅人，取 value_number1）
         const vatRates = await getVatTaxRates();
+        // 清單稅率/稅額一律以碼表稅率為準（不再顯示發票自帶的 tax_rate）
+        const appliedPct = isSmall ? vatRates.smallPct : vatRates.generalPct;
+        const appliedRate = isSmall ? vatRates.small : vatRates.general;
+        const invoices = rows.map(r => {
+            const net = Number(r.sub_amt || 0);
+            return Object.assign({}, r, {
+                tax_rate: appliedPct,
+                rate_source: 'TAX_TYPE',
+                VAT_amt: r2(net * appliedRate)
+            });
+        });
         const summarize = (list, smallLevy) => {
             const total = r2(list.reduce((s, x) => s + Number(x.sub_amt || 0), 0));
             const rate = smallLevy ? vatRates.small : vatRates.general;
@@ -140,13 +151,13 @@ router.get('/vat/reconcile', async (req, res) => {
             };
         };
 
-        const ar = rows.filter(r => r.TX_type === 'AR');
-        const ap = rows.filter(r => r.TX_type === 'AP');
+        const ar = invoices.filter(r => r.TX_type === 'AR');
+        const ap = invoices.filter(r => r.TX_type === 'AP');
         ok(res, {
             filingCycle,
             taxpayerType,
             periods: months,
-            invoices: rows,
+            invoices,
             sales: summarize(ar, isSmall),   // 銷項（AR）
             purchase: summarize(ap, false)   // 進項（AP）：小規模不得抵扣，僅作參考
         }, '發票勾對清單');

@@ -110,10 +110,21 @@
         document.getElementById('bep_fixed_interest').value = interest;
     }
 
+    // 年月正规化：接受 2025/07、2025-7、2025年07月 等写法，统一转成 YYYY-MM
+    function normYM(v) {
+        const m = String(v == null ? '' : v).trim().match(/(\d{4})\D*(\d{1,2})/);
+        if (!m) return '';
+        const mm = Number(m[2]);
+        if (!mm || mm > 12) return '';
+        return m[1] + '-' + String(mm).padStart(2, '0');
+    }
+
     async function load() {
         const bu = document.getElementById('bepBU').value || State.bu_no || 'HM';
-        const ym = document.getElementById('bepYM').value;
+        const elYM = document.getElementById('bepYM');
+        const ym = normYM(elYM.value);
         if (!ym) { UI.toast(t('bep.msg.need_ym'), 'warn'); return; }
+        elYM.value = ym;
         State.bu_no = bu;
         try {
             const r = await fetch('/api/bep/query?bu_no=' + bu + '&YYYY_MM=' + ym);
@@ -121,6 +132,16 @@
             if (!j.success) { UI.toast(j.message, 'error'); return; }
             BEP = j.data;
             fillInputs(BEP);
+            // 后端若因该月份无数据而回退到其他期间，明确告知并把期间同步为实际值
+            if (BEP.is_fallback && BEP.YYYY_MM) {
+                if (elYM) elYM.value = BEP.YYYY_MM;
+                const msg = I18N.lang === 'en'
+                    ? 'No data for the selected month. Showing ' + BEP.YYYY_MM + ' instead.'
+                    : (I18N.lang === 'zh-CN'
+                        ? '该月份无数据，已显示 ' + BEP.YYYY_MM + ' 的资料'
+                        : '該月份無資料，已顯示 ' + BEP.YYYY_MM + ' 的資料');
+                UI.toast(msg, 'warn');
+            }
             const saleInput = document.getElementById('bep_sale_input');
             if (saleInput) saleInput.value = BEP.sale_amt || 0;
             showCalc(BEP.sale_amt, getInputVals());
@@ -129,7 +150,8 @@
 
     async function save() {
         const bu = document.getElementById('bepBU').value || State.bu_no || 'HM';
-        const ym = document.getElementById('bepYM').value;
+        const ym = normYM(document.getElementById('bepYM').value);
+        if (!ym) { UI.toast(t('bep.msg.need_ym'), 'warn'); return; }
         const v = getInputVals();
 
         // 防呆：本次提交所有成本字段皆为 0，但该月份已载入过非零门槛值时，要求二次确认
@@ -178,14 +200,14 @@
     function getHTML() {
         // 預設期間依「畫面最上方」全域年月（YYYY-MM）
         const defYM = (State.YYYY_MM && /^\d{4}-\d{2}$/.test(State.YYYY_MM))
-            ? State.YYYY_MM.replace('-', '/')
-            : new Date().getFullYear() + '/' + String(new Date().getMonth() + 1).padStart(2, '0');
+            ? State.YYYY_MM
+            : new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
         return '<div class="bep-wrap">'
             + '<div class="bep-toolbar">'
             + '<label>' + t('bep.toolbar.bu') + ':</label>'
             + '<select id="bepBU">' + _buHtml + '</select>'
             + '<label>' + t('bep.toolbar.ym') + ':</label>'
-            + '<input type="text" id="bepYM" placeholder="YYYY-MM" value="' + defYM + '">'
+            + '<input type="text" id="bepYM" placeholder="YYYY-MM" value="' + defYM + '" style="width:110px;">'
             + '<button class="btn-refresh" onclick="bepLoad()">' + t('bep.toolbar.load') + '</button>'
             + '<button class="btn-live" onclick="bepLiveCalc()">' + t('bep.toolbar.recalc') + '</button>'
             + '<button class="btn-save" onclick="bepSave()">' + t('bep.toolbar.save') + '</button>'
@@ -201,10 +223,10 @@
             + '<div class="bep-op">=</div>'
             + '<div class="bep-box cm"><div class="lbl">' + t('bep.c1.cm') + '</div><div class="val" id="bep_cm_show">-</div></div>'
             + '</div>'
-            + '<div class="bep-formula" style="grid-template-columns:1fr 40px 1fr 40px 1fr;margin-top:10px;">'
+            + '<div class="bep-formula" style="grid-template-columns:1fr 40px 1fr 40px 1fr;margin-top:6px;">'
             + '<div class="bep-box mat bep-clickable" onclick="bepShowVarCostDetail()"><div class="lbl">' + t('bep.c1.mat') + ' <span style="font-size:.7em;color:#888;">' + t('bep.c1.mat_hint') + '</span></div><div class="val" id="bep_material_show">-</div></div>'
             + '<div class="bep-op">+</div>'
-            + '<div style="padding:14px;border-radius:10px;border:2px solid #f1c40f;background:#fef9e7;">'
+            + '<div style="padding:7px 12px;border-radius:10px;border:2px solid #f1c40f;background:#fef9e7;">'
             + '<div class="lbl" style="color:#7d6608;">' + t('bep.c1.vexp') + '</div>'
             + '<input type="number" id="bep_variable_expense" class="bep-input-yellow">'
             + '</div>'
@@ -339,7 +361,7 @@
 
             + '<style>'
             + '.bep-wrap{font-family:"Microsoft JhengHei",sans-serif;}'
-            + '.bep-toolbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;border-radius:8px;margin-bottom:18px;flex-wrap:wrap;}'
+            + '.bep-toolbar{display:flex;align-items:center;gap:10px;padding:7px 14px;background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;border-radius:8px;margin-bottom:8px;flex-wrap:wrap;}'
             + '.bep-toolbar label{font-size:0.9em;opacity:.9;}'
             + '.bep-toolbar select,.bep-toolbar input[type=text]{padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-weight:600;}'
             + '.bep-toolbar select option{color:#333;background:#fff;}'
@@ -350,13 +372,13 @@
             + '.btn-live:hover{background:#b9770e;}'
             + '.btn-save{background:#229954;}'
             + '.btn-save:hover{background:#1e8449;}'
-            + '.bep-container{display:grid;gap:14px;}'
-            + '.bep-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);}'
-            + '.bep-card h3{margin:0 0 12px;font-size:1.05em;color:#2c3e50;border-bottom:2px solid #3498db;padding-bottom:6px;display:inline-block;}'
-            + '.bep-formula{display:grid;gap:12px;align-items:stretch;}'
-            + '.bep-box{padding:14px 16px;border-radius:10px;text-align:center;border:2px solid transparent;display:flex;flex-direction:column;justify-content:center;}'
-            + '.bep-box .lbl{font-size:0.82em;color:#555;margin-bottom:4px;font-weight:500;}'
-            + '.bep-box .val{font-size:1.25em;font-weight:700;}'
+            + '.bep-container{display:grid;gap:8px;}'
+            + '.bep-card{background:#fff;border-radius:10px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.08);}'
+            + '.bep-card h3{margin:0 0 6px;font-size:0.95em;color:#2c3e50;border-bottom:2px solid #3498db;padding-bottom:3px;display:inline-block;}'
+            + '.bep-formula{display:grid;gap:10px;align-items:stretch;}'
+            + '.bep-box{padding:7px 12px;border-radius:10px;text-align:center;border:2px solid transparent;display:flex;flex-direction:column;justify-content:center;}'
+            + '.bep-box .lbl{font-size:0.78em;color:#555;margin-bottom:2px;font-weight:500;}'
+            + '.bep-box .val{font-size:1.08em;font-weight:700;}'
             + '.bep-box.sale{background:#d4e6f1;border-color:#2980b9;}'
             + '.bep-box.varCost{background:#fadbd8;border-color:#c0392b;}'
             + '.bep-box.cm{background:#d5f5e3;border-color:#27ae60;}'
@@ -364,21 +386,21 @@
             + '.bep-box.cmRate{background:#fef9e7;border-color:#f39c12;}'
             + '.bep-box.bep{background:#d5dbdb;border-color:#555;}'
             + '.bep-box.mat{background:#eaecee;border-color:#7f8c8d;}'
-            + '.bep-op{display:flex;align-items:center;justify-content:center;font-size:1.8em;font-weight:800;color:#34495e;}'
+            + '.bep-op{display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:800;color:#34495e;}'
             + '.bep-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}'
-            + '.bep-edit .field{background:#fef9e7;padding:10px 14px;border-radius:6px;border-left:4px solid #f1c40f;}'
-            + '.bep-edit label{display:block;font-size:0.78em;color:#7d6608;margin-bottom:4px;font-weight:600;}'
-            + '.bep-edit input[type=number],.bep-edit input[type=text]{width:100%;padding:6px 8px;border:1px solid #f4d03f;border-radius:4px;font-size:0.95em;background:#fffef9;box-sizing:border-box;}'
+            + '.bep-edit .field{background:#fef9e7;padding:5px 10px;border-radius:6px;border-left:4px solid #f1c40f;}'
+            + '.bep-edit label{display:block;font-size:0.74em;color:#7d6608;margin-bottom:2px;font-weight:600;}'
+            + '.bep-edit input[type=number],.bep-edit input[type=text]{width:100%;padding:4px 8px;border:1px solid #f4d03f;border-radius:4px;font-size:0.9em;background:#fffef9;box-sizing:border-box;}'
             + '.bep-edit input:focus{outline:none;border-color:#f39c12;background:#fff;}'
             + '.bep-edit .field.blue{background:#d4e6f1;border-left-color:#2980b9;}'
             + '.bep-edit .field.blue label{color:#1a5276;}'
             + '.bep-input-purple,.bep-input-yellow{width:100%;padding:4px 6px;border-radius:4px;font-weight:700;font-size:1.05em;}'
             + '.bep-input-purple{border:1px solid #8e44ad;background:#f5eef8;color:#6c3483;}'
             + '.bep-input-yellow{border:1px solid #f4d03f;background:#fffef9;color:#7d6608;}'
-            + '.bep-input-sale{width:100%;padding:6px 8px;border-radius:6px;font-weight:700;font-size:1.25em;text-align:center;border:1.5px solid #2980b9;background:#fff;color:#1a5276;outline:none;}'
+            + '.bep-input-sale{width:100%;padding:4px 8px;border-radius:6px;font-weight:700;font-size:1.05em;text-align:center;border:1.5px solid #2980b9;background:#fff;color:#1a5276;outline:none;}'
             + '.bep-input-sale:focus{box-shadow:0 0 0 2px rgba(41,128,185,0.25);}'
-            + '.bep-gap-note{text-align:right;margin-top:10px;font-size:0.9em;}'
-            + '.bep-gap-note .amt{font-size:1.2em;font-weight:700;}'
+            + '.bep-gap-note{text-align:right;margin-top:2px;font-size:0.82em;}'
+            + '.bep-gap-note .amt{font-size:1em;font-weight:700;}'
 
             // 可点击卡片样式
             + '.bep-clickable{cursor:pointer;transition:transform .15s,box-shadow .15s;}'
@@ -650,7 +672,7 @@
 
     function showItemDetail(key, itemName, color) {
         const bu = document.getElementById('bepBU').value || 'HM';
-        const ym = document.getElementById('bepYM').value || '';
+        const ym = normYM(document.getElementById('bepYM').value);
         const year = ym.substring(0, 4) || '2025';
 
         // 设定子弹窗 header 颜色 + 标题
@@ -694,7 +716,7 @@
         var itemName = c.itemName;
         var color = c.color;
         var bu = document.getElementById('bepBU').value || 'HM';
-        var ym = document.getElementById('bepYM').value || '';
+        var ym = normYM(document.getElementById('bepYM').value);
         var year = ym.substring(0, 4) || '2025';
 
         Promise.all([

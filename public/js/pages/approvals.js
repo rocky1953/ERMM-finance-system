@@ -85,7 +85,7 @@ const ApprovalPage = {
                     <td><b>${appEsc(r.title || '')}</b><br><small style="color:#7f8c8d;">#${r.business_id}</small></td>
                     <td>${appEsc(r.applicant_name || r.applicant_id)}</td>
                     <td style="text-align:right;">${UI.fmt(r.amount)}</td>
-                    <td>${appEsc(r.step_name || '')} (${r.step_no}/${r.total_steps})</td>
+                    <td>${appEsc(this.stepLabel(r.step_name || ''))} (${r.step_no}/${r.total_steps})</td>
                     <td style="white-space:nowrap;">${r.task_time ? appEsc(String(r.task_time).substring(0, 16).replace('T', ' ')) : '-'}</td>
                     <td><button class="btn btn-primary" onclick="ApprovalPage.openTask(${r.task_id}, ${r.instance_id}, '${appEsc(r.business_type)}', ${r.business_id})">${APP_L('审批', '審批', 'Review')}</button></td>
                 </tr>`).join('')}
@@ -232,9 +232,9 @@ const ApprovalPage = {
                 ${this.processes.map(p => {
                     const steps = this.parseSteps(p.steps_json);
                     return `<tr>
-                        <td>${appEsc(p.proc_name)}<br><small style="color:#7f8c8d;">${appEsc(p.proc_code)}</small></td>
+                        <td>${appEsc(this.procLabel(p.proc_code, p.proc_name))}<br><small style="color:#7f8c8d;">${appEsc(p.proc_code)}</small></td>
                         <td>${appEsc(this.typeLabel(p.business_type))}</td>
-                        <td>${steps.map((s, i) => `${i + 1}. ${appEsc(s.step_name)}（${appEsc(this.approverLabel(s.approver_type))}）`).join('<br>')}</td>
+                        <td>${steps.map((s, i) => `${i + 1}. ${appEsc(this.stepLabel(s.step_name))}（${appEsc(this.approverLabel(s.approver_type))}）`).join('<br>')}</td>
                         <td>${p.enabled ? `<span class="badge bg-success">${APP_L('启用', '啟用', 'Enabled')}</span>` : `<span class="badge bg-danger">${APP_L('停用', '停用', 'Disabled')}</span>`}</td>
                         <td><button class="btn btn-ghost" onclick="ApprovalPage.editProcess(${p.id})">${APP_L('编辑', '編輯', 'Edit')}</button></td>
                     </tr>`;
@@ -254,6 +254,28 @@ const ApprovalPage = {
             admin: APP_L('管理员/财务', '管理員/財務', 'Admin/Finance'),
             user: APP_L('指定人员', '指定人員', 'Specific User')
         }[t] || t;
+    },
+
+    // 系统预置流程/步骤名称（DB 种子为中文）→ 依语言显示；自订名称保持原样
+    procLabel(code, name) {
+        if (I18N.lang !== 'en') return name;
+        const MAP = {
+            EXPENSE_DEFAULT: 'Expense Reimbursement (default)',
+            PAYMENT_DEFAULT: 'Payment Request (default)',
+            PR_DEFAULT: 'Purchase Request (default)',
+            ADVANCE_DEFAULT: 'Advance Request (default)'
+        };
+        return MAP[code] || name;
+    },
+    stepLabel(name) {
+        if (I18N.lang !== 'en') return name;
+        const MAP = {
+            '部门主管审批': 'Dept Manager Approval', '部門主管審批': 'Dept Manager Approval',
+            '财务审批': 'Finance Approval', '財務審批': 'Finance Approval',
+            '采购主管审批': 'Procurement Manager Approval', '採購主管審批': 'Procurement Manager Approval',
+            '总经理审批': 'GM Approval', '總經理審批': 'GM Approval'
+        };
+        return MAP[name] || name;
     },
 
     editProcess(id) {

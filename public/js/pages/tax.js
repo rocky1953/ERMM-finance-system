@@ -257,7 +257,7 @@ const TaxUI = {
             <div style="padding:14px;border:1px solid #eee;border-radius:8px;margin-bottom:16px;">
                 <h4 style="margin:0 0 4px;">① ${TAX_L('增值税调整', '增值稅調整', 'VAT Adjustment')}</h4>
                 <p style="font-size:12px;color:#888;margin:0 0 10px;">
-                    ${TAX_L('自动取数：销项／进项税额来自发票明细（mgm_invoice_details）。此处仅录入无法自动取得的人工调整。', '自動取數：銷項／進項稅額來自發票明細（mgm_invoice_details）。此處僅錄入無法自動取得的人工調整。', 'Auto source: output/input VAT comes from invoice details (mgm_invoice_details). Only manual adjustments that cannot be auto-fetched are entered here.')}
+                    ${TAX_L('自动取数：金额来自发票明细（mgm_invoice_details），税率取自码表 TAX_TYPE（一般纳税人／小规模纳税人），税额 = 不含税金额 × 码表税率。此处仅录入无法自动取得的人工调整。', '自動取數：金額來自發票明細（mgm_invoice_details），稅率取自碼表 TAX_TYPE（一般納稅人／小規模納稅人），稅額 = 不含稅金額 × 碼表稅率。此處僅錄入無法自動取得的人工調整。', 'Auto source: amounts come from invoice details (mgm_invoice_details); the tax rate is taken from the TAX_TYPE code table (general / small-scale taxpayer) and tax = net amount × code-table rate. Only manual adjustments are entered here.')}
                 </p>
                 <div class="form-row">
                     <div class="form-group"><label>${TAX_L('税款所属期', '稅款所屬期', 'Tax Period')}</label><input id="inVatPeriod" value="${taxYmCompact()}"></div>
@@ -562,7 +562,7 @@ const TaxUI = {
                             <td>${esc(String(r.invoice_date || r.YMD || '-').substring(0, 10))}</td>
                             <td>${esc(r.cust_name || r.supplier_name || r.counterparty || '-')}</td>
                             <td class="num">${money(r.sub_amt)}</td>
-                            <td class="num">${smallScale ? (isSales ? `${levyPct}%${TAX_L('（征收率）', '（徵收率）', ' (levy rate)')}` : TAX_L('不可抵扣', '不可抵扣', 'Not deductible')) : esc(r.tax_rate)}</td>
+                            <td class="num">${smallScale ? (isSales ? `${levyPct}%${TAX_L('（征收率）', '（徵收率）', ' (levy rate)')}` : TAX_L('不可抵扣', '不可抵扣', 'Not deductible')) : `${Number(r.tax_rate || 0).toFixed(2)}%`}</td>
                             <td class="num">${money(dispTax(r))}</td>
                         </tr>`).join('')}</tbody>
                         <tfoot><tr style="font-weight:700;background:#eaf2f8;">
@@ -813,7 +813,7 @@ const TaxUI = {
                             <td>${r.TX_type === 'AR' ? TAX_L('销项', '銷項', 'Output') : TAX_L('进项', '進項', 'Input')}</td>
                             <td>${esc(r.invoice_no || '-')}</td>
                             <td class="num">${money(r.sub_amt)}</td>
-                            <td class="num">${esc(r.tax_rate)}</td>
+                            <td class="num">${Number(r.tax_rate || 0).toFixed(2)}%</td>
                             <td class="num">${money(r.VAT_amt)}</td>
                         </tr>`).join('')}</tbody>
                     </table>

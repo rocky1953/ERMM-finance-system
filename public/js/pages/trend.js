@@ -43,7 +43,9 @@ registerPage('trend', async (c) => {
         <div id="trendSummary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
         <div class="card">
             <div class="card-title" id="trendChartTitle">${t('loading')}</div>
-            <canvas id="trendChart" height="320"></canvas>
+            <div style="position:relative;height:300px;">
+                <canvas id="trendChart"></canvas>
+            </div>
         </div>
     `;
 
@@ -194,6 +196,7 @@ registerPage('trend', async (c) => {
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 interaction: { intersect: false, mode: 'index' },
                 plugins: {
                     legend: { display: true, position: 'top' },
