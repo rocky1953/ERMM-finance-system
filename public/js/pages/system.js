@@ -31,7 +31,7 @@ registerPage('system', async (c) => {
             <div class="toolbar">
                 ${_mgr ? `<button class="btn btn-primary" onclick="LLMForm.open()">➕ ${t('sys.llm_add') || '新增服務商'}</button>
                 <button class="btn btn-danger" onclick="LLMForm.syncEnv()">🔄 ${t('sys.llm_sync_env') || '從 .env 匯入'}</button>` : ''}
-                <button class="btn btn-success" onclick="loadLLMProviders()">🔄 ${t('refresh')}</button>
+                <button class="btn btn-success" onclick="loadLLMProviders(true)">🔄 ${t('refresh')}</button>
             </div>
             <div id="llmTable" style="margin-top:15px">${t('loading')}</div>
             <div id="llmHint" style="margin-top:12px;padding:10px 14px;background:#f8f9fa;border-left:4px solid #3498db;border-radius:4px;font-size:12px;color:#7f8c8d;">
@@ -60,7 +60,7 @@ window.refreshCodeTypes = async function() {
 };
 
 // ============ LLM API Key 管理 ============
-async function loadLLMProviders() {
+async function loadLLMProviders(notify) {
     const _mgr = Auth.isManager();
     const el = document.getElementById('llmTable');
     try {
@@ -70,6 +70,7 @@ async function loadLLMProviders() {
 
         if (list.length === 0) {
             el.innerHTML = `<p style="color:#95a5a6;text-align:center;padding:40px;">🤖 ${t('sys.no_llm') || '尚未設定任何 LLM 服務商，請點右上方「新增服務商」按鈕'}</p>`;
+            if (notify) UI.toast('✅ ' + (I18N.lang === 'en' ? 'Refreshed' : (I18N.lang === 'zh-TW' ? '已重新整理' : '已刷新')), 'success');
             return;
         }
         el.innerHTML = `<table class="data-table" style="width:100%;border-collapse:collapse;">
@@ -108,6 +109,7 @@ async function loadLLMProviders() {
                 </tr>
             `).join('')}
             </tbody></table>`;
+        if (notify) UI.toast('✅ ' + (I18N.lang === 'en' ? 'Refreshed' : (I18N.lang === 'zh-TW' ? '已重新整理' : '已刷新')), 'success');
     } catch (err) {
         el.innerHTML = `<div class="alert alert-danger">${t('error') || '錯誤'}: ${err.message}</div>`;
     }
@@ -181,9 +183,9 @@ window.LLMForm = {
             `<option value="${k}" ${provider===k?'selected':''}>${k} — ${v.provider_name || k}</option>`
         ).join('');
 
-        UI.modal.show({
-            title: isEdit ? (t('sys.llm_edit') || '編輯 LLM 服務商') : (t('sys.llm_add') || '新增 LLM 服務商'),
-            body: `
+        UI.modal(
+            isEdit ? (t('sys.llm_edit') || '編輯 LLM 服務商') : (t('sys.llm_add') || '新增 LLM 服務商'),
+            `
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     <div>
                         <label style="font-weight:500;">Provider ID <span style="color:#e74c3c;">*</span></label>
@@ -216,11 +218,9 @@ window.LLMForm = {
                     </div>
                 </div>
             `,
-            buttons: [
-                { label: t('cancel') || '取消', cls: 'btn', action: () => UI.modal.hide() },
-                { label: t('save') || '儲存', cls: 'btn btn-primary', id: 'llm_save_btn', action: () => LLMForm._save(provider) },
-            ]
-        });
+            `<button class="btn" onclick="UI.closeModal()">${t('cancel') || '取消'}</button>
+             <button class="btn btn-primary" id="llm_save_btn" onclick="LLMForm._save(${isEdit ? `'${provider}'` : 'null'})">${t('save') || '儲存'}</button>`
+        );
 
         // 即時校驗綁定（blur + input）
         setTimeout(() => {
@@ -342,7 +342,7 @@ window.LLMForm = {
             : await API.post('/api/llm/providers', payload);
 
         if (res.success) {
-            UI.modal.hide();
+            UI.closeModal();
             UI.toast('✅ ' + (t('saved') || '儲存成功'), 'success');
             loadLLMProviders();
         } else {
@@ -363,7 +363,9 @@ window.LLMForm = {
             UI.toast('❌ 此服務商狀態非 USE，不能設為預設', 'error');
             return;
         }
-        if (!confirm(`${t('sys.llm_confirm_default') || '確定將「'}${p.provider_name}${t('sys.llm_confirm_default2') || '」設為預設 LLM？'}`)) return;
+        const msg = I18N.lang === 'en' ? `Set "${p.provider_name}" as the default LLM?`
+            : (I18N.lang === 'zh-TW' ? `確定將「${p.provider_name}」設為預設 LLM？` : `确定将「${p.provider_name}」设为默认 LLM？`);
+        if (!confirm(msg)) return;
         const r = await API.post(`/api/llm/${provider}/default`);
         if (r.success) { UI.toast('✅ ' + (t('sys.llm_default_ok') || '已設為預設'), 'success'); loadLLMProviders(); }
         else UI.toast('❌ ' + r.message, 'error');
@@ -377,7 +379,9 @@ window.LLMForm = {
             UI.toast('❌ 預設服務商不能刪除，請先設別家為預設', 'error');
             return;
         }
-        if (!confirm(`${t('sys.llm_confirm_del') || '確定刪除「'}${p.provider_name}${t('sys.llm_confirm_del2') || '」？此動作無法復原。'}`)) return;
+        const msg = I18N.lang === 'en' ? `Delete "${p.provider_name}"? This cannot be undone.`
+            : (I18N.lang === 'zh-TW' ? `確定刪除「${p.provider_name}」？此動作無法復原。` : `确定删除「${p.provider_name}」？此动作无法复原。`);
+        if (!confirm(msg)) return;
         const r = await API.del(`/api/llm/${provider}`);
         if (r.success) { UI.toast('✅ ' + (t('deleted') || '已刪除'), 'success'); loadLLMProviders(); }
         else UI.toast('❌ ' + r.message, 'error');
@@ -399,15 +403,15 @@ window.LLMForm = {
 
     // 從 .env 匯入
     async syncEnv() {
-        UI.modal.show({
-            title: t('sys.llm_env_title') || '從 .env 匯入 LLM 設定',
-            body: `<p style="color:#7f8c8d;">${t('sys.llm_env_hint') || '請在 .env 內以 <code>LLM_{PROVIDER}_KEY</code> / <code>LLM_{PROVIDER}_BASE</code> / <code>LLM_{PROVIDER}_MODEL</code> 格式設定，例如：'}</p>
+        UI.modal(
+            t('sys.llm_env_title') || '從 .env 匯入 LLM 設定',
+            `<p style="color:#7f8c8d;">${t('sys.llm_env_hint') || '請在 .env 內以 <code>LLM_{PROVIDER}_KEY</code> / <code>LLM_{PROVIDER}_BASE</code> / <code>LLM_{PROVIDER}_MODEL</code> 格式設定，例如：'}</p>
 <pre style="background:#2c3e50;color:#ecf0f1;padding:12px;border-radius:6px;font-size:12px;overflow-x:auto;">LLM_KIMI_KEY=sk-xxx
 LLM_KIMI_MODEL=kimi-k2.6
 LLM_DOUBAO_KEY=ark-xxx</pre>
 <p style="font-size:11px;color:#95a5a6;margin-top:8px;">${t('sys.llm_env_contact') || '（此功能需後端支援，請聯絡系統管理員）'}</p>`,
-            buttons: [{ label: t('close') || '關閉', cls: 'btn', action: () => UI.modal.hide() }]
-        });
+            `<button class="btn" onclick="UI.closeModal()">${t('close') || '關閉'}</button>`
+        );
     }
 };
 
