@@ -191,6 +191,17 @@ table.data-table th { background: var(--primary); color: #fff; padding: 10px 12p
 table.data-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 table.data-table tr:nth-child(even) { background: #f8f9fa; }
 table.data-table tr:hover { background: #e8f4fd; }
+/* 横向滚动容器 + 右侧「操作」列固定，避免列多时按钮被裁切 */
+.table-scroll { overflow-x: auto; }
+table.data-table th.col-op, table.data-table td.col-op {
+    position: sticky; right: 0; white-space: nowrap;
+    box-shadow: -6px 0 8px -8px rgba(0, 0, 0, .35);
+}
+table.data-table th.col-op { background: var(--primary); z-index: 2; }
+table.data-table td.col-op { background: #fff; }
+table.data-table tr:nth-child(even) td.col-op { background: #f8f9fa; }
+table.data-table tr:hover td.col-op { background: #e8f4fd; }
+table.data-table td.ellip { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .text-right { text-align: right; }
 .text-center { text-align: center; }
 .num { font-family: "Consolas", monospace; text-align: right; }

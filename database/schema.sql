@@ -1,4 +1,4 @@
-﻿-- ============================================================
+﻿﻿﻿﻿-- ============================================================
 -- ERMM 財務模組資料庫 DDL
 -- Database: ERMM_db (MySQL 8.3, utf8mb4)
 -- Generated: 2026-09-02
@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS cams_system_codes (
     value_number3 DECIMAL(18,6) DEFAULT 0 COMMENT '數值3(VAT_rate)',
     value_alpha1 VARCHAR(200) DEFAULT NULL COMMENT '字串1(授權碼)',
     value_alpha2 VARCHAR(200) DEFAULT NULL COMMENT '字串2',
+    value_alpha3 VARCHAR(200) DEFAULT NULL COMMENT '字串3',
+    value_alpha4 VARCHAR(200) DEFAULT NULL COMMENT '字串4',
     value_date1 DATE DEFAULT NULL COMMENT '日期1(初始授權到期)',
     value_date2 DATE DEFAULT NULL COMMENT '日期2(終止授權到期)',
     inuse_flag VARCHAR(10) DEFAULT 'USE' COMMENT 'USE/NOUSE',

@@ -424,11 +424,12 @@ async function loadCodes() {
         const res = await API.get(`/api/system/codes?code_type=${encodeURIComponent(type)}&bu_no=${State.bu_no}`);
         const rows = res.data || [];
         if (rows.length === 0) { el.innerHTML = `<p style="color:#95a5a6;text-align:center;padding:40px;">📋 ${t('sys.no_codes')}</p>`; return; }
-        el.innerHTML = `<table class="data-table">
+        el.innerHTML = `<div class="table-scroll"><table class="data-table">
             <thead><tr>
                 <th>${t('sys.type')}</th><th>${t('sys.code')}</th><th>${t('sys.name')}</th>
                 <th>${t('sys.val1')}</th><th>${t('sys.val2')}</th><th>${t('sys.val3')}</th>
-                <th>${t('system.col.sort')}</th><th>${t('system.col.status')}</th>${_mgr ? `<th>${t('system.col.action')}</th>` : ''}
+                <th>${t('sys.alpha1')}</th><th>${t('sys.alpha2')}</th><th>${t('sys.alpha3')}</th><th>${t('sys.alpha4')}</th>
+                <th>${t('system.col.sort')}</th><th>${t('system.col.status')}</th>${_mgr ? `<th class="col-op">${t('system.col.action')}</th>` : ''}
             </tr></thead>
             <tbody>${rows.map(r => `
                 <tr>
@@ -436,14 +437,18 @@ async function loadCodes() {
                     <td class="num">${UI.fmt(r.value_number1,4)}</td>
                     <td class="num">${UI.fmt(r.value_number2,4)}</td>
                     <td class="num">${UI.fmt(r.value_number3,4)}</td>
+                    <td class="ellip">${r.value_alpha1||'-'}</td>
+                    <td class="ellip">${r.value_alpha2||'-'}</td>
+                    <td class="ellip">${r.value_alpha3||'-'}</td>
+                    <td class="ellip">${r.value_alpha4||'-'}</td>
                     <td>${r.sort_order||0}</td>
                     <td>${r.inuse_flag==='USE'?'<span style="color:#27ae60">● '+t('system.status.active')+'</span>':'<span style="color:#e74c3c">○ '+t('system.status.inactive')+'</span>'}</td>
-                    ${_mgr ? `<td>
+                    ${_mgr ? `<td class="col-op">
                         <button class="btn btn-sm" onclick="CodeForm.open(${r.id})">✏️</button>
                         <button class="btn btn-danger btn-sm" onclick="delCode(${r.id})">🗑</button>
                     </td>` : ''}
                 </tr>`).join('')}</tbody>
-        </table>`;
+        </table></div>`;
     } catch(e) { el.innerHTML = `<p style="color:#e74c3c">${e.message}</p>`; }
 }
 
@@ -479,6 +484,12 @@ const CodeForm = {
                 <div class="form-group"><label>${t('sys.val3')}</label><input type="number" step="0.0001" id="cf_n3" value="${d.value_number3||0}"></div>
             </div>
             <div class="form-row">
+                <div class="form-group"><label>${t('sys.alpha1')}</label><input id="cf_a1" value="${d.value_alpha1||''}"></div>
+                <div class="form-group"><label>${t('sys.alpha2')}</label><input id="cf_a2" value="${d.value_alpha2||''}"></div>
+                <div class="form-group"><label>${t('sys.alpha3')}</label><input id="cf_a3" value="${d.value_alpha3||''}"></div>
+                <div class="form-group"><label>${t('sys.alpha4')}</label><input id="cf_a4" value="${d.value_alpha4||''}"></div>
+            </div>
+            <div class="form-row">
                 <div class="form-group"><label>${t('system.col.sort')}</label><input type="number" id="cf_sort" value="${d.sort_order||0}"></div>
                 <div class="form-group"><label>${t('system.col.status')}</label>
                     <select id="cf_use"><option value="USE">${t('system.status.active')}</option><option value="NOUSE">${t('system.status.inactive')}</option></select></div>
@@ -497,6 +508,10 @@ const CodeForm = {
             value_number1: Number(document.getElementById('cf_n1').value)||0,
             value_number2: Number(document.getElementById('cf_n2').value)||0,
             value_number3: Number(document.getElementById('cf_n3').value)||0,
+            value_alpha1: document.getElementById('cf_a1').value.trim(),
+            value_alpha2: document.getElementById('cf_a2').value.trim(),
+            value_alpha3: document.getElementById('cf_a3').value.trim(),
+            value_alpha4: document.getElementById('cf_a4').value.trim(),
             sort_order: Number(document.getElementById('cf_sort').value)||0,
             inuse_flag: document.getElementById('cf_use').value,
         };

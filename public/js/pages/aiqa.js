@@ -43,6 +43,7 @@ registerPage('aiqa', async (c, params = {}) => {
         <div class="card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;">
             <div style="display:flex;gap:10px;">
                 <input type="text" id="aiInput" placeholder="${t('aiqa.placeholder')}" style="flex:1;padding:12px 16px;border:none;border-radius:10px;font-size:14px;" onkeydown="if(event.key==='Enter')AIQA.ask()">
+                <button type="button" id="aiMicBtn" class="btn" onclick="AIQA.mic(this)" title="${t('aiqa.voice_input') || '语音输入'}" style="padding:12px 18px;font-size:16px;background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.55);">🎤</button>
                 <button id="aiAskBtn" class="btn btn-success" onclick="AIQA.ask()" style="padding:12px 24px;">${t('aiqa.query')}</button>
             </div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -64,7 +65,10 @@ registerPage('aiqa', async (c, params = {}) => {
         <div class="card" style="margin-top:16px;min-height:300px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <div class="card-title" style="margin:0;">${t('aiqa.chat_log')}</div>
-                <button type="button" class="btn btn-sm" onclick="AIRecords.open()">📋 ${t('airecords.title')}</button>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-sm" onclick="AIQA.showBenefit()">📊 ${t('aiqa.benefit_btn') || '功能效益及操作明细'}</button>
+                    <button type="button" class="btn btn-sm" onclick="AIRecords.open()">📋 ${t('airecords.title')}</button>
+                </div>
             </div>
             <div id="aiChat" style="max-height:500px;overflow-y:auto;margin-top:10px;">
                 <div style="text-align:center;color:#95a5a6;padding:40px;">
@@ -79,6 +83,7 @@ registerPage('aiqa', async (c, params = {}) => {
     document.getElementById('aiMonth').value = defMonth;
     loadSuggestions();
     await LLMKeyMgr.refreshStatus();
+    AIQA.initVoice();
     // 由其他页面带入问题（如风险预警的 AI 智能因子分析）
     if (params.question) {
         const inp = document.getElementById('aiInput');
@@ -110,6 +115,47 @@ async function loadSuggestions() {
 const convHistory = [];
 
 const AIQA = {
+    // 語音輸入：檢查 ASR 是否就緒，未就緒時按鈕置灰
+    async initVoice() {
+        const btn = document.getElementById('aiMicBtn');
+        if (!btn) return;
+        let ready = false;
+        try {
+            const r = await API.get('/api/voice/status');
+            ready = !!(r.success && r.data && r.data.asrReady);
+        } catch (_) { /* ignore */ }
+        btn.disabled = !ready;
+        btn.style.opacity = ready ? '1' : '0.45';
+        btn.style.cursor = ready ? 'pointer' : 'not-allowed';
+        btn.title = ready
+            ? (t('aiqa.voice_input') || '语音输入')
+            : (t('aiqa.asr_not_ready') || '尚未设置语音识别（ASR）');
+    },
+
+    // 點擊麥克風：錄音 → 辨識 → 文字回填輸入框（由語音模組提供）
+    mic(btn) {
+        if (typeof VoiceChat === 'undefined' || !VoiceChat.recordTo) {
+            UI.toast(t('aiqa.mic_fail') || '语音识别失败', 'error');
+            return;
+        }
+        VoiceChat.recordTo('aiInput', btn || document.getElementById('aiMicBtn'));
+    },
+
+    // 功能效益及操作明细：新画面（新标签页）打开说明文档，被拦截时改用弹窗
+    showBenefit() {
+        const lang = (typeof I18N !== 'undefined' && I18N.lang) ? I18N.lang : 'zh-CN';
+        const url = `/docs/aiqa-benefit-detail.html?v=20261129a&lang=${encodeURIComponent(lang)}`;
+        const w = window.open(url, '_blank');
+        if (w) { try { w.focus(); } catch (_) {} return; }
+        UI.modal(
+            `📊 ${t('aiqa.benefit_btn') || '功能效益及操作明细'}`,
+            `<iframe src="${url}" style="width:100%;height:70vh;border:1px solid #e2e8f0;border-radius:8px;background:#fff;display:block"></iframe>`,
+            `<button class="btn btn-primary" onclick="UI.closeModal()">${t('aiqa.benefit_close') || '关闭'}</button>`
+        );
+        const m = document.querySelector('#modalOverlay .modal');
+        if (m) { m.style.width = '1000px'; m.style.maxWidth = '95vw'; }
+    },
+
     fillSuggestion(el) {
         document.getElementById('aiInput').value = el.dataset.sg || '';
         this.ask();

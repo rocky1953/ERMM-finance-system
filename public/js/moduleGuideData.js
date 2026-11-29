@@ -594,6 +594,14 @@ window.MODULE_GUIDES = {
         en: { Purpose: 'Contract master: centralise contract basics, term, amount and related documents.',
               Operation: '1. Create a contract and upload attachments; 2. Maintain dates, amount and payment terms; 3. Link POs, SOs and payments.',
               Output: 'Contract list, expiry reminders and linked-document tracking.' }
+    },
+    voiceChat: {
+        zh: { 功能: 'AI 语音助手：以语音或文字与 AI 自由对话，支援语音输入（ASR 转文字）与语音朗读（TTS），使用系统预设 LLM 服务商。',
+              操作: '1. 在输入框打字或点 🎤 录音说话，录音会自动转成文字送出；2. 开启「自动朗读」后，AI 回覆会以语音播出（可点 🔊 重播）；3. 对话历史保留于本机，可点「清空」重新开始；4. 右上角状态点显示 LLM / ASR / TTS 是否就绪。',
+              输出: 'AI 文字回覆与（可选）语音朗读；本模块为纯自由对话，不附带财务数据上下文，AI 结果需人工复核。' },
+        en: { Purpose: 'AI Voice Assistant: chat freely with AI by voice or text, with speech-to-text (ASR) input and text-to-speech (TTS) playback, using the system default LLM provider.',
+              Operation: '1. Type in the box or tap 🎤 to speak — your voice is transcribed to text automatically; 2. Turn on "Auto-read aloud" to hear AI replies spoken back (tap 🔊 to replay); 3. Chat history is kept locally; tap "Clear" to start over; 4. Status dots at top-right show whether LLM / ASR / TTS are ready.',
+              Output: 'AI text replies and optional voice playback; this is free-form chat without financial-data context, so AI output requires human review.' }
     }
 };
 
@@ -615,7 +623,7 @@ window.MODULE_TITLES = {
         bep: '损益平衡分析', account: '账户明细', finance: '财务入账／报税', tax: '电子化报税', xitems: '库存减值',
         yg001: 'YG001 KPI 预警指标', yg002: 'YG002 KPI 指标管理', yg003: 'YG003 报表异常甄别', yg004: 'YG004 预测模型分析',
         batch: '批次管线', integration: '第三方资料整合', system: '系统设定', user: '使用者管理',
-        permission: '功能权限', kpi: 'KPI 门槛', branch: '分公司', relation: '往来对象', contracts: '合同主档'
+        permission: '功能权限', kpi: 'KPI 门槛', branch: '分公司', relation: '往来对象', contracts: '合同主档', voiceChat: 'AI 语音助手'
     },
     en: {
         dashboard: 'Dashboard', actions: 'Action Tracker', alerts: 'Alert Center', drilldown: 'Multi-dimensional Drill-down',
@@ -634,6 +642,6 @@ window.MODULE_TITLES = {
         bep: 'Break-even Analysis', account: 'Account Detail', finance: 'Bookkeeping / Tax Prep', tax: 'E-Filing', xitems: 'Inventory Impairment',
         yg001: 'YG001 KPI Warning Indicators', yg002: 'YG002 KPI Management', yg003: 'YG003 Report Anomaly Detection', yg004: 'YG004 Forecast Model Analysis',
         batch: 'Batch Pipeline', integration: 'Third-party Integration', system: 'System Settings', user: 'User Management',
-        permission: 'Function Permissions', kpi: 'KPI Thresholds', branch: 'Branches', relation: 'Counterparties', contracts: 'Contract Master'
+        permission: 'Function Permissions', kpi: 'KPI Thresholds', branch: 'Branches', relation: 'Counterparties', contracts: 'Contract Master', voiceChat: 'AI Voice Assistant'
     }
 };

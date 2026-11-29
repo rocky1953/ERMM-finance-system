@@ -18,7 +18,7 @@ async function _load(code_type, fallback) {
     try {
         const [rows] = await pool.execute(
             `SELECT code_value, value_description, value_number1, value_number2, value_number3,
-                    value_alpha1, value_alpha2, sort_order
+                    value_alpha1, value_alpha2, value_alpha3, value_alpha4, sort_order
                FROM cams_system_codes
               WHERE code_type=? AND (inuse_flag='USE' OR inuse_flag IS NULL OR inuse_flag='')
               ORDER BY COALESCE(sort_order, 0), code_value`,

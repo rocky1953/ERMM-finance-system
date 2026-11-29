@@ -131,7 +131,7 @@ const CodeTable = {
                     <td class="num">${c.value_number1 ?? '-'}</td>
                     <td class="num">${c.value_number2 ?? '-'}</td>
                     <td class="num">${c.value_number3 ?? '-'}</td>
-                    <td style="font-size:11px;color:#7f8c8d;">${esc([c.value_alpha1, c.value_alpha2].filter(Boolean).join(' · ') || '-')}</td>
+                    <td style="font-size:11px;color:#7f8c8d;">${esc([c.value_alpha1, c.value_alpha2, c.value_alpha3, c.value_alpha4].filter(Boolean).join(' · ') || '-')}</td>
                     <td>${c.inuse_flag === 'USE' ? '<span style="color:#27ae60;">●</span>' : '<span style="color:#95a5a6;">○</span>'}</td>
                     <td>
                         <button class="btn btn-outline" style="padding:3px 8px;font-size:12px;" onclick="CodeTable.edit(${c.id})">✎</button>
@@ -208,6 +208,10 @@ const CodeTable = {
                 <input id="ctFA1" value="${esc(row?.value_alpha1 || '')}" style="padding:7px;border:1px solid #ddd;border-radius:6px;">
                 <label>${t('codeTable.f_a2')}</label>
                 <input id="ctFA2" value="${esc(row?.value_alpha2 || '')}" style="padding:7px;border:1px solid #ddd;border-radius:6px;">
+                <label>${t('codeTable.f_a3')}</label>
+                <input id="ctFA3" value="${esc(row?.value_alpha3 || '')}" style="padding:7px;border:1px solid #ddd;border-radius:6px;">
+                <label>${t('codeTable.f_a4')}</label>
+                <input id="ctFA4" value="${esc(row?.value_alpha4 || '')}" style="padding:7px;border:1px solid #ddd;border-radius:6px;">
                 <label>${t('codeTable.f_sort')}</label>
                 <input id="ctFSort" type="number" value="${row?.sort_order ?? 99}" style="padding:7px;border:1px solid #ddd;border-radius:6px;">
                 <label>${t('system.col.status')}</label>
@@ -242,6 +246,8 @@ const CodeTable = {
                 value_number3: document.getElementById('ctFN3').value,
                 value_alpha1: document.getElementById('ctFA1').value,
                 value_alpha2: document.getElementById('ctFA2').value,
+                value_alpha3: document.getElementById('ctFA3').value,
+                value_alpha4: document.getElementById('ctFA4').value,
                 sort_order: Number(document.getElementById('ctFSort').value || 99),
                 inuse_flag: document.getElementById('ctFStatus').value
             };

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 财务问答 · 功能效益及操作明细</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 60px;
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, "Segoe UI", sans-serif;
+    background: #f5f7fb; color: #1e293b; line-height: 1.75;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff; border-radius: 14px; padding: 26px 28px; margin-bottom: 22px;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, .25);
+  }
+  header h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: .5px; }
+  header p { margin: 0; font-size: 13px; opacity: .92; }
+  .lang { float: right; margin-top: -46px; }
+  .lang button {
+    border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.18); color: #fff;
+    padding: 4px 12px; border-radius: 16px; font-size: 12px; cursor: pointer; margin-left: 6px;
+  }
+  .lang button.on { background: #fff; color: #764ba2; font-weight: 600; }
+  section {
+    background: #fff; border: 1px solid #e8ecf3; border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 18px;
+  }
+  h2 {
+    font-size: 17px; margin: 0 0 14px; padding-left: 11px;
+    border-left: 4px solid #667eea; line-height: 1.3;
+  }
+  h3 { font-size: 14px; margin: 18px 0 8px; color: #334155; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #e5e9f0; padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #f1f5fd; color: #3730a3; font-weight: 600; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fafbfe; }
+  .tag {
+    display: inline-block; padding: 1px 9px; border-radius: 10px;
+    font-size: 11px; margin-right: 5px; background: #e0e7ff; color: #4338ca;
+  }
+  .tag.db { background: #dcfce7; color: #166534; }
+  .tag.kb { background: #fef3c7; color: #92400e; }
+  .tag.ai { background: #ede9fe; color: #6d28d9; }
+  ol.steps { margin: 0; padding-left: 22px; }
+  ol.steps > li { margin-bottom: 14px; }
+  ol.steps > li > b { color: #4338ca; }
+  .note {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px;
+    padding: 12px 16px; font-size: 12.5px; color: #854d0e; margin-top: 14px;
+  }
+  .note b { color: #b45309; }
+  .kbd {
+    display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1;
+    border-bottom-width: 2px; border-radius: 5px; padding: 0 6px;
+    font-size: 12px; font-family: Consolas, monospace;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+  .kpi { background: #f8faff; border: 1px solid #e0e7ff; border-radius: 10px; padding: 14px 16px; }
+  .kpi .v { font-size: 20px; font-weight: 700; color: #4338ca; line-height: 1.2; }
+  .kpi .l { font-size: 12px; color: #64748b; margin-top: 4px; }
+  footer { text-align: center; font-size: 11.5px; color: #94a3b8; margin-top: 26px; }
+  @media (max-width: 640px) {
+    body { padding: 16px 12px 40px; }
+    header { padding: 20px; }
+    .lang { float: none; margin: 12px 0 0; }
+    th, td { padding: 7px 8px; font-size: 12px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    section { break-inside: avoid; }
+    .lang { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="lang">
+      <button data-lang="zh-CN">简体</button>
+      <button data-lang="zh-TW">繁體</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+  </header>
+  <div id="content"></div>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+// 三语内容：默认简体中文，可用 ?lang= 指定
+const DATA = {
+  'zh-CN': {
+    title: 'AI 财务问答 · 功能效益及操作明细',
+    sub: '用自然语言查询财务数据 —— 功能价值、量化效益与逐步操作指引',
+    foot: 'ERMM 财务模组管理系统 · 本文档随系统版本更新，量化数据为参考估算，实际以企业口径为准',
+    sections: [
+      {
+        h: '一、功能概述',
+        html: `<p>「AI 财务问答」把财务数据库与知识库统一到一个对话入口。使用者用日常语言提问（例如「本月毛利率是多少？」），系统自动判断该走<b>规则指标计算</b>还是<b>大语言模型（LLM）推理</b>，并给出带数据来源标注的答案。</p>
+        <p>输入方式支持 <b>文字</b> 与 <b>语音</b> 两种，可在同一输入框自由切换；支持多轮追问、知识库引用、同业对比与历史记录追溯。</p>
+        <p>回答中的数据来源会以标签标示：
+          <span class="tag db">📊 DB</span>数据库指标
+          <span class="tag">📈 YoY</span>同比
+          <span class="tag kb">📚 KB</span>知识库
+          <span class="tag ai">🧠 AI</span>模型推理
+        </p>`
+      },
+      {
+        h: '二、功能效益',
+        html: `<div class="grid">
+          <div class="kpi"><div class="v">10 秒</div><div class="l">单次取数平均响应（原需人工导出报表约 30 分钟）</div></div>
+          <div class="kpi"><div class="v">↓ 60%</div><div class="l">重复取数需求下降（参考估算）</div></div>
+          <div class="kpi"><div class="v">0 门槛</div><div class="l">业务人员无需懂 SQL／报表结构</div></div>
+          <div class="kpi"><div class="v">3 语言</div><div class="l">简体中文／繁体中文／英文</div></div>
+        </div>
+        <h3>效益明细</h3>
+        <table>
+          <thead><tr><th style="width:150px">效益项</th><th>说明</th><th style="width:190px">业务价值</th></tr></thead>
+          <tbody>
+            <tr><td><b>自助取数</b></td><td>以自然语言直接提问，系统自动匹配指标口径并计算，无需提交取数需求单、无需等待 IT 排期。</td><td>决策等待时间大幅缩短</td></tr>
+            <tr><td><b>口径统一</b></td><td>指标一律取自 ermm_db 与既有报表同源数据，避免各部门各算一套、口径不一致。</td><td>减少口径争议与复核成本</td></tr>
+            <tr><td><b>结果可追溯</b></td><td>每条回答标注数据来源（DB／同比／知识库／模型），知识库引用可展开查看制度与政策原文。</td><td>回答可信、可审计</td></tr>
+            <tr><td><b>知识沉淀</b></td><td>知识库 RAG 将预算编制流程、政策文件、财务摘要等纳入回答依据，新进人员也能得到一致答案。</td><td>降低人员依赖与培训成本</td></tr>
+            <tr><td><b>多轮追问</b></td><td>开启「对话记忆」后可直接追问（如「那同比呢？」「同行比呢？」），无需重复描述上下文。</td><td>分析连贯、减少重复输入</td></tr>
+            <tr><td><b>语音输入</b></td><td>会议、盘点、走动场景可直接说话提问，识别后转为文字再确认提交。</td><td>提升移动作业效率</td></tr>
+            <tr><td><b>全程留痕</b></td><td>所有问答写入对谈记录，可按公司别、关键字检索并复制，满足内控与审计要求。</td><td>满足内控与审计</td></tr>
+            <tr><td><b>成本可控</b></td><td>规则引擎可回答的指标不调用大模型；只有开放性问题才走 LLM，且模型服务商由系统统一配置。</td><td>token 成本可控</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><b>说明：</b>上表量化数值为参考估算，用于说明效益量级；实际效益请以企业自身基线数据评估。</div>`
+      },
+      {
+        h: '三、操作明细',
+        html: `<ol class="steps">
+          <li><b>选择范围</b>：在页面右上方选择「公司别」与「月份」。公司别决定取数主体，月份决定指标期间，两者都会带入后续所有提问。</li>
+          <li><b>输入问题</b>：在紫色卡片输入框中输入财务问题，例如「本月毛利率是多少？」。
+            <h3>两种输入方式</h3>
+            <table>
+              <thead><tr><th style="width:110px">方式</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>⌨️ 文字</td><td>直接键入问题，按 <span class="kbd">Enter</span> 或点「查询」提交。</td></tr>
+                <tr><td>🎤 语音</td><td>点输入框右侧 🎤 开始录音（按钮变红并显示 ⏹），说完再点一次 ⏹ 停止；系统自动转成文字填入输入框，<b>可先编辑修正再提交</b>，避免识别误差影响查询。</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><b>选择分析模式</b>（可选开关）：
+            <table>
+              <thead><tr><th style="width:150px">开关</th><th>作用</th></tr></thead>
+              <tbody>
+                <tr><td>🧠 大语言模型（LLM）</td><td>开启后由 LLM 理解开放性问题并组织答案；关闭则只用规则指标引擎回答标准指标。</td></tr>
+                <tr><td>📚 知识库 RAG</td><td>开启后回答会检索知识库（制度、流程、政策、财务摘要）并附参考来源卡片。</td></tr>
+                <tr><td>💬 对话记忆</td><td>开启后同一对话内可多轮追问，系统携带最近几轮上下文。</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><b>提交并等待</b>：点「查询」后显示「思考中」气泡，通常数秒内返回结果。</li>
+          <li><b>解读回答</b>：回答卡片包含四部分 —— 核心结论、明细说明、数据来源标签、知识库参考来源；若可对比同业，会显示同业中位数与排名位置。</li>
+          <li><b>多轮追问</b>：保持「对话记忆」开启，直接输入追问（如「与去年同期相比呢？」）；点「🔄 新对话」可清空上下文重新开始。</li>
+          <li><b>快速提问</b>：点击下方建议胶囊（如「本月毛利率是多少？」「哪个产品毛利最低？」）可一键填入并发起查询。</li>
+          <li><b>查看历史</b>：点「📋 对谈记录查询」，可按公司别、关键字检索过往问答，点「📄」复制为文字用于汇报或归档。</li>
+        </ol>`
+      },
+      {
+        h: '四、常见问题',
+        html: `<table>
+          <thead><tr><th style="width:250px">现象</th><th>处理方式</th></tr></thead>
+          <tbody>
+            <tr><td>🎤 按钮灰色不可点</td><td>语音识别（ASR）尚未配置。请管理员至「系统设定 → 系统码表管理」填入 ASR_2_0 的 app_id 与 access_token。</td></tr>
+            <tr><td>点 🎤 提示无法存取麦克风</td><td>浏览器麦克风权限被拒，或页面非 https／非 localhost。请授权麦克风并使用 https 或本机地址访问。</td></tr>
+            <tr><td>提示未设定 LLM 服务商</td><td>至「系统设定 → LLM 服务商管理」确认已配置 api_key 并标记为预设。</td></tr>
+            <tr><td>回答与预期口径不同</td><td>先确认右上角公司别与月份是否正确；再确认该指标是否有知识库制度口径说明。</td></tr>
+            <tr><td>答案看起来不准确</td><td>LLM 回答属辅助参考，涉及对外披露或重大决策的数据请以报表与账套为准并人工复核。</td></tr>
+          </tbody>
+        </table>`
+      },
+      {
+        h: '五、注意事项',
+        html: `<ul>
+          <li>AI 回答为辅助决策信息，<b>不能替代正式财务报表与审计结论</b>。</li>
+          <li>语音识别结果建议先校对再提交，专业术语与数字识别可能有偏差。</li>
+          <li>敏感数据查询受「功能权限」控制，无权限的模块与公司别不可见。</li>
+          <li>所有问答均写入对谈记录并留存，请避免在提问中输入无关的个人敏感信息。</li>
+        </ul>`
+      }
+    ]
+  },
+  'zh-TW': {
+    title: 'AI 財務問答 · 功能效益及操作明細',
+    sub: '用自然語言查詢財務資料 —— 功能價值、量化效益與逐步操作指引',
+    foot: 'ERMM 財務模組管理系統 · 本文件隨系統版本更新，量化數據為參考估算，實際以企業口徑為準',
+    sections: [
+      {
+        h: '一、功能概述',
+        html: `<p>「AI 財務問答」把財務資料庫與知識庫統一到一个對話入口。使用者以日常語言提問（例如「本月毛利率是多少？」），系統自動判斷走<b>規則指標計算</b>或<b>大語言模型（LLM）推理</b>，並給出帶資料來源標註的答案。</p>
+        <p>輸入方式支援 <b>文字</b> 與 <b>語音</b> 兩種，可在同一輸入框自由切換；支援多輪追問、知識庫引用、同業對比與歷史紀錄追溯。</p>
+        <p>回答中的資料來源會以標籤標示：
+          <span class="tag db">📊 DB</span>資料庫指標
+          <span class="tag">📈 YoY</span>同比
+          <span class="tag kb">📚 KB</span>知識庫
+          <span class="tag ai">🧠 AI</span>模型推理
+        </p>`
+      },
+      {
+        h: '二、功能效益',
+        html: `<div class="grid">
+          <div class="kpi"><div class="v">10 秒</div><div class="l">單次取數平均回應（原需人工匯出報表約 30 分鐘）</div></div>
+          <div class="kpi"><div class="v">↓ 60%</div><div class="l">重複取數需求下降（參考估算）</div></div>
+          <div class="kpi"><div class="v">0 門檻</div><div class="l">業務人員無需懂 SQL／報表結構</div></div>
+          <div class="kpi"><div class="v">3 語言</div><div class="l">簡體中文／繁體中文／英文</div></div>
+        </div>
+        <h3>效益明細</h3>
+        <table>
+          <thead><tr><th style="width:150px">效益項</th><th>說明</th><th style="width:190px">業務價值</th></tr></thead>
+          <tbody>
+            <tr><td><b>自助取數</b></td><td>以自然語言直接提問，系統自動匹配指標口徑並計算，無需提交取數需求單、無需等待 IT 排程。</td><td>決策等待時間大幅縮短</td></tr>
+            <tr><td><b>口徑統一</b></td><td>指標一律取自 ermm_db 與既有報表同源資料，避免各部門各算一套、口徑不一致。</td><td>減少口徑爭議與複核成本</td></tr>
+            <tr><td><b>結果可追溯</b></td><td>每條回答標註資料來源（DB／同比／知識庫／模型），知識庫引用可展開查看制度與政策原文。</td><td>回答可信、可審計</td></tr>
+            <tr><td><b>知識沉澱</b></td><td>知識庫 RAG 將預算編製流程、政策文件、財務摘要納入回答依據，新進人員也能得到一致答案。</td><td>降低人員依賴與培訓成本</td></tr>
+            <tr><td><b>多輪追問</b></td><td>開啟「對話記憶」後可直接追問（如「那同比呢？」），無需重複描述上下文。</td><td>分析連貫、減少重複輸入</td></tr>
+            <tr><td><b>語音輸入</b></td><td>會議、盤點、走動場景可直接說話提問，辨識後轉為文字再確認送出。</td><td>提升移動作業效率</td></tr>
+            <tr><td><b>全程留痕</b></td><td>所有問答寫入對談紀錄，可按公司別、關鍵字檢索並複製，滿足內控與審計要求。</td><td>滿足內控與審計</td></tr>
+            <tr><td><b>成本可控</b></td><td>規則引擎可回答的指標不呼叫大模型；僅開放性問題才走 LLM，且模型服務商由系統統一設定。</td><td>token 成本可控</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><b>說明：</b>上表量化數值為參考估算，用於說明效益量級；實際效益請以企業自身基線資料評估。</div>`
+      },
+      {
+        h: '三、操作明細',
+        html: `<ol class="steps">
+          <li><b>選擇範圍</b>：於頁面右上方選擇「公司別」與「月份」。公司別決定取數主體，月份決定指標期間，兩者會帶入後續所有提問。</li>
+          <li><b>輸入問題</b>：在紫色卡片輸入框中輸入財務問題，例如「本月毛利率是多少？」。
+            <h3>兩種輸入方式</h3>
+            <table>
+              <thead><tr><th style="width:110px">方式</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>⌨️ 文字</td><td>直接鍵入問題，按 <span class="kbd">Enter</span> 或點「查詢」送出。</td></tr>
+                <tr><td>🎤 語音</td><td>點輸入框右側 🎤 開始錄音（按鈕變紅並顯示 ⏹），說完再點一次 ⏹ 停止；系統自動轉成文字填入輸入框，<b>可先編輯修正再送出</b>，避免辨識誤差影響查詢。</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><b>選擇分析模式</b>（可選開關）：
+            <table>
+              <thead><tr><th style="width:150px">開關</th><th>作用</th></tr></thead>
+              <tbody>
+                <tr><td>🧠 大語言模型（LLM）</td><td>開啟後由 LLM 理解開放性問題並組織答案；關閉則只用規則指標引擎回答標準指標。</td></tr>
+                <tr><td>📚 知識庫 RAG</td><td>開啟後回答會檢索知識庫（制度、流程、政策、財務摘要）並附參考來源卡片。</td></tr>
+                <tr><td>💬 對話記憶</td><td>開啟後同一對話內可多輪追問，系統攜帶最近幾輪上下文。</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><b>送出並等待</b>：點「查詢」後顯示「思考中」氣泡，通常數秒內回傳結果。</li>
+          <li><b>解讀回答</b>：回答卡片包含四部分 —— 核心結論、明細說明、資料來源標籤、知識庫參考來源；若可對比同業，會顯示同業中位數與排名位置。</li>
+          <li><b>多輪追問</b>：保持「對話記憶」開啟，直接輸入追問（如「與去年同期相比呢？」）；點「🔄 新對話」可清空上下文重新開始。</li>
+          <li><b>快速提問</b>：點擊下方建議膠囊（如「本月毛利率是多少？」）可一鍵填入並發起查詢。</li>
+          <li><b>查看歷史</b>：點「📋 對談記錄查詢」，可按公司別、關鍵字檢索過往問答，點「📄」複製為文字用於彙報或歸檔。</li>
+        </ol>`
+      },
+      {
+        h: '四、常見問題',
+        html: `<table>
+          <thead><tr><th style="width:250px">現象</th><th>處理方式</th></tr></thead>
+          <tbody>
+            <tr><td>🎤 按鈕灰色不可點</td><td>語音辨識（ASR）尚未設定。請管理員至「系統設定 → 系統碼表管理」填入 ASR_2_0 的 app_id 與 access_token。</td></tr>
+            <tr><td>點 🎤 提示無法存取麥克風</td><td>瀏覽器麥克風權限被拒，或頁面非 https／非 localhost。請授權麥克風並使用 https 或本機位址存取。</td></tr>
+            <tr><td>提示未設定 LLM 服務商</td><td>至「系統設定 → LLM 服務商管理」確認已設定 api_key 並標記為預設。</td></tr>
+            <tr><td>回答與預期口徑不同</td><td>先確認右上方公司別與月份是否正確；再確認該指標是否有知識庫制度口徑說明。</td></tr>
+            <tr><td>答案看起來不準確</td><td>LLM 回答屬輔助參考，涉及對外揭露或重大決策的資料請以報表與帳套為準並人工複核。</td></tr>
+          </tbody>
+        </table>`
+      },
+      {
+        h: '五、注意事項',
+        html: `<ul>
+          <li>AI 回答為輔助決策資訊，<b>不能替代正式財務報表與審計結論</b>。</li>
+          <li>語音辨識結果建議先校對再送出，專業術語與數字辨識可能有偏差。</li>
+          <li>敏感資料查詢受「功能權限」控制，無權限的模組與公司別不可見。</li>
+          <li>所有問答均寫入對談紀錄並留存，請避免在提問中輸入無關的個人敏感資訊。</li>
+        </ul>`
+      }
+    ]
+  },
+  en: {
+    title: 'AI Finance Q&A · Benefits & Operation Details',
+    sub: 'Query financial data in plain language — value, quantified benefits and step-by-step guide',
+    foot: 'ERMM Finance Module · This document is updated with system releases. Figures are indicative estimates.',
+    sections: [
+      {
+        h: '1. Overview',
+        html: `<p>AI Finance Q&amp;A unifies the finance database and the knowledge base behind one chat entry. You ask in everyday language (e.g. "What is the gross margin this month?"); the system decides whether to use the <b>rule-based metric engine</b> or <b>LLM reasoning</b>, and answers with source labels.</p>
+        <p>Input can be <b>text</b> or <b>voice</b>, switchable in the same input box. Multi-turn follow-ups, knowledge-base citations, peer comparison and searchable history are supported.</p>
+        <p>Answer sources are labelled:
+          <span class="tag db">📊 DB</span>database metric
+          <span class="tag">📈 YoY</span>year-on-year
+          <span class="tag kb">📚 KB</span>knowledge base
+          <span class="tag ai">🧠 AI</span>model reasoning
+        </p>`
+      },
+      {
+        h: '2. Benefits',
+        html: `<div class="grid">
+          <div class="kpi"><div class="v">10 sec</div><div class="l">Average response per query (vs ~30 min manual report export)</div></div>
+          <div class="kpi"><div class="v">↓ 60%</div><div class="l">Fewer repetitive data requests (indicative)</div></div>
+          <div class="kpi"><div class="v">Zero</div><div class="l">No SQL or report-structure knowledge required</div></div>
+          <div class="kpi"><div class="v">3 languages</div><div class="l">Simplified Chinese / Traditional Chinese / English</div></div>
+        </div>
+        <h3>Benefit details</h3>
+        <table>
+          <thead><tr><th style="width:150px">Benefit</th><th>Description</th><th style="width:190px">Business value</th></tr></thead>
+          <tbody>
+            <tr><td><b>Self-service</b></td><td>Ask in natural language; metrics are matched and computed automatically — no request tickets, no IT queue.</td><td>Shorter decision lead time</td></tr>
+            <tr><td><b>One definition</b></td><td>All metrics come from ermm_db, the same source as existing reports, eliminating inconsistent definitions.</td><td>Less dispute and rechecking</td></tr>
+            <tr><td><b>Traceable</b></td><td>Every answer is labelled by source; KB citations expand to the original policy text.</td><td>Trusted and auditable</td></tr>
+            <tr><td><b>Knowledge retained</b></td><td>KB RAG brings budgeting workflows, policies and finance summaries into answers.</td><td>Lower training cost</td></tr>
+            <tr><td><b>Follow-ups</b></td><td>With conversation memory on, ask "and year-on-year?" without restating context.</td><td>Coherent analysis</td></tr>
+            <tr><td><b>Voice input</b></td><td>Speak during meetings or stock takes; speech is transcribed to text for review.</td><td>Faster mobile work</td></tr>
+            <tr><td><b>Full trail</b></td><td>All Q&amp;A is logged, searchable by company and keyword, and copyable.</td><td>Internal control &amp; audit</td></tr>
+            <tr><td><b>Cost control</b></td><td>Rule-answerable metrics skip the LLM; only open questions use it, with a centrally configured provider.</td><td>Controlled token cost</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><b>Note:</b> Figures are indicative estimates to show magnitude; evaluate actual benefits against your own baseline.</div>`
+      },
+      {
+        h: '3. Operation details',
+        html: `<ol class="steps">
+          <li><b>Pick scope</b>: choose Company and Month at the top right. They apply to every subsequent question.</li>
+          <li><b>Enter your question</b> in the purple card, e.g. "What is the gross margin this month?".
+            <h3>Two input methods</h3>
+            <table>
+              <thead><tr><th style="width:110px">Method</th><th>How to</th></tr></thead>
+              <tbody>
+                <tr><td>⌨️ Text</td><td>Type the question and press <span class="kbd">Enter</span> or click "Ask".</td></tr>
+                <tr><td>🎤 Voice</td><td>Click 🎤 next to the input (it turns red with ⏹), speak, then click ⏹ again. Speech is transcribed into the input box — <b>review or edit before submitting</b>.</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><b>Choose analysis mode</b> (optional toggles):
+            <table>
+              <thead><tr><th style="width:150px">Toggle</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td>🧠 LLM</td><td>Lets the LLM interpret open-ended questions; when off, only the rule-based metric engine answers.</td></tr>
+                <tr><td>📚 Knowledge RAG</td><td>Retrieves policies, workflows and finance summaries and shows citation cards.</td></tr>
+                <tr><td>💬 Conversation memory</td><td>Keeps recent turns so follow-up questions stay in context.</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><b>Submit and wait</b>: click "Ask"; a "thinking" bubble appears and the answer usually returns within seconds.</li>
+          <li><b>Read the answer</b>: conclusion, details, source badges and KB citations; peer median and position appear when available.</li>
+          <li><b>Follow up</b>: keep memory on and ask "and versus last year?"; click "🔄 New Chat" to reset context.</li>
+          <li><b>Quick ask</b>: click a suggestion chip to fill and submit instantly.</li>
+          <li><b>History</b>: click "📋 Chat Records" to search past Q&amp;A by company or keyword, and "📄" to copy as text.</li>
+        </ol>`
+      },
+      {
+        h: '4. FAQ',
+        html: `<table>
+          <thead><tr><th style="width:250px">Symptom</th><th>Resolution</th></tr></thead>
+          <tbody>
+            <tr><td>🎤 button is greyed out</td><td>Speech recognition (ASR) is not configured. An admin must fill app_id and access_token for ASR_2_0 in System Settings → System Codes.</td></tr>
+            <tr><td>Microphone access denied</td><td>Browser mic permission is blocked, or the page is not served over https/localhost. Grant permission and use https or localhost.</td></tr>
+            <tr><td>"No LLM provider" warning</td><td>Set the api_key in System Settings → LLM Providers and mark the provider as default.</td></tr>
+            <tr><td>Answer differs from expectation</td><td>Check the selected company and month first, then whether the metric has a documented definition in the knowledge base.</td></tr>
+            <tr><td>Answer looks inaccurate</td><td>LLM output is advisory. Use reports and the ledger for disclosure or material decisions, with human review.</td></tr>
+          </tbody>
+        </table>`
+      },
+      {
+        h: '5. Notes',
+        html: `<ul>
+          <li>AI answers are advisory and <b>do not replace official financial statements or audit conclusions</b>.</li>
+          <li>Review transcribed speech before submitting; terminology and numbers may be misrecognized.</li>
+          <li>Access to sensitive data is governed by function permissions.</li>
+          <li>All Q&amp;A is logged; avoid entering unrelated personal sensitive information.</li>
+        </ul>`
+      }
+    ]
+  }
+};
+
+function currentLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q && DATA[q]) return q;
+  if (q) {
+    const low = q.toLowerCase();
+    if (low.startsWith('en')) return 'en';
+    if (low === 'zh-tw' || low === 'zh-hk') return 'zh-TW';
+  }
+  return 'zh-CN';
+}
+
+function render(lang) {
+  const d = DATA[lang] || DATA['zh-CN'];
+  document.documentElement.lang = lang;
+  document.title = d.title;
+  document.getElementById('hTitle').textContent = d.title;
+  document.getElementById('hSub').textContent = d.sub;
+  document.getElementById('foot').textContent = d.foot;
+  document.getElementById('content').innerHTML = d.sections.map(s =>
+    `<section><h2>${s.h}</h2>${s.html}</section>`).join('');
+  document.querySelectorAll('.lang button').forEach(b => {
+    b.classList.toggle('on', b.dataset.lang === lang);
+  });
+}
+
+document.querySelectorAll('.lang button').forEach(b => {
+  b.onclick = () => render(b.dataset.lang);
+});
+render(currentLang());
+</script>
+</body>
+</html>

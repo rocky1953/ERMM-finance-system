@@ -45,11 +45,15 @@ router.post('/codes', async (req, res) => {
     try {
         const d = req.body;
         await pool.execute(
-            `INSERT INTO cams_system_codes (code_type, code_value, value_description, value_number1, value_number2, value_number3, sort_order, inuse_flag)
-             VALUES (?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE value_description=VALUES(value_description),
-             value_number1=VALUES(value_number1), value_number2=VALUES(value_number2), value_number3=VALUES(value_number3)`,
+            `INSERT INTO cams_system_codes (code_type, code_value, value_description, value_number1, value_number2, value_number3,
+                                            value_alpha1, value_alpha2, value_alpha3, value_alpha4, sort_order, inuse_flag)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE value_description=VALUES(value_description),
+             value_number1=VALUES(value_number1), value_number2=VALUES(value_number2), value_number3=VALUES(value_number3),
+             value_alpha1=VALUES(value_alpha1), value_alpha2=VALUES(value_alpha2), value_alpha3=VALUES(value_alpha3),
+             value_alpha4=VALUES(value_alpha4)`,
             [d.code_type, d.code_value, d.value_description,
              Number(d.value_number1||0), Number(d.value_number2||0), Number(d.value_number3||0),
+             d.value_alpha1 || null, d.value_alpha2 || null, d.value_alpha3 || null, d.value_alpha4 || null,
              Number(d.sort_order||0), d.inuse_flag||'USE']
         );
         ok(res, null, '碼表已保存');
@@ -59,9 +63,13 @@ router.post('/codes', async (req, res) => {
 router.put('/codes/:id', async (req, res) => {
     try {
         const d = req.body;
-        const fields = ['code_type','code_value','value_description','value_number1','value_number2','value_number3','sort_order','inuse_flag'];
+        const fields = ['code_type','code_value','value_description','value_number1','value_number2','value_number3',
+                        'value_alpha1','value_alpha2','value_alpha3','value_alpha4','sort_order','inuse_flag'];
         const updates = fields.filter(k => d[k] !== undefined).map(k => `${k}=?`).join(',');
-        const values = fields.filter(k => d[k] !== undefined).map(k => k.startsWith('value_number') || k === 'sort_order' ? Number(d[k]||0) : d[k]);
+        const values = fields.filter(k => d[k] !== undefined).map(k => {
+            if (k.startsWith('value_alpha')) return String(d[k] || '') || null;
+            return k.startsWith('value_number') || k === 'sort_order' ? Number(d[k]||0) : d[k];
+        });
         values.push(req.params.id);
         await pool.execute(`UPDATE cams_system_codes SET ${updates} WHERE id=?`, values);
         ok(res, null, '已更新');
