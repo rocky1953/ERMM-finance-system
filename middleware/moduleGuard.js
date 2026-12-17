@@ -96,7 +96,13 @@ const PREFIX_MODULE = {
     'hr-efficiency': 'hrEfficiency',
     'dashboard-import': 'dashboardImport',
     'docs-browser': 'docsBrowser',
-    ecl: 'eclProvision'
+    ecl: 'eclProvision',
+    // 第 3 波 · 营运供应链（COO）
+    vendor: 'supplierScorecard',
+    sop: 'sop',
+    inv: 'safetyStock',
+    delivery: 'otif',
+    qms: 'qms'
 };
 
 const TTL_MS = 60 * 1000;

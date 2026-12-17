@@ -123,6 +123,12 @@ const monitorRoutes = require('./routes/monitor');
 const dashboardImportRoutes = require('./routes/dashboardImport');
 const docsBrowserRoutes = require('./routes/docsBrowser');
 const eclRoutes = require('./routes/ecl');
+// ======= 第 3 波 · 营运供应链（COO） =======
+const vendorScorecardRoutes = require('./routes/vendorScorecard');
+const sopRoutes = require('./routes/sop');
+const safetyStockRoutes = require('./routes/safetyStock');
+const deliveryRoutes = require('./routes/delivery');
+const qmsRoutes = require('./routes/qms');
 // ======= 路由註冊 =======
 // 公開端點（不需登入）：登入 API
 app.use('/api/auth', authRoutes);
@@ -214,6 +220,12 @@ app.use('/api/hr-efficiency', hrEfficiencyRoutes);
 app.use('/api/dashboard-import', dashboardImportRoutes);
 app.use('/api/docs-browser', docsBrowserRoutes);
 app.use('/api/ecl', eclRoutes);
+// 第 3 波 · 营运供应链（COO）
+app.use('/api/vendor', vendorScorecardRoutes);
+app.use('/api/sop', sopRoutes);
+app.use('/api/inv', safetyStockRoutes);
+app.use('/api/delivery', deliveryRoutes);
+app.use('/api/qms', qmsRoutes);
 
 // ======= CTO-04 监控与备份（管理员权限由 monitor 路由内部 requireAdmin 管控） =======
 app.use('/api/monitor', monitorRoutes);
