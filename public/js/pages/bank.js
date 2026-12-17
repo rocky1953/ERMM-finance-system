@@ -18,10 +18,59 @@ registerPage('bank', async (c) => {
             </div>
             <div id="reconPanel">${t('loading')}</div>
         </div>
+        <div class="card">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="reconcileBankTxn()">⚖️ 自动对账</button>
+                <button class="btn btn-success" onclick="loadBankTxn()">🔄 ${t('refresh')}</button>
+                <span style="font-size:12px;color:#94a3b8;margin-left:6px;">银行流水（fin_bank_txn）与现金日记账自动对账</span>
+            </div>
+            <div id="bankTxnPanel">${t('loading')}</div>
+        </div>
     `;
     loadBank();
     loadReconcile();
+    loadBankTxn();
 });
+
+// FIN-04 银行流水同步与自动对账
+async function loadBankTxn() {
+    const el = document.getElementById('bankTxnPanel');
+    try {
+        const [txnRes, unmRes] = await Promise.all([
+            API.get(`/api/bank/txn?bu_no=${State.bu_no}&limit=50`),
+            API.get(`/api/bank/txn/unmatched?bu_no=${State.bu_no}`)
+        ]);
+        const txns = txnRes.data || [];
+        const unm = unmRes.data || {};
+        el.innerHTML = `
+            <div style="margin-bottom:10px;font-size:13px;color:#475569;">
+                银行流水 <b>${txns.length}</b> 笔 · 银行侧未达 <b style="color:#c0392b">${unm.bank_count || 0}</b> 笔 ·
+                现金侧未达 <b style="color:#b45309">${unm.cash_count || 0}</b> 笔
+            </div>
+            ${txns.length ? `<table class="data-table">
+                <thead><tr><th>日期</th><th>对方户名</th><th>方向</th><th class="num">金额</th><th>状态</th></tr></thead>
+                <tbody>${txns.map(t => `
+                    <tr>
+                        <td>${String(t.txn_date).substring(0, 10)}</td>
+                        <td>${t.counterparty || '-'}</td>
+                        <td>${t.DB_CR}</td>
+                        <td class="num">${UI.fmt(t.amount)}</td>
+                        <td>${t.status === 'matched'
+                            ? '<span style="color:#16a34a">已匹配</span>'
+                            : '<span style="color:#c0392b">未达</span>'}</td>
+                    </tr>`).join('')}</tbody>
+            </table>` : UI.empty('🏦', '暂无银行流水，可由银企直连或文件同步至 /api/bank/txn/sync')}
+        `;
+    } catch (e) { el.innerHTML = `<p style="color:#e74c3c">${e.message}</p>`; }
+}
+
+async function reconcileBankTxn() {
+    try {
+        const r = await API.post(`/api/bank/txn/reconcile?bu_no=${State.bu_no}`);
+        UI.toast(r.message || '对账完成', 'success');
+        loadBankTxn();
+    } catch (e) { UI.toast(e.message, 'error'); }
+}
 
 // CFO-09 银行对账（贷款 / 现金流水 / 付款明细 三方核对）
 async function loadReconcile() {

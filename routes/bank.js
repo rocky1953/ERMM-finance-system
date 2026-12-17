@@ -234,4 +234,91 @@ router.get('/reconcile/diff', async (req, res) => {
     } catch (err) { fail500(res, err); }
 });
 
+// ===== FIN-04 银行流水同步与自动对账（fin_bank_txn ↔ mgm_casher_details）=====
+
+/** GET /txn — 银行流水查询。Query: bu_no, status, limit */
+router.get('/txn', async (req, res) => {
+    try {
+        const { bu_no, status, limit = 200 } = req.query;
+        const cond = [], params = [];
+        if (bu_no) { cond.push('bu_no=?'); params.push(bu_no); }
+        if (status) { cond.push('status=?'); params.push(status); }
+        const w = cond.length ? 'WHERE ' + cond.join(' AND ') : '';
+        params.push(Number(limit));
+        const [rows] = await pool.execute(
+            `SELECT * FROM fin_bank_txn ${w} ORDER BY txn_date DESC, uid DESC LIMIT ?`, params);
+        ok(res, rows);
+    } catch (err) { fail500(res, err); }
+});
+
+/** POST /txn/sync — 批量同步银行流水（银企直连 / 文件接入的接收端）。Body: { items:[...] } */
+router.post('/txn/sync', async (req, res) => {
+    try {
+        const items = Array.isArray(req.body) ? req.body : (req.body.items || []);
+        if (!items.length) return fail(res, '请提供银行流水 items');
+        let inserted = 0, updated = 0;
+        for (const t of items) {
+            if (!t.bu_no || !t.txn_date || !t.DB_CR) return fail(res, '每笔流水需 bu_no / txn_date / DB_CR');
+            const [r] = await pool.execute(
+                `INSERT INTO fin_bank_txn (bu_no, acct_no, txn_date, DB_CR, amount, balance, bank_ref, counterparty, memo)
+                 VALUES (?,?,?,?,?,?,?,?,?)
+                 ON DUPLICATE KEY UPDATE
+                    txn_date=VALUES(txn_date), DB_CR=VALUES(DB_CR), amount=VALUES(amount),
+                    balance=VALUES(balance), counterparty=VALUES(counterparty), memo=VALUES(memo)`,
+                [t.bu_no, t.acct_no || null, t.txn_date, t.DB_CR, Number(t.amount || 0),
+                 t.balance != null ? Number(t.balance) : null, t.bank_ref || null,
+                 t.counterparty || null, t.memo || null]);
+            if (r.affectedRows === 1) inserted++; else updated++;
+        }
+        ok(res, { inserted, updated, total: items.length }, `同步完成：新增 ${inserted}，更新 ${updated}`);
+    } catch (err) { fail500(res, err); }
+});
+
+/** POST /txn/reconcile — 自动对账：把未达流水与现金日记账按金额+日期窗口匹配。Query: bu_no */
+router.post('/txn/reconcile', async (req, res) => {
+    try {
+        const { bu_no } = req.query;
+        const cond = [], params = [];
+        if (bu_no) { cond.push('bu_no=?'); params.push(bu_no); }
+        const w = cond.length ? 'AND ' + cond.join(' AND ') : '';
+        const [txns] = await pool.execute(
+            `SELECT * FROM fin_bank_txn WHERE status='unmatched' ${w}`, params);
+        let matched = 0;
+        for (const t of txns) {
+            const [c] = await pool.execute(
+                `SELECT uid FROM mgm_casher_details
+                 WHERE bu_no=? AND DB_CR=? AND ABS(sub_amt-?)<0.01
+                   AND wk_date BETWEEN DATE_SUB(?, INTERVAL 3 DAY) AND DATE_ADD(?, INTERVAL 3 DAY)
+                   AND uid NOT IN (SELECT matched_uid FROM fin_bank_txn WHERE matched_uid IS NOT NULL)
+                 ORDER BY ABS(DATEDIFF(wk_date,?)) LIMIT 1`,
+                [t.bu_no, t.DB_CR, t.amount, t.txn_date, t.txn_date, t.txn_date]);
+            if (c.length) {
+                await pool.execute(
+                    "UPDATE fin_bank_txn SET matched_uid=?, status='matched' WHERE uid=?", [c[0].uid, t.uid]);
+                matched++;
+            }
+        }
+        ok(res, { matched, unmatched: txns.length - matched, total: txns.length },
+            `对账完成：匹配 ${matched} 笔，未达 ${txns.length - matched} 笔`);
+    } catch (err) { fail500(res, err); }
+});
+
+/** GET /txn/unmatched — 未达账：银行流水未达 + 现金账未被匹配。Query: bu_no */
+router.get('/txn/unmatched', async (req, res) => {
+    try {
+        const { bu_no } = req.query;
+        const p = bu_no ? [bu_no] : [];
+        const [bank] = await pool.execute(
+            `SELECT * FROM fin_bank_txn WHERE status='unmatched' ${bu_no ? 'AND bu_no=?' : ''}
+             ORDER BY txn_date DESC LIMIT 100`, p);
+        const [cash] = await pool.execute(
+            `SELECT c.uid, c.bu_no, c.num_vman, c.sub_amt, c.DB_CR, c.wk_date
+             FROM mgm_casher_details c
+             LEFT JOIN fin_bank_txn t ON t.matched_uid = c.uid
+             WHERE t.matched_uid IS NULL ${bu_no ? 'AND c.bu_no=?' : ''}
+             ORDER BY c.wk_date DESC LIMIT 100`, p);
+        ok(res, { bank_unmatched: bank, bank_count: bank.length, cash_unmatched: cash, cash_count: cash.length });
+    } catch (err) { fail500(res, err); }
+});
+
 module.exports = router;

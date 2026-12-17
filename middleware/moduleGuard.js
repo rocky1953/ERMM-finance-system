@@ -95,7 +95,8 @@ const PREFIX_MODULE = {
     'pay-request': 'payRequest',
     'hr-efficiency': 'hrEfficiency',
     'dashboard-import': 'dashboardImport',
-    'docs-browser': 'docsBrowser'
+    'docs-browser': 'docsBrowser',
+    ecl: 'eclProvision'
 };
 
 const TTL_MS = 60 * 1000;
