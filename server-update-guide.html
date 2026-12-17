@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERMM 财务系统 · Ubuntu 伺服器运维手册</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    line-height: 1.7;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
+  .header {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    color: #fff;
+    padding: 30px 40px;
+    position: relative;
+  }
+  .header h1 { font-size: 24px; margin-bottom: 8px; }
+  .header p { opacity: 0.9; font-size: 14px; }
+  .download-btn {
+    position: absolute;
+    top: 50%;
+    right: 40px;
+    transform: translateY(-50%);
+    background: #fff;
+    color: #1565c0;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .download-btn:hover { background: #e3f2fd; transform: translateY(-50%) scale(1.03); }
+  .content { padding: 30px 40px; }
+  h2 { font-size: 20px; color: #1565c0; margin: 34px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #e3f2fd; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 16px; color: #2c3e50; margin: 22px 0 10px; }
+  h4 { font-size: 14px; color: #37474f; margin: 16px 0 8px; }
+  p { margin-bottom: 12px; }
+  .intro { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px; }
+  .method-tag { display: inline-block; background: #ff9800; color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 8px; }
+  .method-tag.alt { background: #2196f3; }
+  pre {
+    background: #263238;
+    color: #eceff1;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 10px 0 20px;
+  }
+  code { font-family: "Consolas", "Monaco", monospace; }
+  p code, li code, td code { background: #eceff1; color: #c62828; padding: 1px 6px; border-radius: 3px; font-size: 13px; }
+  .step { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .step-num { display: inline-block; background: #1565c0; color: #fff; width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 28px; font-weight: 600; font-size: 13px; margin-right: 10px; }
+  .step h3 { display: inline; }
+  .note { background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  .warn { background: #ffebee; border-left: 4px solid #f44336; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  .tip { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid #e0e0e0; padding: 10px 14px; text-align: left; vertical-align: top; }
+  th { background: #f5f5f5; font-weight: 600; }
+  tr:nth-child(even) { background: #fafafa; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin-bottom: 6px; }
+  .footer { background: #f5f7fa; padding: 16px 40px; text-align: center; color: #78909c; font-size: 13px; border-top: 1px solid #e0e0e0; }
+  .toc { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 18px 24px; margin-bottom: 24px; }
+  .toc h3 { margin: 0 0 10px; font-size: 15px; color: #1565c0; }
+  .toc ol { margin: 0 0 0 20px; columns: 2; column-gap: 32px; font-size: 14px; }
+  .toc a { color: #37474f; text-decoration: none; }
+  .toc a:hover { color: #1565c0; text-decoration: underline; }
+  .faq { border: 1px solid #e9ecef; border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; background: #fff; }
+  .faq .q { font-weight: 600; color: #c62828; margin-bottom: 6px; }
+  .faq .a { font-size: 14px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; color: #fff; }
+  .badge.ok { background: #43a047; }
+  .badge.bad { background: #e53935; }
+  .badge.mid { background: #fb8c00; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; border-radius: 0; max-width: 100%; }
+    .header { background: #1565c0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 20px; }
+    .download-btn { display: none !important; }
+    .content { padding: 20px; }
+    pre { white-space: pre-wrap; word-wrap: break-word; }
+    .step, .intro, .note, .warn, .tip, .faq, .toc { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    .toc ol { columns: 2; }
+  }
+  @media (max-width: 600px) {
+    .header { padding: 20px; }
+    .download-btn { position: static; transform: none; margin-top: 12px; display: inline-flex; }
+    .content { padding: 20px; }
+    .toc ol { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>ERMM 财务系统 · Ubuntu 伺服器运维手册</h1>
+    <p>首次部署 · 日常更新 · 配置说明 · 备份恢复 · 日志监控 · 回滚 · 故障排错</p>
+    <button class="download-btn" onclick="downloadPDF()">⬇ 下载为 PDF</button>
+  </div>
+
+  <div class="content">
+    <div class="intro">
+      <strong>💡 说明：</strong>本手册适用于 ERMM 财务系统在 Ubuntu 伺服器上的日常运维。日常更新<strong>推荐使用方式一「一键脚本」</strong>（内置失败自动回滚）；需要逐步控制或排查时使用方式二「手动分步」。
+    </div>
+
+    <div class="toc">
+      <h3>目录</h3>
+      <ol>
+        <li><a href="#s1">系统架构与关键参数</a></li>
+        <li><a href="#s2">日常更新 · 方式一：一键脚本</a></li>
+        <li><a href="#s3">日常更新 · 方式二：手动分步</a></li>
+        <li><a href="#s4">配置与环境变量说明</a></li>
+        <li><a href="#s5">首次部署（全新伺服器）</a></li>
+        <li><a href="#s6">备份与恢复</a></li>
+        <li><a href="#s7">日志查看与监控</a></li>
+        <li><a href="#s8">失败回滚</a></li>
+        <li><a href="#s9">常见问题与排错</a></li>
+        <li><a href="#s10">上线检查清单</a></li>
+      </ol>
+    </div>
+
+    <!-- 1 -->
+    <h2 id="s1">1. 系统架构与关键参数</h2>
+    <table>
+      <thead><tr><th>项目</th><th>默认值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>项目目录 APP_DIR</td><td><code>/root/Project/ERMM-finance-system</code></td><td>Git 仓库根目录</td></tr>
+        <tr><td>分支 BRANCH</td><td><code>main</code></td><td>部署拉取的分支</td></tr>
+        <tr><td>PM2 进程名 PM2_NAME</td><td><code>ermm-finance-system</code></td><td>见 ecosystem.config.js</td></tr>
+        <tr><td>服务端口 PORT</td><td><code>3008</code></td><td>健康检查 <code>/api/health</code></td></tr>
+        <tr><td>运行模式</td><td><code>fork / 1 实例</code></td><td>内存超 512M 自动重启</td></tr>
+        <tr><td>错误日志</td><td><code>./logs/err.log</code></td><td>PM2 error_file</td></tr>
+        <tr><td>访问日志</td><td><code>./logs/out.log</code></td><td>PM2 out_file</td></tr>
+        <tr><td>备份目录</td><td><code>./backups</code></td><td>数据库 sql + 代码包 tar.gz</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><strong>提示：</strong>deploy.sh 会自动识别 PM2 实际进程名。若服务器上的进程名与配置不一致，脚本会改用「本项目目录下运行 app.js 的进程」，不会误改其他服务。</div>
+
+    <!-- 2 -->
+    <h2 id="s2">2. 日常更新 · <span class="method-tag">推荐</span>方式一：一键脚本</h2>
+    <p>直接执行项目根目录下的 <code>deploy.sh</code>，自动完成 7 步流程，并内置失败自动回滚。</p>
+
+<pre><code>cd /root/Project/ERMM-finance-system
+./deploy.sh</code></pre>
+
+    <h3>可选参数</h3>
+    <table>
+      <thead><tr><th>参数</th><th>作用</th><th>适用场景</th></tr></thead>
+      <tbody>
+        <tr><td><code>--skip-db</code></td><td>跳过数据库迁移</td><td>本次无资料表变更，只拉代码 + 重启</td></tr>
+        <tr><td><code>--skip-install</code></td><td>跳过 npm install</td><td>package.json / package-lock.json 未变</td></tr>
+        <tr><td><code>--skip-backup</code></td><td>跳过部署前备份</td><td>不推荐；仅在已手动备份时使用</td></tr>
+        <tr><td><code>--help</code></td><td>查看脚本帮助</td><td>不确定用法时</td></tr>
+      </tbody>
+    </table>
+
+    <h3>deploy.sh 执行流程</h3>
+    <table>
+      <thead><tr><th>步骤</th><th>说明</th><th>失败后果</th></tr></thead>
+      <tbody>
+        <tr><td>0/7</td><td>记录当前版本（作为失败回滚点），检测未提交改动</td><td>—</td></tr>
+        <tr><td>1/7</td><td><code>git fetch</code> + <code>git pull --ff-only</code></td><td>未改动代码，安全退出</td></tr>
+        <tr><td>2/7</td><td><code>npm install --production</code></td><td>自动回滚代码 + 重启</td></tr>
+        <tr><td>3/7</td><td>部署前备份（数据库 + 代码包）</td><td>中止部署（代码已更新，可手动回滚）</td></tr>
+        <tr><td>4/7</td><td>数据库迁移（建表脚本 + 增量迁移）</td><td>自动回滚代码 + 重启</td></tr>
+        <tr><td>5/7</td><td><code>pm2 restart</code> 重启服务</td><td>自动回滚并重启</td></tr>
+        <tr><td>6/7</td><td>健康检查 <code>curl /api/health</code>（最多等 20 秒）</td><td>自动回滚并重启</td></tr>
+        <tr><td>7/7</td><td>输出 <code>pm2 status</code> 与更新前后版本</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <div class="note">回滚点在第 1 步成功后才会「武装」（ARMED）；若在拉代码阶段就失败，不会触发回滚，避免误操作。</div>
+
+    <!-- 3 -->
+    <h2 id="s3">3. 日常更新 · <span class="method-tag alt">手动</span>方式二：手动分步</h2>
+
+    <div class="step">
+      <h3><span class="step-num">0</span>进入项目目录 &amp; 环境检查</h3>
+<pre><code>cd /root/Project/ERMM-finance-system
+
+# 确认必要工具存在
+command -v git && command -v node && command -v pm2 || echo "缺少依赖工具"
+node -v && npm -v && pm2 -v</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">1</span>记录当前版本（回滚点）</h3>
+<pre><code>PREV_COMMIT=$(git rev-parse HEAD)
+echo "当前提交：$(git rev-parse --short HEAD) $(git log -1 --pretty=%s)"
+
+# 检查是否有未提交的本地改动
+git status --short</code></pre>
+      <div class="note">若有未提交改动（常见为手动改过的 .env），先执行 <code>git stash</code>，pull 后再 <code>git stash pop</code>。</div>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">2</span>拉取 GitHub 最新代码</h3>
+<pre><code>git fetch origin main
+git pull --ff-only origin main
+
+# 查看本次更新内容
+git diff --stat "$PREV_COMMIT..HEAD"</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">3</span>更新 npm 依赖</h3>
+<pre><code># package.json 未变时可跳过
+npm install --production</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">4</span>部署前备份（数据库 + 代码包）</h3>
+<pre><code>APP_DIR=/root/Project/ERMM-finance-system bash scripts/server_backup.sh</code></pre>
+      <div class="note">备份内容：数据库（mysqldump 一致快照）+ 代码包 tar.gz（含 .env，权限 600）。失败时不要继续部署。</div>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">5</span>数据库迁移</h3>
+<pre><code># 5a. 建表 / 扩栏脚本（幂等，可重复执行）
+for s in add_daily_report.js add_daily_report_target.js add_annual_review.js \
+         add_okr.js add_ai_records.js add_cash_safe_level.js add_integration.js \
+         add_llm_config.js add_daily_report_lock_audit.js add_dr_forecast_alert.js \
+         add_p1p2_tables.js add_new_features_tables.js add_admin_column.js \
+         add_user_cols.js add_scenario_saved.js ; do
+  [ -f "database/$s" ] && node "database/$s"
+done
+
+# 5b. 增量迁移（台账比对，只执行未执行过的迁移档）
+node scripts/db_migrate.js</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">6</span>重启 PM2 服务</h3>
+<pre><code># 确认进程名（若与配置不一致会自动检测）
+pm2 describe ermm-finance-system >/dev/null 2>&1 || \
+  pm2 jlist | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{JSON.parse(s).filter(a=>/app\.js/i.test((a.pm2_env||{}).pm_exec_path||"")).forEach(a=>console.log(a.name))})'
+
+# 重启（假设进程名为 ermm-finance-system，请替换为实际名称）
+pm2 restart ermm-finance-system --update-env
+pm2 save</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">7</span>健康检查</h3>
+<pre><code>PORT=3008
+HEALTHY=0
+for i in $(seq 1 10); do
+  if curl -sf "http://127.0.0.1:${PORT}/api/health"; then
+    HEALTHY=1
+    break
+  fi
+  echo "等待服务就绪… ($i/10)"
+  sleep 2
+done
+[ "$HEALTHY" = 1 ] || echo "健康检查失败，请查看：pm2 logs ermm-finance-system --lines 40"</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">8</span>完成确认</h3>
+<pre><code>pm2 status ermm-finance-system
+echo "更新前：$(git rev-parse --short $PREV_COMMIT)"
+echo "更新后：$(git rev-parse --short HEAD) $(git log -1 --pretty=%s)"</code></pre>
+      <div class="note">前端有改动时，请通知使用者按 <code>Ctrl+Shift+R</code> 强制刷新浏览器缓存。</div>
+    </div>
+
+    <!-- 4 -->
+    <h2 id="s4">4. 配置与环境变量说明</h2>
+
+    <h3>4.1 deploy.sh 可覆盖的环境变量</h3>
+    <p>无需改脚本，可在命令前直接赋值覆盖：</p>
+<pre><code># 例：换目录 / 换分支 / 换端口
+APP_DIR=/srv/ermm BRANCH=release PM2_NAME=ermm PORT=3008 ./deploy.sh</code></pre>
+    <table>
+      <thead><tr><th>变量</th><th>默认值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>APP_DIR</code></td><td>/root/Project/ERMM-finance-system</td><td>项目目录（必须是 Git 仓库）</td></tr>
+        <tr><td><code>BRANCH</code></td><td>main</td><td>拉取的分支</td></tr>
+        <tr><td><code>PM2_NAME</code></td><td>ermm-finance-system</td><td>PM2 进程名</td></tr>
+        <tr><td><code>PORT</code></td><td>3008</td><td>健康检查端口</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.2 server_backup.sh 可覆盖的环境变量</h3>
+    <table>
+      <thead><tr><th>变量</th><th>默认值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>APP_DIR</code></td><td>脚本上一级目录</td><td>项目目录</td></tr>
+        <tr><td><code>BACKUP_KEEP</code></td><td>10</td><td>代码包保留份数（GFS 清理）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.3 .env 关键配置（数据库与 JWT）</h3>
+    <p>参考项目根目录 <code>.env.example</code>，复制为 <code>.env</code> 后填入真实值。<code>.env</code> 不纳入 Git，改动不会被 git pull 覆盖。</p>
+    <table>
+      <thead><tr><th>分组</th><th>键名</th><th>必填</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>数据库</td><td><code>DB_HOST</code> / <code>DB_PORT</code></td><td><span class="badge bad">是</span></td><td>默认 127.0.0.1:3306</td></tr>
+        <tr><td>数据库</td><td><code>DB_USER</code> / <code>DB_PASSWORD</code></td><td><span class="badge bad">是</span></td><td>备份 mysqldump 也依赖此项</td></tr>
+        <tr><td>数据库</td><td><code>DB_NAME</code></td><td><span class="badge bad">是</span></td><td>默认 ERMM_db</td></tr>
+        <tr><td>JWT</td><td><code>JWT_SECRET</code></td><td><span class="badge bad">是</span></td><td>随机 64 位字符串，泄露需立即更换</td></tr>
+        <tr><td>JWT</td><td><code>JWT_EXPIRES_IN</code></td><td><span class="badge mid">否</span></td><td>默认 24h</td></tr>
+        <tr><td>服务</td><td><code>PORT</code></td><td><span class="badge mid">否</span></td><td>默认 3008</td></tr>
+        <tr><td>通知</td><td><code>SMTP_*</code></td><td><span class="badge ok">选填</span></td><td>邮件通知</td></tr>
+        <tr><td>通知</td><td><code>LARK_WEBHOOK_URL</code></td><td><span class="badge ok">选填</span></td><td>飞书群机器人</td></tr>
+        <tr><td>通知</td><td><code>WXWORK_WEBHOOK_URL</code></td><td><span class="badge ok">选填</span></td><td>企业微信群机器人</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><strong>安全：</strong>不要在命令行或脚本中明文写 access_token / DB_PASSWORD；统一从 <code>.env</code> 或数据库码表读取。<code>.env</code> 权限建议 <code>chmod 600 .env</code>。</div>
+
+    <h3>4.4 ecosystem.config.js 关键项</h3>
+<pre><code>name: 'ermm-finance-system'   # PM2 进程名
+script: './app.js'
+env_production: { NODE_ENV: 'production', PORT: 3008 }
+instances: '1', exec_mode: 'fork'
+max_memory_restart: '512M'
+error_file: './logs/err.log' / out_file: './logs/out.log'</code></pre>
+
+    <!-- 5 -->
+    <h2 id="s5">5. 首次部署（全新伺服器）</h2>
+    <div class="step">
+      <h3><span class="step-num">1</span>安装基础环境</h3>
+<pre><code># Node.js 18+ / git / mysql client
+sudo apt update
+sudo apt install -y git curl mysql-client
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt install -y nodejs
+sudo npm install -g pm2</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">2</span>拉取代码并配置 .env</h3>
+<pre><code>mkdir -p /root/Project
+cd /root/Project
+git clone https://github.com/rocky1953/ERMM-finance-system.git
+cd ERMM-finance-system
+
+cp .env.example .env
+vi .env          # 填写 DB_*、JWT_SECRET
+chmod 600 .env</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">3</span>安装依赖 + 初始化数据库 + 启动</h3>
+<pre><code>npm install --production
+node scripts/db_migrate.js          # 建表与增量迁移
+pm2 start ecosystem.config.js --env production
+pm2 save
+pm2 startup                          # 设置开机自启（按提示执行输出的命令）</code></pre>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">4</span>验证</h3>
+<pre><code>curl -s http://127.0.0.1:3008/api/health
+pm2 status
+pm2 logs ermm-finance-system --lines 30</code></pre>
+    </div>
+
+    <!-- 6 -->
+    <h2 id="s6">6. 备份与恢复</h2>
+
+    <h3>6.1 备份脚本用法</h3>
+<pre><code>cd /root/Project/ERMM-finance-system
+
+bash scripts/server_backup.sh              # 数据库 + 代码包
+bash scripts/server_backup.sh --db-only    # 只备份数据库
+bash scripts/server_backup.sh --code-only  # 只打包代码
+bash scripts/server_backup.sh --help</code></pre>
+    <div class="note">数据库备份走 <code>mysqldump --single-transaction</code> 一致快照；代码包默认保留最近 <code>BACKUP_KEEP=10</code> 份，旧包自动清理。</div>
+
+    <h3>6.2 数据库备份管理（scripts/backup.js）</h3>
+<pre><code>node scripts/backup.js backup                      # 手动备份（MANUAL）
+node scripts/backup.js backup --type=AUTO --remark "部署前备份"
+node scripts/backup.js list                        # 最近 50 条备份记录
+node scripts/backup.js restore &lt;文件名|backup_log.id&gt;   # 恢复
+node scripts/backup.js prune                       # 强制执行保留策略</code></pre>
+    <div class="tip"><strong>恢复机制：</strong>执行 restore 前会自动生成一份「恢复前快照」，恢复点与快照点永远保留、不会被 GFS 清理，可再次回退。</div>
+
+    <h3>6.3 代码包恢复</h3>
+<pre><code># 查看可用代码包
+ls -lht backups/code/code_*.tar.gz | head
+
+# 解压到目标目录（会覆盖同名文件）
+tar xzf backups/code/code_20261206_101500.tar.gz -C /root/Project/ERMM-finance-system
+
+# 重启服务
+pm2 restart ermm-finance-system --update-env</code></pre>
+
+    <h3>6.4 GFS 保留策略</h3>
+    <table>
+      <thead><tr><th>类型</th><th>保留</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>日备</td><td>7 天</td><td>每日 AUTO 备份</td></tr>
+        <tr><td>周备</td><td>按策略</td><td>每周保留一份</td></tr>
+        <tr><td>月备</td><td>按策略</td><td>每月保留一份</td></tr>
+        <tr><td>恢复点</td><td>永久</td><td>restored_from_id 非空者不清理</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 7 -->
+    <h2 id="s7">7. 日志查看与监控</h2>
+<pre><code>pm2 status                                  # 进程状态 / CPU / 内存 / 重启次数
+pm2 logs ermm-finance-system --lines 100    # 最近 100 行日志
+pm2 logs ermm-finance-system --err          # 只看错误日志
+pm2 flush                                   # 清空日志
+
+tail -f logs/err.log                        # 直接看错误日志文件
+tail -f logs/out.log                        # 直接看输出日志
+
+curl -s http://127.0.0.1:3008/api/health    # 健康检查</code></pre>
+    <div class="note">若 <code>pm2 status</code> 中 <code>↺</code>（重启次数）持续增长，说明进程在崩溃重启，应优先看 <code>logs/err.log</code> 定位原因。</div>
+
+    <!-- 8 -->
+    <h2 id="s8">8. 失败回滚</h2>
+
+    <h3>8.1 自动回滚（deploy.sh）</h3>
+    <p>使用 <code>./deploy.sh</code> 时，第 1 步成功后任一环节失败，会自动执行：<code>git reset --hard 回滚点</code> → <code>npm install --production</code> → <code>pm2 restart</code>。</p>
+
+    <h3>8.2 手动回滚</h3>
+<pre><code>cd /root/Project/ERMM-finance-system
+
+# 1) 回到部署前提交（有 $PREV_COMMIT 变量时）
+git reset --hard "$PREV_COMMIT"
+
+# 或指定提交
+git reset --hard &lt;commit-hash&gt;
+
+# 2) 重装依赖并重启
+npm install --production
+pm2 restart ermm-finance-system --update-env
+
+# 3) 验证
+curl -s http://127.0.0.1:3008/api/health</code></pre>
+    <div class="warn"><strong>注意：</strong><code>git reset --hard</code> 会丢弃本地未提交改动。若手动改过 .env 以外的文件，请先备份。数据库结构变更不会被 git 回滚，如需回退数据请用 <code>node scripts/backup.js restore &lt;备份&gt;</code>。</div>
+
+    <!-- 9 -->
+    <h2 id="s9">9. 常见问题与排错</h2>
+
+    <div class="faq">
+      <div class="q">Q1. git pull 报错：Your local changes would be overwritten</div>
+      <div class="a">
+        服务器有未提交的本地改动（常见是手动改过 <code>.env</code>）。处理：
+<pre><code>git stash
+git pull --ff-only origin main
+git stash pop</code></pre>
+        若 stash pop 出现冲突，先确认改动内容再手动合并；不确定时用 <code>git stash list</code> 找回原始暂存版本。
+      </div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q2. 备份失败，提示 mysqldump 不可用</div>
+      <div class="a">安装 mysql 客户端：<code>sudo apt install -y mysql-client</code>；确认 <code>.env</code> 中 <code>DB_USER/DB_PASSWORD</code> 正确；确认磁盘空间 <code>df -h</code>。备份失败时 deploy.sh 会中止部署，不会带着无备份状态继续。</div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q3. pm2 找不到进程 ermm-finance-system</div>
+      <div class="a">脚本会按「项目目录内运行 app.js 的进程」自动匹配。也可手动查看：<code>pm2 jlist | grep -i app.js</code>。若要统一命名：<code>pm2 delete 旧名</code> 后 <code>pm2 start ecosystem.config.js --env production</code>。</div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q4. 健康检查失败（/api/health 无响应）</div>
+      <div class="a">
+        按顺序排查：
+        <ol>
+          <li><code>pm2 status</code> 看进程是否 online、重启次数是否激增</li>
+          <li><code>pm2 logs ermm-finance-system --err --lines 60</code> 看报错</li>
+          <li>确认端口未被占用：<code>ss -lntp | grep 3008</code></li>
+          <li>确认数据库可连：检查 <code>.env</code> 与 <code>mysql -h127.0.0.1 -u用户 -p</code></li>
+          <li>确认依赖完整：<code>npm install --production</code></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q5. 数据库迁移脚本报错 / 卡住</div>
+      <div class="a">确认 MySQL 可连、账号有 DDL 权限；<code>database/*.js</code> 为幂等脚本可重复执行；增量迁移通过 <code>node scripts/db_migrate.js</code> 按台账只跑未执行档。若中途失败，可先 <code>--skip-db</code> 完成代码更新，再单独排查迁移。</div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q6. 更新后页面样式/功能没变化</div>
+      <div class="a">浏览器缓存。请使用者按 <code>Ctrl+Shift+R</code>（Mac 为 <code>Cmd+Shift+R</code>）强制刷新；或清缓存后重进。</div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q7. 更新后想撤销（代码层面）</div>
+      <div class="a">见第 8 节手动回滚。快速做法：<code>git reset --hard HEAD~1</code> → <code>npm install --production</code> → <code>pm2 restart ermm-finance-system --update-env</code>。</div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q8. 部署脚本报“未知参数”</div>
+      <div class="a">只支持 <code>--skip-db</code> / <code>--skip-install</code> / <code>--skip-backup</code> / <code>-h|--help</code>。注意不要写成 <code>--skip_db</code> 或带等号。</div>
+    </div>
+
+    <div class="faq">
+      <div class="q">Q9. 语音 / AI 功能不可用</div>
+      <div class="a">确认数据库码表中 TTS / ASR 的 app_id、access_token 已配置；浏览器麦克风仅在 <strong>HTTPS 或 localhost</strong> 下可用，用 IP 或域名访问需配置 HTTPS。可调 <code>GET /api/voice/status</code> 查看服务状态。</div>
+    </div>
+
+    <!-- 10 -->
+    <h2 id="s10">10. 上线检查清单</h2>
+    <table>
+      <thead><tr><th>检查项</th><th>命令 / 方法</th><th>预期</th></tr></thead>
+      <tbody>
+        <tr><td>代码版本</td><td><code>git log -1 --oneline</code></td><td>为最新目标提交</td></tr>
+        <tr><td>依赖完整</td><td><code>npm install --production</code></td><td>无报错</td></tr>
+        <tr><td>数据库迁移</td><td><code>node scripts/db_migrate.js</code></td><td>无失败档</td></tr>
+        <tr><td>进程状态</td><td><code>pm2 status</code></td><td>online，重启次数不增长</td></tr>
+        <tr><td>健康检查</td><td><code>curl -s 127.0.0.1:3008/api/health</code></td><td>返回正常 JSON</td></tr>
+        <tr><td>错误日志</td><td><code>pm2 logs --err --lines 50</code></td><td>无新增异常</td></tr>
+        <tr><td>备份可用</td><td><code>ls -lht backups/</code></td><td>存在本次备份</td></tr>
+        <tr><td>前端缓存</td><td>通知使用者 Ctrl+Shift+R</td><td>页面为新版</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip">
+      <strong>✅ 建议：</strong>日常更新统一使用方式一 <code>./deploy.sh</code>，它内置失败自动回滚、PM2 进程名自动识别、健康检查，比分步手动执行更安全。
+    </div>
+  </div>
+
+  <div class="footer">
+    ERMM 财务系统 · Ubuntu 伺服器运维手册 · 更新日期 2026-12-09
+  </div>
+</div>
+
+<script>
+  function downloadPDF() {
+    window.print();
+  }
+</script>
+</body>
+</html>

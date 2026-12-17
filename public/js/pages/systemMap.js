@@ -2,15 +2,19 @@
  * ERMM 系统架构图
  * 点击左侧「ERMM」标志打开；纯 SVG 渲染，无外部依赖。
  * 支持简体中文 / 繁体中文 / 英文切换，卡片可点击跳转到对应模块。
+ * 布局：五大业务域主干 + 第六栏「系统管理与文档」+ 底部支撑层。
  */
 const SystemMap = (() => {
-    const W = 1280;
-    const H = 870;
+    const W = 1420;
+    const H = 1000;
     const CARD_H = 72;
     const GAP = 16;
     const TOP = 66;
     const FONT = "system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif";
-    const NUMERALS = ['①', '②', '③', '④', '⑤'];
+    const NUMERALS = ['①', '②', '③', '④', '⑤', '⑥'];
+    // 支撑层纵向位置（位于各业务域下方）
+    const SUPPORT_Y = 878;
+    const SUPPORT_CARD_Y = 908;
 
     const LANGS = [
         { code: 'zh-CN', label: '简体中文' },
@@ -30,7 +34,7 @@ const SystemMap = (() => {
             clickOpen: '（点击打开）',
             lanes: {
                 ingest: '数据接入', doc: 'ERP 原始单据', settle: '结算与资金',
-                gl: '核算与税务', bi: '报表与决策',
+                gl: '核算与税务', bi: '报表与决策', admin: '系统管理与文档',
             },
             nodes: {
                 extErp: ['第三方 ERP', '接单 / 采购 / 制造资料'],
@@ -38,6 +42,7 @@ const SystemMap = (() => {
                 sql: ['SQL 线上整合', '数据源 · 定时任务 · 别名映射'],
                 batch: ['批次管线', 'Step1~Step7 加工与重算'],
                 ingestCheck: ['导入校验', '必填 · 唯一键 · 错误日志'],
+                dashboardImport: ['导入仪表板资料', '财务摘要 · 发票 · 水位 · 标杆'],
                 po: ['采购订单 PO', 'PO 暂存 → 正式 PO'],
                 so: ['销售订单 SO', 'SO 交货单 DN'],
                 mo: ['制造工单 MO', '用料 / 工艺 / 报工 / 生产明细'],
@@ -59,11 +64,21 @@ const SystemMap = (() => {
                 budget: ['预算与预测', '预算编制 · 财务预测 · 现金预测'],
                 kpi: ['风险与 KPI', '预警指标 · 门槛 · 异常甄别'],
                 drill: ['多维下钻', '行动追踪 · 预警通知'],
-                ai: ['AI 问答 / 情景模拟', '自然语言查询 · What-if'],
+                dailySummary: ['每日 AI 摘要', '集团财报 · 风险 · 预警'],
+                boardPack: ['董事会报告包', '生成 · 留存 · PDF / PPTX'],
+                ai: ['AI 问答 / 语音 / 模拟', '自然语言 · 语音 · What-if'],
+                user: ['使用者管理', '账号 · 角色 · 公司别'],
+                permission: ['功能权限', '角色 · 模块 · 管理员专属'],
+                codeTable: ['系统码表', '币种 · 税率 · 参数'],
+                audit: ['操作审计', '登录 · 写入 · API 日志'],
+                llmAudit: ['AI 治理', '提示词 · 调用 · 成本'],
+                dataQuality: ['数据质量扫描', '完整性 · 一致性校验'],
+                docsBrowser: ['文档浏览', 'HTML/MD/PDF/PPT · 目录切换'],
+                docGuides: ['手册与架构文档', '角色手册 · 架构图 · 数据表关系'],
             },
             support: {
-                master: ['主档管理', '往来对象 · 分公司 · KPI 门槛'],
-                system: ['系统管理', '使用者 · 系统设定 · 数据源 · 执行日志'],
+                master: ['主档管理', '往来对象 · 分公司 · KPI 门槛 · 合同主档'],
+                system: ['系统管理', '系统设定 · 数据源 · 执行日志'],
             },
             labels: {
                 '订单': '订单', 'Excel': 'Excel', 'SQL': 'SQL', 'Step1~7': 'Step1~7',
@@ -71,7 +86,7 @@ const SystemMap = (() => {
                 '减值': '减值', '总账': '总账', '资金': '资金', '税额': '税额',
                 '汇总': '汇总', '报表': '报表', '合并': '合并', 'KPI': 'KPI',
                 '下钻': '下钻', '投产': '投产', '入库': '入库', '对账': '对账',
-                '付款': '付款', '预警': '预警', '模拟': '模拟',
+                '付款': '付款', '预警': '预警', '模拟': '模拟', '权限': '权限',
             },
         },
 
@@ -86,7 +101,7 @@ const SystemMap = (() => {
             clickOpen: '（點擊開啟）',
             lanes: {
                 ingest: '資料接入', doc: 'ERP 原始單據', settle: '結算與資金',
-                gl: '核算與稅務', bi: '報表與決策',
+                gl: '核算與稅務', bi: '報表與決策', admin: '系統管理與文件',
             },
             nodes: {
                 extErp: ['第三方 ERP', '接單 / 採購 / 製造資料'],
@@ -94,6 +109,7 @@ const SystemMap = (() => {
                 sql: ['SQL 線上整合', '資料源 · 定時任務 · 別名映射'],
                 batch: ['批次管線', 'Step1~Step7 加工與重算'],
                 ingestCheck: ['匯入校驗', '必填 · 唯一鍵 · 錯誤日誌'],
+                dashboardImport: ['匯入儀表板資料', '財務摘要 · 發票 · 水位 · 標竿'],
                 po: ['採購訂單 PO', 'PO 暫存 → 正式 PO'],
                 so: ['銷售訂單 SO', 'SO 交貨單 DN'],
                 mo: ['製造工單 MO', '用料 / 工藝 / 報工 / 生產明細'],
@@ -115,11 +131,21 @@ const SystemMap = (() => {
                 budget: ['預算與預測', '預算編製 · 財務預測 · 現金預測'],
                 kpi: ['風險與 KPI', '預警指標 · 門檻 · 異常甄別'],
                 drill: ['多維下鑽', '行動追蹤 · 預警通知'],
-                ai: ['AI 問答 / 情景模擬', '自然語言查詢 · What-if'],
+                dailySummary: ['每日 AI 摘要', '集團財報 · 風險 · 預警'],
+                boardPack: ['董事會報告包', '生成 · 留存 · PDF / PPTX'],
+                ai: ['AI 問答 / 語音 / 模擬', '自然語言 · 語音 · What-if'],
+                user: ['使用者管理', '帳號 · 角色 · 公司別'],
+                permission: ['功能權限', '角色 · 模組 · 管理員專屬'],
+                codeTable: ['系統碼表', '幣別 · 稅率 · 參數'],
+                audit: ['操作審計', '登入 · 寫入 · API 日誌'],
+                llmAudit: ['AI 治理', '提示詞 · 調用 · 成本'],
+                dataQuality: ['資料品質掃描', '完整性 · 一致性校驗'],
+                docsBrowser: ['文件瀏覽', 'HTML/MD/PDF/PPT · 目錄切換'],
+                docGuides: ['手冊與架構文件', '角色手冊 · 架構圖 · 資料表關係'],
             },
             support: {
-                master: ['主檔管理', '往來對象 · 分公司 · KPI 門檻'],
-                system: ['系統管理', '使用者 · 系統設定 · 資料源 · 執行日誌'],
+                master: ['主檔管理', '往來對象 · 分公司 · KPI 門檻 · 合同主檔'],
+                system: ['系統管理', '系統設定 · 資料源 · 執行日誌'],
             },
             labels: {
                 '订单': '訂單', 'Excel': 'Excel', 'SQL': 'SQL', 'Step1~7': 'Step1~7',
@@ -127,7 +153,7 @@ const SystemMap = (() => {
                 '减值': '減值', '总账': '總帳', '资金': '資金', '税额': '稅額',
                 '汇总': '彙總', '报表': '報表', '合并': '合併', 'KPI': 'KPI',
                 '下钻': '下鑽', '投产': '投產', '入库': '入庫', '对账': '對帳',
-                '付款': '付款', '预警': '預警', '模拟': '模擬',
+                '付款': '付款', '预警': '預警', '模拟': '模擬', '权限': '權限',
             },
         },
 
@@ -142,7 +168,7 @@ const SystemMap = (() => {
             clickOpen: ' (click to open)',
             lanes: {
                 ingest: 'Data Ingest', doc: 'ERP Documents', settle: 'Settlement & Treasury',
-                gl: 'Accounting & Tax', bi: 'Reporting & Decisions',
+                gl: 'Accounting & Tax', bi: 'Reporting & Decisions', admin: 'System & Docs',
             },
             nodes: {
                 extErp: ['Third-party ERP', 'Sales / Purchase / Mfg'],
@@ -150,6 +176,7 @@ const SystemMap = (() => {
                 sql: ['SQL Integration', 'Sources · Jobs · Alias mapping'],
                 batch: ['Batch Pipeline', 'Step1–7 processing'],
                 ingestCheck: ['Import Validation', 'Required · Unique keys · Errors'],
+                dashboardImport: ['Dashboard Import', 'Summary · Invoice · Benchmark'],
                 po: ['Purchase Order (PO)', 'PO staging → Official PO'],
                 so: ['Sales Order (SO)', 'SO · Delivery Note (DN)'],
                 mo: ['Manufacturing Order', 'MO · Components · Routing · Reporting'],
@@ -171,11 +198,21 @@ const SystemMap = (() => {
                 budget: ['Budget & Forecast', 'Budgeting · Forecast · Cash forecast'],
                 kpi: ['Risk & KPI', 'Alerts · Thresholds · Anomaly'],
                 drill: ['Drill-down', 'Action tracking · Alerts'],
-                ai: ['AI Q&A / Simulation', 'Natural language · What-if'],
+                dailySummary: ['Daily AI Summary', 'Group financials · Risks'],
+                boardPack: ['Board Pack', 'Generate · PDF / PPTX'],
+                ai: ['AI Q&A / Voice / Sim', 'NL · Voice · What-if'],
+                user: ['User Management', 'Accounts · Roles · BU'],
+                permission: ['Permissions', 'Roles · Modules · Admin-only'],
+                codeTable: ['System Codes', 'Currency · Tax · Params'],
+                audit: ['Audit Trail', 'Login · Writes · API logs'],
+                llmAudit: ['AI Governance', 'Prompts · Calls · Cost'],
+                dataQuality: ['Data Quality', 'Completeness · Consistency'],
+                docsBrowser: ['Doc Browser', 'HTML/MD/PDF/PPT · Folders'],
+                docGuides: ['Guides & Architecture', 'Role manuals · Diagrams'],
             },
             support: {
-                master: ['Master Data', 'Partners · Branches · KPI thresholds'],
-                system: ['System Administration', 'Users · Settings · Sources · Logs'],
+                master: ['Master Data', 'Partners · Branches · KPI thresholds · Contracts'],
+                system: ['System Administration', 'Settings · Sources · Logs'],
             },
             labels: {
                 '订单': 'Order', 'Excel': 'Excel', 'SQL': 'SQL', 'Step1~7': 'Step1–7',
@@ -183,32 +220,37 @@ const SystemMap = (() => {
                 '减值': 'Impair', '总账': 'GL', '资金': 'Cash', '税额': 'VAT',
                 '汇总': 'Summary', '报表': 'Report', '合并': 'Consol.', 'KPI': 'KPI',
                 '下钻': 'Drill', '投产': 'Produce', '入库': 'Receipt', '对账': 'Recon.',
-                '付款': 'Payment', '预警': 'Alert', '模拟': 'Sim.',
+                '付款': 'Payment', '预警': 'Alert', '模拟': 'Sim.', '权限': 'Access',
             },
         },
     };
 
     const LANES = [
-        { id: 'ingest', color: '#8e44ad', x: 20, w: 210, y: 20, h: 710 },
-        { id: 'doc', color: '#1e8449', x: 250, w: 210, y: 20, h: 710 },
-        { id: 'settle', color: '#d35400', x: 480, w: 210, y: 20, h: 710 },
-        { id: 'gl', color: '#2874a6', x: 710, w: 210, y: 20, h: 710 },
-        { id: 'bi', color: '#c0392b', x: 940, w: 320, y: 20, h: 710 },
+        { id: 'ingest', color: '#8e44ad', x: 20, w: 200, y: 20, h: 838 },
+        { id: 'doc', color: '#1e8449', x: 240, w: 200, y: 20, h: 838 },
+        { id: 'settle', color: '#d35400', x: 460, w: 200, y: 20, h: 838 },
+        { id: 'gl', color: '#2874a6', x: 680, w: 200, y: 20, h: 838 },
+        { id: 'bi', color: '#c0392b', x: 900, w: 240, y: 20, h: 838 },
+        { id: 'admin', color: '#16a085', x: 1160, w: 240, y: 20, h: 838 },
     ];
 
     const NODES = [
+        // ① 数据接入
         { id: 'extErp', lane: 'ingest', row: 0, icon: '🏭', page: 'integration' },
         { id: 'excel', lane: 'ingest', row: 1, icon: '📥', page: 'integration' },
         { id: 'sql', lane: 'ingest', row: 2, icon: '🔌', page: 'integration' },
         { id: 'batch', lane: 'ingest', row: 3, icon: '⚙️', page: 'batch' },
         { id: 'ingestCheck', lane: 'ingest', row: 4, icon: '🧪', page: 'integration' },
+        { id: 'dashboardImport', lane: 'ingest', row: 5, icon: '📥', page: 'dashboardImport' },
 
+        // ② ERP 原始单据
         { id: 'po', lane: 'doc', row: 0, icon: '🛒', page: 'po' },
         { id: 'so', lane: 'doc', row: 1, icon: '📦', page: 'so' },
         { id: 'mo', lane: 'doc', row: 2, icon: '🏭', page: '' },
         { id: 'inv', lane: 'doc', row: 3, icon: '🚚', page: 'xitems' },
         { id: 'masterRef', lane: 'doc', row: 4, icon: '👥', page: 'relation' },
 
+        // ③ 结算与资金
         { id: 'arap', lane: 'settle', row: 0, icon: '📐', page: 'arap' },
         { id: 'invoice', lane: 'settle', row: 1, icon: '🧾', page: 'invoice' },
         { id: 'pay', lane: 'settle', row: 2, icon: '💳', page: 'pay' },
@@ -216,18 +258,32 @@ const SystemMap = (() => {
         { id: 'bank', lane: 'settle', row: 4, icon: '🏦', page: 'bank' },
         { id: 'cash', lane: 'settle', row: 5, icon: '💵', page: 'cash' },
 
+        // ④ 核算与税务
         { id: 'finance', lane: 'gl', row: 0, icon: '📒', page: 'finance' },
         { id: 'tax', lane: 'gl', row: 1, icon: '🧮', page: 'tax' },
         { id: 'xitems', lane: 'gl', row: 2, icon: '📦', page: 'xitems' },
         { id: 'mgmt', lane: 'gl', row: 3, icon: '🏢', page: 'mgmtAccounting' },
 
+        // ⑤ 报表与决策
         { id: 'summary', lane: 'bi', row: 0, icon: '📋', page: 'summary' },
         { id: 'report', lane: 'bi', row: 1, icon: '📈', page: 'report' },
         { id: 'consolidation', lane: 'bi', row: 2, icon: '📋', page: 'consolidation' },
         { id: 'budget', lane: 'bi', row: 3, icon: '📊', page: 'budget' },
         { id: 'kpi', lane: 'bi', row: 4, icon: '⚠️', page: 'risk' },
         { id: 'drill', lane: 'bi', row: 5, icon: '🔍', page: 'drilldown' },
-        { id: 'ai', lane: 'bi', row: 6, icon: '🤖', page: 'aiqa' },
+        { id: 'dailySummary', lane: 'bi', row: 6, icon: '📝', page: 'dashboard' },
+        { id: 'boardPack', lane: 'bi', row: 7, icon: '📑', page: 'boardPack' },
+        { id: 'ai', lane: 'bi', row: 8, icon: '🤖', page: 'aiqa' },
+
+        // ⑥ 系统管理与文档
+        { id: 'user', lane: 'admin', row: 0, icon: '👤', page: 'user' },
+        { id: 'permission', lane: 'admin', row: 1, icon: '🔐', page: 'permission' },
+        { id: 'codeTable', lane: 'admin', row: 2, icon: '📚', page: 'codeTable' },
+        { id: 'audit', lane: 'admin', row: 3, icon: '🔍', page: 'audit' },
+        { id: 'llmAudit', lane: 'admin', row: 4, icon: '🤖', page: 'llmAudit' },
+        { id: 'dataQuality', lane: 'admin', row: 5, icon: '🛠️', page: 'dataQuality' },
+        { id: 'docsBrowser', lane: 'admin', row: 6, icon: '📚', page: 'docsBrowser' },
+        { id: 'docGuides', lane: 'admin', row: 7, icon: '📖', page: 'docsBrowser' },
     ];
 
     const EDGES = [
@@ -271,11 +327,11 @@ const SystemMap = (() => {
         { from: 'xitems', to: 'finance', label: '减值', internal: true },
         { from: 'kpi', to: 'drill', label: '预警', internal: true },
         { from: 'budget', to: 'ai', label: '模拟', internal: true },
+        { from: 'summary', to: 'dailySummary', internal: true },
+        { from: 'report', to: 'boardPack', internal: true },
 
-        // 主档 / 系统支撑（虚线）
-        { from: 'master', to: 'po', dashed: true },
-        { from: 'master', to: 'arap', dashed: true },
-        { from: 'system', to: 'batch', dashed: true },
+        // 系统管理内部关联
+        { from: 'user', to: 'permission', label: '权限', internal: true, showLabel: true },
     ];
 
     const laneById = Object.fromEntries(LANES.map(l => [l.id, l]));
@@ -477,10 +533,10 @@ const SystemMap = (() => {
         for (const n of NODES) parts.push(renderNode(nodeById[n.id]));
 
         // 支撑层
-        parts.push(`<rect x="20" y="748" width="1240" height="94" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>`);
-        parts.push(`<text x="34" y="770" font-family="${FONT}" font-size="11" font-weight="700" fill="#94a3b8">${esc(T.supportTitle)}</text>`);
-        parts.push(renderSupport('master', 20, 778, 600, 56, '👥', 'relation'));
-        parts.push(renderSupport('system', 650, 778, 610, 56, '🔧', 'system'));
+        parts.push(`<rect x="20" y="${SUPPORT_Y}" width="${W - 40}" height="94" rx="14" fill="#f1f5f9" stroke="#e2e8f0"/>`);
+        parts.push(`<text x="34" y="${SUPPORT_Y + 22}" font-family="${FONT}" font-size="11" font-weight="700" fill="#94a3b8">${esc(T.supportTitle)}</text>`);
+        parts.push(renderSupport('master', 20, SUPPORT_CARD_Y, 680, 56, '👥', 'relation'));
+        parts.push(renderSupport('system', 720, SUPPORT_CARD_Y, 680, 56, '🔧', 'system'));
 
         parts.push('</svg>');
         return parts.join('');

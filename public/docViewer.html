@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文档预览</title>
+<style>
+    *{box-sizing:border-box;}
+    body{margin:0;background:#f1f5f9;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+    header{height:52px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#1f4e79;color:#fff;}
+    header strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    header span{font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    #backBtn{margin-left:auto;flex:0 0 auto;padding:6px 16px;border:1px solid rgba(255,255,255,.65);border-radius:6px;background:#fff;color:#1f4e79;font-size:13px;font-weight:600;cursor:pointer;}
+    #backBtn:hover{background:#e3f2fd;}
+    #status{padding:36px;text-align:center;color:#64748b;}
+    #error{display:none;margin:24px;padding:16px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;white-space:pre-wrap;}
+    iframe{display:none;width:100%;height:calc(100vh - 52px);border:0;background:#fff;}
+</style>
+</head>
+<body>
+<header>📚 <strong id="docName">文档预览</strong><span id="docPath"></span><button id="backBtn" type="button" onclick="window.close()">返回</button></header>
+<div id="status">⏳ 正在载入文件…</div>
+<div id="error"></div>
+<iframe id="docFrame" title="文档内容" sandbox="allow-same-origin allow-scripts allow-popups allow-downloads"></iframe>
+<script>
+(async function () {
+    const params = new URLSearchParams(location.search);
+    const relativePath = params.get('path') || '';
+    // 自定义浏览目录；为空时读取内建 docs 目录。
+    const browseDir = params.get('dir') || '';
+    const dirSuffix = browseDir ? '&dir=' + encodeURIComponent(browseDir) : '';
+    const statusEl = document.getElementById('status');
+    const errorEl = document.getElementById('error');
+    const frame = document.getElementById('docFrame');
+    document.getElementById('docPath').textContent = relativePath;
+
+    function showError(message) {
+        statusEl.style.display = 'none';
+        errorEl.style.display = 'block';
+        errorEl.textContent = message;
+    }
+
+    if (!relativePath) return showError('缺少文件路径');
+    const token = localStorage.getItem('ermm_token');
+    if (!token) return showError('尚未登录或登录已过期，请回到系统重新登录。');
+
+    try {
+        const isPdfPreview = /\.(pdf|ppt|pptx)$/i.test(relativePath);
+        if (/\.pptx?$/i.test(relativePath)) {
+            statusEl.textContent = '⏳ 正在将 PowerPoint 转换为 PDF，请稍候…';
+        }
+        const endpoint = isPdfPreview ? '/api/docs-browser/file' : '/api/docs-browser/content';
+        const response = await fetch(endpoint + '?path=' + encodeURIComponent(relativePath) + dirSuffix, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (isPdfPreview) {
+            const fileName = relativePath.split('/').pop();
+            document.getElementById('docName').textContent = fileName;
+            document.title = fileName + ' - 文档预览';
+            if (!response.ok) {
+                const error = await response.json().catch(function () { return {}; });
+                throw new Error(error.message || ('HTTP ' + response.status));
+            }
+            const content = await response.arrayBuffer();
+            const url = URL.createObjectURL(new Blob([content], { type: 'application/pdf' }));
+            // 原生 PDF 查看器需要非 sandbox iframe；文件来自受信任的 docs 目录。
+            frame.removeAttribute('sandbox');
+            frame.removeAttribute('srcdoc');
+            frame.src = url;
+            frame.style.display = 'block';
+            statusEl.style.display = 'none';
+            if (response.headers.get('X-Preview-Converted') === '1') {
+                document.getElementById('docPath').textContent = relativePath + '（PowerPoint 已转 PDF）';
+            }
+            window.addEventListener('beforeunload', function () { URL.revokeObjectURL(url); });
+            return;
+        }
+
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || ('HTTP ' + response.status));
+        const data = result.data;
+        document.getElementById('docName').textContent = data.name;
+        document.title = data.name + ' - 文档预览';
+        const base = '<base href="' + location.origin + '/">';
+        const html = /<head(?:\s[^>]*)?>/i.test(data.html)
+            ? data.html.replace(/<head(?:\s[^>]*)?>/i, function (match) { return match + base; })
+            : '<!DOCTYPE html><html><head><meta charset="UTF-8">' + base + '</head><body>' + data.html + '</body></html>';
+        frame.srcdoc = html;
+        frame.style.display = 'block';
+        statusEl.style.display = 'none';
+    } catch (err) {
+        showError('文件载入失败：' + err.message);
+    }
+})();
+</script>
+</body>
+</html>

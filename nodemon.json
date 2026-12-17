@@ -1,0 +1,22 @@
+{
+  "watch": [
+    "app.js",
+    "config",
+    "middleware",
+    "routes",
+    "services",
+    "utils"
+  ],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules/**",
+    "public/**",
+    "docs/**",
+    "test/**",
+    "tests/**",
+    "coverage/**",
+    "logs/**",
+    "*.log"
+  ],
+  "delay": "1000"
+}

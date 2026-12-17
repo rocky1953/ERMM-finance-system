@@ -28,6 +28,9 @@ const Auth = {
     canAccess(moduleCode) {
         if (!moduleCode) return false;
         if (this.isAdmin()) return true;            // 管理员硬编码全权限
+        // 标记 data-admin-only 的模块只有管理员可用，即使权限矩阵被误开放
+        const navEl = document.querySelector(`#sidebar .nav-item[data-page="${moduleCode}"]`);
+        if (navEl && navEl.dataset.adminOnly === 'true') return false;
         const raw = localStorage.getItem(PERM_KEY);
         // 无权限快取时不得默认放行（fail-closed），由 refreshPermissions() 补齐
         if (raw === null) return false;
@@ -96,7 +99,8 @@ const Auth = {
         const items = document.querySelectorAll('#sidebar .nav-item[data-page]');
         items.forEach(el => {
             const code = el.dataset.page;
-            show(el, can(code));
+            // 标记 data-admin-only 的模块仅认 cams_xuser.admin='Yes'，不受权限矩阵调整影响。
+            show(el, el.dataset.adminOnly === 'true' ? this.isAdmin() : can(code));
         });
 
         // 2. 整组隐藏：nav-group-title 紧跟其后的 nav-item 全部被隐藏则标题也隐藏

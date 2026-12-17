@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERMM 四角色功能扩充 · 详细功能需求</title>
+<style>
+  :root{--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--brand:#1f4e79;--bg:#f6f8fb;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px 80px;}
+  header.doc{background:linear-gradient(135deg,#1f4e79,#2e86c1);color:#fff;border-radius:14px;padding:28px 32px;margin-bottom:28px;}
+  header.doc h1{margin:0 0 6px;font-size:26px;}
+  header.doc .sub{opacity:.9;font-size:14px;}
+  header.doc .meta{margin-top:12px;font-size:12.5px;opacity:.85;}
+  h2.wave{font-size:20px;margin:36px 0 6px;padding:10px 16px;border-radius:10px;color:#fff;}
+  .w1{background:#0f766e;} .w2{background:#b45309;} .w3{background:#6d28d9;} .w4{background:#be185d;}
+  .wave-desc{color:var(--muted);font-size:13.5px;margin:0 0 14px;padding:0 4px;}
+  section.mod{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:16px 0;box-shadow:0 1px 3px rgba(15,23,42,.04);}
+  .mod-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:12px;}
+  .mod-id{font-family:Consolas,monospace;font-weight:700;color:var(--brand);font-size:15px;}
+  .mod-name{font-size:18px;font-weight:700;}
+  .tag{font-size:11px;padding:2px 9px;border-radius:20px;background:#eef2f7;color:var(--muted);}
+  .tag.role{background:#e3f2fd;color:#1565c0;} .tag.pri{background:#fde68a;color:#92400e;}
+  h4{font-size:13px;color:var(--brand);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.4px;}
+  p{margin:6px 0;font-size:14px;}
+  ul{margin:6px 0 6px 20px;padding:0;font-size:14px;}
+  li{margin:3px 0;}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0;}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;}
+  th{background:#f1f5f9;font-weight:600;}
+  td code,li code,p code{font-family:Consolas,monospace;background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12.5px;color:#0f4c81;}
+  .api{font-family:Consolas,monospace;font-size:12.5px;}
+  .m-get{color:#0f766e;font-weight:700;} .m-post{color:#b45309;font-weight:700;} .m-put{color:#6d28d9;font-weight:700;}
+  .roadmap td:first-child{font-weight:700;white-space:nowrap;}
+  .toc{columns:2;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 24px;}
+  .toc a{color:var(--brand);text-decoration:none;} .toc a:hover{text-decoration:underline;}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;font-size:13px;margin:14px 0;}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:40px;}
+  @media print{body{background:#fff;}header.doc{color:#000;background:none;border:2px solid #1f4e79;}section.mod{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <h1>ERMM 四角色功能扩充 · 详细功能需求</h1>
+  <div class="sub">CEO / CFO / COO / CTO 视角 · 四波建置规划（资安底座 → 财务闭环 → 营运供应链 → 战略智能）</div>
+  <div class="meta">版本 v1.0 · 建立日期 2026-12-17 · 适用系统：ERMM 财务模组（Node.js 18 + Express + MySQL 8 + 原生 JS）</div>
+</header>
+
+<div class="note">
+  <b>阅读说明：</b>本文件为新增功能之详细需求规格，仅涵盖系统目前<strong>尚未具备</strong>的模块；已有模块（如合并报表、滚动预算、战情看板、董事会报告包等）不重复列入。每个模块统一包含：目标与价值、使用角色、核心功能点、资料表设计、API 端点、页面与交互、权限要求、验收标准、前置依赖。资料表仅列<strong>关键字段</strong>示意，实际 DDL 以开发阶段为准。
+</div>
+
+<h2 style="font-size:18px;margin:24px 0 10px;color:#1f4e79;">一、建置次序总览（Roadmap）</h2>
+<table class="roadmap">
+  <tr><th>波次</th><th>主题</th><th>包含模块</th><th>排序理由</th><th>前置依赖</th></tr>
+  <tr><td>第 1 波</td><td>资安与运维底座</td><td>SEC-01 资安强化、SEC-02 备份还原、SEC-03 监控追踪、SEC-04 CI/CD</td><td>一切的地基，无备份与资安则后续功能不可靠，亦为审计刚需</td><td>无</td></tr>
+  <tr><td>第 2 波</td><td>财务闭环</td><td>FIN-01 预实差异、FIN-02 13 周现金流、FIN-03 关账自动化、FIN-04 银企直连、FIN-05 ECL 计提</td><td>CFO 日常刚需，数据已在库内、见效最快</td><td>第 1 波备份/监控</td></tr>
+  <tr><td>第 3 波</td><td>营运供应链</td><td>OPS-01 供应商绩效、OPS-02 S&OP、OPS-03 安全库存、OPS-04 OTIF、OPS-05 品质管理</td><td>依赖 PO/SO/MO 单据数据积累，部分需新增主档</td><td>第 1 波 + 单据数据完整</td></tr>
+  <tr><td>第 4 波</td><td>战略与智能</td><td>STR-01 战略闭环、STR-02 智能简报推送、STR-03 风险统一视图、STR-04 数据血缘、STR-05 对外 API、STR-06 投后效益</td><td>增值层，需前面数据质量与流程打通后才有意义</td><td>第 2、3 波</td></tr>
+</table>
+
+<h2 style="font-size:18px;margin:24px 0 10px;color:#1f4e79;">二、模块索引</h2>
+<div class="toc">
+  <div><a href="#sec01">SEC-01 资安强化</a></div>
+  <div><a href="#sec02">SEC-02 自动备份与灾难恢复</a></div>
+  <div><a href="#sec03">SEC-03 系统监控与错误追踪</a></div>
+  <div><a href="#sec04">SEC-04 CI/CD 与自动化测试</a></div>
+  <div><a href="#fin01">FIN-01 预实差异分析</a></div>
+  <div><a href="#fin02">FIN-02 13 周滚动现金流</a></div>
+  <div><a href="#fin03">FIN-03 关账流程自动化</a></div>
+  <div><a href="#fin04">FIN-04 银企直连 / 自动对账</a></div>
+  <div><a href="#fin05">FIN-05 坏账准备 / ECL 计提</a></div>
+  <div><a href="#ops01">OPS-01 供应商绩效评估</a></div>
+  <div><a href="#ops02">OPS-02 S&amp;OP 产销协同</a></div>
+  <div><a href="#ops03">OPS-03 安全库存自动计算</a></div>
+  <div><a href="#ops04">OPS-04 OTIF 准时交付追踪</a></div>
+  <div><a href="#ops05">OPS-05 品质管理 QMS</a></div>
+  <div><a href="#str01">STR-01 战略执行闭环</a></div>
+  <div><a href="#str02">STR-02 智能简报定时推送</a></div>
+  <div><a href="#str03">STR-03 集团风险合规统一视图</a></div>
+  <div><a href="#str04">STR-04 数据血缘与主数据治理</a></div>
+  <div><a href="#str05">STR-05 对外 API / Webhook</a></div>
+  <div><a href="#str06">STR-06 投后效益追踪</a></div>
+</div>
+
+<h2 class="wave w1">第 1 波 · 资安与运维底座（CTO）</h2>
+<p class="wave-desc">目标：建立系统可信运行的地基。无资安与备份，后续所有功能都建立在不可靠基础之上，且为审计与合规的必要条件。</p>
+
+<section class="mod" id="sec01">
+  <div class="mod-head"><span class="mod-id">SEC-01</span><span class="mod-name">资安强化（MFA / 密码策略 / 会话 / 加密）</span><span class="tag role">CTO · 系统管理员</span><span class="tag pri">P0</span></div>
+  <h4>目标与价值</h4>
+  <p>现行系统仅 JWT + 角色权限，资安偏弱。本模块补强身份验证与会话安全，防止账号被盗用与未授权存取。</p>
+  <h4>核心功能点</h4>
+  <ul>
+    <li>TOTP 双因素验证（Google Authenticator / 微软 Authenticator），扫码绑定。</li>
+    <li>密码复杂度策略（长度、大小写、数字、符号）与定期过期、历史密码不可重用。</li>
+    <li>登录失败锁定（连续 N 次失败锁定账号 M 分钟）。</li>
+    <li>会话超时与并发登录控制、可强制下线。</li>
+    <li>敏感字段（银行账号、凭证）存储加密；全站强制 HTTPS。</li>
+  </ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>cams_xuser</code>（扩展）</td><td>mfa_secret, mfa_enabled, pwd_updated_at, failed_count, locked_until</td><td>既有使用者表新增 MFA 与锁定相关栏位</td></tr>
+    <tr><td><code>sec_login_log</code></td><td>uid, user_id, ip, ua, mfa_pass, success, fail_reason, login_time</td><td>登录日志（含 MFA 是否通过）</td></tr>
+    <tr><td><code>sec_password_policy</code></td><td>id, min_len, require_upper, require_number, require_symbol, expire_days, history_count</td><td>密码策略（单行配置）</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/auth/mfa/setup</td><td>生成 TOTP 密钥并回传二维码</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/auth/mfa/verify</td><td>校验 OTP 并启用 MFA</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/auth/login</td><td>增强：密码通过后若已启用 MFA 须再验 OTP</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/auth/mfa/disable</td><td>停用 MFA（需验 OTP 或管理员）</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/security/policy</td><td>读取密码策略</td></tr>
+    <tr><td class="api m-put">PUT</td><td class="api">/api/security/policy</td><td>更新密码策略（管理员）</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/security/login-logs</td><td>登录日志查询</td></tr>
+  </table>
+  <h4>页面与交互</h4>
+  <ul><li>登录页：密码验证后插入 OTP 输入步骤。</li><li>系统设定新增「资安策略」页；使用者管理显示各账号 MFA 状态并可强制重置。</li><li>个人中心提供 MFA 绑定 / 解绑自助。</li></ul>
+  <h4>权限要求</h4><p>密码策略与登录日志仅管理员；MFA 绑定为个人自助。</p>
+  <h4>验收标准</h4>
+  <ul><li>启用 MFA 后，无正确 OTP 无法登录。</li><li>连续 5 次密码错误锁定 15 分钟并写入日志。</li><li>密码满 90 天未改于登录时提醒 / 强制修改。</li></ul>
+  <h4>前置依赖</h4><p>无。建议最先实施。</p>
+</section>
+
+<section class="mod" id="sec02">
+  <div class="mod-head"><span class="mod-id">SEC-02</span><span class="mod-name">自动备份与灾难恢复</span><span class="tag role">CTO · 系统管理员</span><span class="tag pri">P0</span></div>
+  <h4>目标与价值</h4>
+  <p>防止资料遗失，满足合规与审计对资料保护的要求，提供可验证的还原能力。</p>
+  <h4>核心功能点</h4>
+  <ul>
+    <li>MySQL 定时全量备份（mysqldump）+ binlog 增量。</li>
+    <li>备份档上传异地 / 对象存储，保留策略自动清理。</li>
+    <li>备份完整性校验（checksum）与失败告警。</li>
+    <li>一键还原（需二次确认 + 管理员），还原演练记录。</li>
+  </ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>ops_backup_job</code></td><td>id, name, schedule_cron, target, retention_days, enabled</td><td>备份作业设定</td></tr>
+    <tr><td><code>ops_backup_history</code></td><td>id, job_id, file_path, size_bytes, status, checksum, started_at, finished_at, error</td><td>备份执行历史</td></tr>
+    <tr><td><code>ops_restore_drill</code></td><td>id, backup_id, drill_time, operator, result, notes</td><td>还原演练记录</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/ops/backup/jobs</td><td>备份作业列表</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/ops/backup/jobs</td><td>新增 / 更新备份作业</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/ops/backup/run</td><td>手动触发备份</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/ops/backup/history</td><td>备份历史查询</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/ops/backup/restore</td><td>执行还原（二次确认 + 管理员）</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>系统管理新增「备份与还原」页：作业设定、历史清单、手动备份、还原（弹窗二次确认）。</li></ul>
+  <h4>权限要求</h4><p>全部仅管理员。</p>
+  <h4>验收标准</h4>
+  <ul><li>每日 02:00 自动全量备份成功并写入历史。</li><li>依保留天数自动清理旧档。</li><li>还原须管理员 + 二次确认，且留下演练记录。</li></ul>
+  <h4>前置依赖</h4><p>无。与 SEC-01 并行。</p>
+</section>
+
+<section class="mod" id="sec03">
+  <div class="mod-head"><span class="mod-id">SEC-03</span><span class="mod-name">系统监控与错误追踪</span><span class="tag role">CTO · 系统管理员</span><span class="tag pri">P0</span></div>
+  <h4>目标与价值</h4>
+  <p>由被动等用户回报，转为主动发现效能与异常，缩短故障定位时间。</p>
+  <h4>核心功能点</h4>
+  <ul>
+    <li>API 请求耗时 / 状态码采集（中间件）。</li>
+    <li>慢查询日志（&gt; 阈值 SQL）。</li>
+    <li>未捕获异常集中上报与告警。</li>
+    <li>健康检查、磁盘 / 内存监控、趋势图。</li>
+  </ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>mon_api_metric</code></td><td>id, method, path, status, duration_ms, user_id, created_at</td><td>API 效能指标</td></tr>
+    <tr><td><code>mon_error_log</code></td><td>id, level, message, stack, path, user_id, resolved, created_at</td><td>异常集中记录</td></tr>
+    <tr><td><code>mon_slow_query</code></td><td>id, sql_text, duration_ms, created_at</td><td>慢查询日志</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/mon/overview</td><td>QPS / 平均耗时 / 错误率汇总</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/mon/errors</td><td>异常清单</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/mon/errors/:id/resolve</td><td>标记异常已处理</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/mon/slow-queries</td><td>慢查询清单</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/mon/health</td><td>健康检查（DB / 磁盘 / 内存）</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>CTO 监控仪表盘：趋势图、Top 慢接口、实时错误列表、健康状态灯。</li></ul>
+  <h4>权限要求</h4><p>仅管理员。</p>
+  <h4>验收标准</h4>
+  <ul><li>所有 API 自动记录耗时与状态码。</li><li>&gt; 1 秒查询写入慢查询表。</li><li>未捕获异常自动入库并触发告警通知。</li></ul>
+  <h4>前置依赖</h4><p>无。</p>
+</section>
+
+<section class="mod" id="sec04">
+  <div class="mod-head"><span class="mod-id">SEC-04</span><span class="mod-name">CI/CD 与自动化测试</span><span class="tag role">CTO</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4>
+  <p>降低改版风险，让部署可重复、可回滚，测试左移。</p>
+  <h4>核心功能点</h4>
+  <ul>
+    <li>Git push / PR 触发流水线：安装依赖 → 迁移 → 测试 → 构建 → 部署。</li>
+    <li>自动化单元测试与接口测试（关键路由 + 权限）。</li>
+    <li>失败自动回滚并通知，部署记录留存。</li>
+  </ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>ci_pipeline_run</code></td><td>id, commit_sha, branch, status, triggered_by, started_at, finished_at, log_url</td><td>流水线执行记录</td></tr>
+    <tr><td><code>ci_test_result</code></td><td>id, run_id, suite, passed, failed, duration_ms</td><td>测试结果</td></tr>
+  </table>
+  <h4>配置与脚本</h4>
+  <ul><li>CI 定义：<code>.github/workflows/</code> 或 GitLab CI。</li><li>脚本：<code>scripts/test</code>、<code>scripts/db_migrate.js</code>（沿用）、<code>deploy.sh</code>（沿用并接回滚）。</li></ul>
+  <h4>API 端点（内部只读）</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/ci/runs</td><td>部署 / 流水线记录查询</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>CTO「部署记录」只读页：每次提交的状态、测试通过率、日志连结。</li></ul>
+  <h4>权限要求</h4><p>仅管理员可查看。</p>
+  <h4>验收标准</h4>
+  <ul><li>PR 测试全绿方可合并。</li><li>main 合并后自动部署，失败自动回滚并通知。</li></ul>
+  <h4>前置依赖</h4><p>无（建议与 SEC-01/02 同波完成）。</p>
+</section>
+
+<h2 class="wave w2">第 2 波 · 财务闭环（CFO）</h2>
+<p class="wave-desc">目标：打通预算、资金、关账、对账与减损的财务日常闭环。数据多已在库内，见效最快。前置：第 1 波备份与监控就绪。</p>
+
+<section class="mod" id="fin01">
+  <div class="mod-head"><span class="mod-id">FIN-01</span><span class="mod-name">预实差异分析（Budget vs Actual）</span><span class="tag role">CFO</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4><p>现有预算编制 / 滚动预算为「编」的环节，缺「实际 vs 预算」的差异归因，本模块补上管控闭环。</p>
+  <h4>核心功能点</h4>
+  <ul><li>按公司 / 科目 / 月·季·年对比预算与实际。</li><li>差异额、差异率自动计算，超阈值高亮。</li><li>差异瀑布图与下钻至科目 / 明细。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>fin_budget_line</code></td><td>id, bu_no, YYYY, acct_group, month, budget_amt</td><td>预算分科分月（与既有预算模块整合）</td></tr>
+    <tr><td>实际数来源</td><td colspan="2">复用 <code>mgm_finance_summary</code> 实际发生额，以视图 <code>fin_budget_actual_view</code> 关联</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/budget/vs-actual?bu_no=&year=</td><td>回传各科目预算 / 实际 / 差异 / 差异率</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>预实对比表 + 瀑布图 + 差异归因面板，可切换月 / 季 / 年与下钻。</li></ul>
+  <h4>权限要求</h4><p>CFO 与授权财务人员；写入预算需财务角色。</p>
+  <h4>验收标准</h4><ul><li>按月 / 季 / 年显示预算、实际、差异额、差异率，且可下钻到科目。</li></ul>
+  <h4>前置依赖</h4><p>既有预算模块与 <code>mgm_finance_summary</code> 数据。</p>
+</section>
+
+<section class="mod" id="fin02">
+  <div class="mod-head"><span class="mod-id">FIN-02</span><span class="mod-name">13 周滚动现金流 + 情景</span><span class="tag role">CFO</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4><p>将现有现金预测强化为业界标准 13 周滚动模型，提前预警资金断点。</p>
+  <h4>核心功能点</h4>
+  <ul><li>滚动 13 周现金流入 / 流出预测，区分确定性与预测性收支。</li><li>期初 / 期末现金余额自动衔接。</li><li>多情景（基准 / 乐观 / 悲观）假设切换。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>fin_cash_forecast13</code></td><td>id, bu_no, week_no, week_start, category, inflow, outflow, scenario</td><td>13 周现金流明细</td></tr>
+    <tr><td><code>fin_cash_scenario</code></td><td>id, name, assumptions_json</td><td>情景假设参数</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/cash/forecast13?bu_no=&scenario=</td><td>回传 13 周现金流</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/cash/scenario</td><td>建立 / 更新情景假设</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>13 周表格 + 余额曲线 + 情景切换器。</li></ul>
+  <h4>权限要求</h4><p>CFO 与资金管理人员。</p>
+  <h4>验收标准</h4><ul><li>滚动 13 周，区分确定性 / 预测性收支，期初期末余额正确衔接。</li></ul>
+  <h4>前置依赖</h4><p>应收应付、现金日记账数据。</p>
+</section>
+
+<section class="mod" id="fin03">
+  <div class="mod-head"><span class="mod-id">FIN-03</span><span class="mod-name">关账流程自动化</span><span class="tag role">CFO</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4><p>将关账从人工 checklist 升级为流程化、可追踪、期间锁定的自动机制，缩短月结天数。</p>
+  <h4>核心功能点</h4>
+  <ul><li>月结 checklist 任务化、按序签核。</li><li>月结日历与逾期提醒。</li><li>全部任务完成方可关账；关账后期间锁定禁止改单。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>fin_close_period</code></td><td>id, bu_no, period, status(open/closing/closed), closed_by, closed_at</td><td>关账期间状态</td></tr>
+    <tr><td><code>fin_close_calendar</code></td><td>id, bu_no, period, task_seq, task_name, owner, due_offset_days, status, done_time</td><td>关账任务清单</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/close/:period/tasks</td><td>该期间任务清单</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/close/:period/task/:seq/complete</td><td>任务签核完成</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/close/:period/finalize</td><td>执行关账并锁定期间</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>月结 checklist 看板 + 进度条 + 逾期高亮 + 关账按钮（未完成时禁用）。</li></ul>
+  <h4>权限要求</h4><p>任务签核按负责人；关账仅 CFO / 财务主管。</p>
+  <h4>验收标准</h4><ul><li>任务须按序签核，全部完成才能关账；关账后该期间单据禁止修改。</li></ul>
+  <h4>前置依赖</h4><p>各模块单据就绪。</p>
+</section>
+
+<section class="mod" id="fin04">
+  <div class="mod-head"><span class="mod-id">FIN-04</span><span class="mod-name">银企直连 / 自动对账</span><span class="tag role">CFO</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>现行现金日记账与银行贷款为人工 / 导入，本模块实现银行流水自动同步与对账，资金实时化。</p>
+  <h4>核心功能点</h4>
+  <ul><li>银行流水自动同步（直连或文件）。</li><li>与现金日记账自动匹配对账。</li><li>未达账项清单与人工核销。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>fin_bank_account</code></td><td>id, bu_no, bank_code, acct_no, currency, api_credential_ref</td><td>银行账号与连线凭证引用</td></tr>
+    <tr><td><code>fin_bank_txn</code></td><td>id, acct_id, txn_date, amount, dc, balance, bank_ref, matched_uid</td><td>银行流水</td></tr>
+    <tr><td><code>fin_bank_recon</code></td><td>id, acct_id, period, matched_cnt, unmatched_cnt, status</td><td>对账结果</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/bank/sync</td><td>拉取银行流水</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/bank/txn</td><td>流水查询</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/bank/recon/auto</td><td>自动对账</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/bank/recon/match</td><td>人工核销未达账</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>银行流水列表 + 自动对账结果 + 未达账处理面板。</li></ul>
+  <h4>权限要求</h4><p>资金 / 财务人员；连线凭证仅管理员可设。</p>
+  <h4>验收标准</h4><ul><li>每日自动同步流水；自动匹配现金日记账并产出未达账清单。</li></ul>
+  <h4>前置依赖</h4><p>银行端接口或档格式确认；现金日记账数据。</p>
+</section>
+
+<section class="mod" id="fin05">
+  <div class="mod-head"><span class="mod-id">FIN-05</span><span class="mod-name">坏账准备 / ECL 计提</span><span class="tag role">CFO</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>AR 智能催收偏「催收」，本模块补预期信用损失（ECL）模型，自动计提坏账准备，使报表公允且合规。</p>
+  <h4>核心功能点</h4>
+  <ul><li>按账龄区间设定计提比例。</li><li>账龄矩阵自动计算 ECL 并试算。</li><li>产生计提凭证并与总账衔接。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>fin_ecl_policy</code></td><td>id, ageing_bucket, rate</td><td>各账龄区间计提比例</td></tr>
+    <tr><td><code>fin_ecl_provision</code></td><td>id, bu_no, period, ar_amt, bucket_json, provision_amt, status</td><td>计提结果</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/ar/ecl/preview?period=</td><td>ECL 试算</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/ar/ecl/provision</td><td>确认计提并入账</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>账龄矩阵 + 计提比例设定 + 试算 + 计提入账。</li></ul>
+  <h4>权限要求</h4><p>CFO / 财务人员。</p>
+  <h4>验收标准</h4><ul><li>按账龄自动算 ECL，产生计提凭证并过账至总账。</li></ul>
+  <h4>前置依赖</h4><p>应收应付账龄数据（<code>mgm_invoice_details</code>）。</p>
+</section>
+
+<h2 class="wave w3">第 3 波 · 营运供应链（COO）</h2>
+<p class="wave-desc">目标：延伸供应链、生产与交付管理。依赖 PO/SO/MO 单据数据积累，部分需新增主档（记分卡、检验）。前置：第 1 波 + 单据数据完整。</p>
+
+<section class="mod" id="ops01">
+  <div class="mod-head"><span class="mod-id">OPS-01</span><span class="mod-name">供应商绩效评估</span><span class="tag role">COO · 采购</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4><p>往来对象仅有主档，缺交期 / 品质 / 价格记分卡，本模块提供采购议价与汰换依据。</p>
+  <h4>核心功能点</h4>
+  <ul><li>按交期准时率、品质合格率、价格指数自动评分。</li><li>供应商分级（A/B/C/D）与排名。</li><li>明细下钻至采购单。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>sup_scorecard</code></td><td>id, vendor_id, period, on_time_rate, quality_rate, price_index, score, grade</td><td>供应商记分卡</td></tr>
+    <tr><td><code>sup_scorecard_detail</code></td><td>id, scorecard_id, po_id, metric, value</td><td>评分明细（关联 PO）</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/vendor/scorecard?vendor_id=&period=</td><td>记分卡查询</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/vendor/scorecard/calc</td><td>按期重算评分</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>供应商排名 + 雷达图 + 明细下钻。</li></ul>
+  <h4>权限要求</h4><p>采购 / COO。</p>
+  <h4>验收标准</h4><ul><li>按交期 / 品质 / 价格自动评分并分级（A/B/C/D）。</li></ul>
+  <h4>前置依赖</h4><p>PO / 收货 / 检验数据。</p>
+</section>
+
+<section class="mod" id="ops02">
+  <div class="mod-head"><span class="mod-id">OPS-02</span><span class="mod-name">S&amp;OP 产销协同</span><span class="tag role">COO · 生管</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>串接需求计划、产能与库存进行排产，降低缺料与积压。目前系统无此能力。</p>
+  <h4>核心功能点</h4>
+  <ul><li>需求计划（预测）与供给计划（产能）维护。</li><li>需求 vs 供给 vs 库存平衡分析。</li><li>缺口自动计算与预警。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>sop_demand_plan</code></td><td>id, item_id, period, forecast_qty, version</td><td>需求计划</td></tr>
+    <tr><td><code>sop_supply_plan</code></td><td>id, item_id, period, capacity_qty, planned_qty</td><td>供给 / 产能计划</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/sop/balance?period=</td><td>供需平衡分析</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/sop/plan</td><td>维护需求 / 供给计划</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>需求 vs 供给平衡表 + 缺口预警面板。</li></ul>
+  <h4>权限要求</h4><p>生管 / COO。</p>
+  <h4>验收标准</h4><ul><li>按期间显示需求、产能、库存，自动算缺口并提示。</li></ul>
+  <h4>前置依赖</h4><p>销售预测、MO、库存数据。</p>
+</section>
+
+<section class="mod" id="ops03">
+  <div class="mod-head"><span class="mod-id">OPS-03</span><span class="mod-name">安全库存自动计算</span><span class="tag role">COO · 资材</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>现有库存周转 / 减值为事后分析，本模块按需求波动自动算安全库存与补货点，使库存最优。</p>
+  <h4>核心功能点</h4>
+  <ul><li>依需求均值 / 标准差、提前期、服务水平计算安全库存。</li><li>自动算补货点并产出补货建议。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>inv_safety_stock</code></td><td>id, item_id, avg_demand, demand_std, lead_time_days, service_level, safety_qty, reorder_point</td><td>安全库存参数与结果</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/inv/safety-stock/calc</td><td>重算安全库存 / 补货点</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/inv/reorder-advice</td><td>补货建议清单</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>参数设定 + 试算 + 补货建议清单。</li></ul>
+  <h4>权限要求</h4><p>资材 / COO。</p>
+  <h4>验收标准</h4><ul><li>按需求波动与提前期自动算安全库存 / 补货点，并生成补货建议。</li></ul>
+  <h4>前置依赖</h4><p>历史出库 / 需求与采购提前期数据。</p>
+</section>
+
+<section class="mod" id="ops04">
+  <div class="mod-head"><span class="mod-id">OPS-04</span><span class="mod-name">OTIF 准时交付追踪</span><span class="tag role">COO · 业务 / 物流</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>将销售履约强化为可量化的「准时足量交付率（OTIF）」指标，衡量交付承诺。</p>
+  <h4>核心功能点</h4>
+  <ul><li>按承诺交期与实际交付计算准时率、足量率、OTIF。</li><li>未达标订单清单与原因分析。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>ops_otif_metric</code></td><td>id, bu_no, period, total_orders, on_time_cnt, in_full_cnt, otif_rate</td><td>OTIF 汇总（来源 SO / DN 复用）</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/delivery/otif?period=</td><td>OTIF 指标查询</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>OTIF 趋势 + 未达标订单清单 + 原因分析。</li></ul>
+  <h4>权限要求</h4><p>业务 / 物流 / COO。</p>
+  <h4>验收标准</h4><ul><li>按承诺交期与实际交付计算 OTIF，可下钻至订单。</li></ul>
+  <h4>前置依赖</h4><p>SO 承诺交期与 DN 实际交付数据。</p>
+</section>
+
+<section class="mod" id="ops05">
+  <div class="mod-head"><span class="mod-id">OPS-05</span><span class="mod-name">品质管理（QMS）</span><span class="tag role">COO · 品保</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>系统目前完全没有检验 / 不良 / 客诉管理，本模块建立品质闭环，使质量成本可视化。</p>
+  <h4>核心功能点</h4>
+  <ul><li>IQC / IPQC / OQC 检验单与判定。</li><li>不良记录与柏拉图分析。</li><li>客诉处理与闭环。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>qms_inspection</code></td><td>id, ref_type(IQC/IPQC/OQC), ref_no, item_id, qty, pass_qty, fail_qty, result, inspector, insp_date</td><td>检验单</td></tr>
+    <tr><td><code>qms_defect</code></td><td>id, inspection_id, defect_code, qty, severity, disposition</td><td>不良明细</td></tr>
+    <tr><td><code>qms_complaint</code></td><td>id, client_id, item_id, qty, issue, status, close_date</td><td>客诉单</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/qms/inspection</td><td>建立检验单</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/qms/defect-pareto</td><td>不良柏拉图</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/qms/complaint</td><td>建立 / 处理客诉</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>检验单录入 + 不良柏拉图 + 客诉处理看板。</li></ul>
+  <h4>权限要求</h4><p>品保 / COO。</p>
+  <h4>验收标准</h4><ul><li>检验判定后入库，不良自动汇总柏拉图，客诉可闭环。</li></ul>
+  <h4>前置依赖</h4><p>PO 收货 / MO 报工 / SO 出货数据。</p>
+</section>
+
+<h2 class="wave w4">第 4 波 · 战略与智能（CEO / CTO）</h2>
+<p class="wave-desc">目标：在数据质量与流程打通后，构建战略执行、智能推送与生态整合的增值层。前置：第 2、3 波。</p>
+
+<section class="mod" id="str01">
+  <div class="mod-head"><span class="mod-id">STR-01</span><span class="mod-name">战略执行闭环</span><span class="tag role">CEO</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4><p>打通「战略目标 / 平衡计分卡 → 预算 → KPI → 行动追踪」的联动。现行各环节独立，本模块让战略能追到落地。</p>
+  <h4>核心功能点</h4>
+  <ul><li>战略地图与四大构面（财务 / 客户 / 内部 / 学习成长）目标管理。</li><li>目标 → KPI → 预算 → 行动的穿透式连结与下钻。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>str_objective</code></td><td>id, perspective, name, owner, year</td><td>战略目标</td></tr>
+    <tr><td><code>str_kpi_link</code></td><td>id, objective_id, kpi_id, target, weight</td><td>目标与 KPI 连结</td></tr>
+    <tr><td><code>str_action_link</code></td><td>id, objective_id, action_id</td><td>目标与行动项连结（关联行动追踪）</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/strategy/cascade</td><td>战略穿透树</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/strategy/link</td><td>建立目标 / KPI / 行动连结</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>战略地图 + 目标 → KPI → 预算 → 行动穿透视图。</li></ul>
+  <h4>权限要求</h4><p>CEO / 战略办公室。</p>
+  <h4>验收标准</h4><ul><li>从战略目标可一路下钻到 KPI 实绩与行动项。</li></ul>
+  <h4>前置依赖</h4><p>既有平衡计分卡、KPI、行动追踪模块。</p>
+</section>
+
+<section class="mod" id="str02">
+  <div class="mod-head"><span class="mod-id">STR-02</span><span class="mod-name">智能简报定时推送</span><span class="tag role">CEO · 各高管</span><span class="tag pri">P1</span></div>
+  <h4>目标与价值</h4><p>每日 AI 摘要目前需手动生成，改为定时生成并推送邮箱 / IM，让高管无需登入即掌握昨日经营。</p>
+  <h4>核心功能点</h4>
+  <ul><li>订阅设定（频道、时间、语言）。</li><li>定时自动生成摘要并推送，失败重试与记录。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>ai_brief_subscription</code></td><td>id, user_id, channel(email/im), schedule_cron, lang, enabled</td><td>推送订阅</td></tr>
+    <tr><td><code>ai_brief_log</code></td><td>id, sub_id, summary_uid, sent_time, status, error</td><td>推送记录</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/ai-brief/subscription</td><td>订阅查询</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/ai-brief/subscription</td><td>订阅设定</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/ai-brief/send-now</td><td>立即推送</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>订阅设定 + 推送记录查询。复用 <code>daily_ai_summary</code> 与 node-cron 排程。</li></ul>
+  <h4>权限要求</h4><p>个人订阅自助；推送记录管理员可查。</p>
+  <h4>验收标准</h4><ul><li>按设定时间自动生成并推送，失败重试并记录。</li></ul>
+  <h4>前置依赖</h4><p>每日 AI 摘要模块；邮件 / IM 通道。</p>
+</section>
+
+<section class="mod" id="str03">
+  <div class="mod-head"><span class="mod-id">STR-03</span><span class="mod-name">集团风险合规统一视图</span><span class="tag role">CEO · CFO</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>整合操作审计、AI 治理、税务合规、数据质量为单一风险首页，一屏掌握重大风险。</p>
+  <h4>核心功能点</h4>
+  <ul><li>各来源风险自动汇聚与分类。</li><li>风险热力图、严重度排序、整改指派与追踪。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>risk_register</code></td><td>id, category, title, severity, source_module, status, owner, due_date</td><td>风险登记（汇聚各模块）</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/risk/overview</td><td>风险汇总</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/risk/register</td><td>风险清单</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>风险热力图 + 分类清单 + 整改追踪。</li></ul>
+  <h4>权限要求</h4><p>CEO / CFO / 风控。</p>
+  <h4>验收标准</h4><ul><li>各来源风险自动汇聚，按严重度排序，可指派整改。</li></ul>
+  <h4>前置依赖</h4><p>审计、AI 治理、税务合规、数据质量模块。</p>
+</section>
+
+<section class="mod" id="str04">
+  <div class="mod-head"><span class="mod-id">STR-04</span><span class="mod-name">数据血缘与主数据治理</span><span class="tag role">CTO</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>强化数据治理，让关键字段可追溯来源与加工规则，质量规则可定时扫描。</p>
+  <h4>核心功能点</h4>
+  <ul><li>表 → 字段级数据血缘图。</li><li>数据质量规则定义与定时扫描、命中清单。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>mdm_lineage</code></td><td>id, source_table, source_field, target_table, target_field, transform_rule</td><td>数据血缘</td></tr>
+    <tr><td><code>mdm_quality_rule</code></td><td>id, table_name, rule_type, expression, severity, enabled</td><td>质量规则</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/mdm/lineage?table=</td><td>血缘查询</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/mdm/quality-report</td><td>质量扫描报告</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>血缘图 + 质量规则命中清单。</li></ul>
+  <h4>权限要求</h4><p>CTO / 数据治理。</p>
+  <h4>验收标准</h4><ul><li>可追溯关键字段来源与加工规则，质量规则定时扫描。</li></ul>
+  <h4>前置依赖</h4><p>既有数据质量扫描、数据表关系图。</p>
+</section>
+
+<section class="mod" id="str05">
+  <div class="mod-head"><span class="mod-id">STR-05</span><span class="mod-name">对外 API / Webhook</span><span class="tag role">CTO</span><span class="tag pri">P2</span></div>
+  <h4>目标与价值</h4><p>第三方整合偏 inbound，本模块提供对外开放接口与事件订阅，支撑生态整合。</p>
+  <h4>核心功能点</h4>
+  <ul><li>API 客户端管理（API Key / HMAC 鉴权、 scopes）。</li><li>Webhook 事件订阅与推送、失败重试与投递日志。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>api_client</code></td><td>id, name, api_key, secret_hash, scopes, enabled, created_at</td><td>API 客户端</td></tr>
+    <tr><td><code>api_webhook_sub</code></td><td>id, client_id, event, target_url, secret, enabled</td><td>Webhook 订阅</td></tr>
+    <tr><td><code>api_webhook_log</code></td><td>id, sub_id, event, payload, response_status, delivered_at</td><td>投递日志</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/open/clients</td><td>建立 API 客户端（管理）</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/open/webhooks</td><td>建立 Webhook 订阅（管理）</td></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/open/v1/summary</td><td>开放接口示例（API Key 鉴权）</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>API 客户端管理 + Webhook 订阅 + 投递日志。</li></ul>
+  <h4>权限要求</h4><p>客户端 / 订阅管理仅管理员；开放接口走 API Key。</p>
+  <h4>验收标准</h4><ul><li>API Key / HMAC 鉴权；事件触发推送，失败重试并记录日志。</li></ul>
+  <h4>前置依赖</h4><p>SEC-01 资安（鉴权与加密）。</p>
+</section>
+
+<section class="mod" id="str06">
+  <div class="mod-head"><span class="mod-id">STR-06</span><span class="mod-name">投后效益追踪</span><span class="tag role">CEO · CFO</span><span class="tag pri">P3</span></div>
+  <h4>目标与价值</h4><p>投资与资本配置偏决策前，本模块补投后 ROI / 达成率跟踪，闭环资本配置。</p>
+  <h4>核心功能点</h4>
+  <ul><li>投资项目实际效益 vs 预期对比。</li><li>ROI、回收年限、达成率追踪与预警。</li></ul>
+  <h4>资料表设计（关键字段）</h4>
+  <table>
+    <tr><th>表名</th><th>关键字段</th><th>说明</th></tr>
+    <tr><td><code>inv_project</code></td><td>id, name, invest_amt, expected_roi, start_date, owner</td><td>投资项目</td></tr>
+    <tr><td><code>inv_project_return</code></td><td>id, project_id, period, actual_return, cumulative_return, roi_actual</td><td>投后效益</td></tr>
+  </table>
+  <h4>API 端点</h4>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td class="api m-get">GET</td><td class="api">/api/invest/post-tracking?project_id=</td><td>投后效益查询</td></tr>
+    <tr><td class="api m-post">POST</td><td class="api">/api/invest/return</td><td>登载实际效益</td></tr>
+  </table>
+  <h4>页面与交互</h4><ul><li>投资项目清单 + ROI 达成率追踪 + 预警。</li></ul>
+  <h4>权限要求</h4><p>CEO / CFO / 投资单位。</p>
+  <h4>验收标准</h4><ul><li>按期间登载实际效益，自动算 ROI 与达成率，未达标预警。</li></ul>
+  <h4>前置依赖</h4><p>既有投资与资本配置模块。</p>
+</section>
+
+<footer>ERMM 四角色功能扩充 · 详细功能需求 · v1.0 · 2026-12-17</footer>
+</div>
+</body>
+</html>

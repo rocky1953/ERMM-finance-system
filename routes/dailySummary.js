@@ -63,27 +63,45 @@ async function buildAggregateData(lang) {
     };
 
     // 模块 1: 财务快照
+    // 全表最新月份可能只有部分公司已导入，缺月公司保留 null 并列入警示，
+    // 不能继续在 null 上附加 yoy / cash_position 等属性。
     const latestMonth = await getLatestMonth();
+    const missingCompanies = [];
     for (const bu of ALL_BU) {
         result.companies[bu] = await buildCompanySnapshot(bu, latestMonth);
+        if (!result.companies[bu]) missingCompanies.push(bu);
     }
+    result.missing_companies = missingCompanies;
     result.modules_included.push('snapshot');
+
+    if (missingCompanies.length > 0) {
+        const missingMsg = {
+            'zh-TW': (bu) => `${bu} 缺少 ${latestMonth} 財務摘要，本次未納入集團分析`,
+            'zh-CN': (bu) => `${bu} 缺少 ${latestMonth} 财务摘要，本次未纳入集团分析`,
+            'en': (bu) => `${bu} has no finance summary for ${latestMonth}; excluded from this group analysis`
+        }[uiLang];
+        missingCompanies.forEach(bu => result.alerts.push({
+            type: 'data_missing', level: 'warning', bu, msg: missingMsg(bu)
+        }));
+    }
 
     // 模块 2: YoY 异动
     const lastYearMonth = shiftYear(latestMonth, -1);
     for (const bu of ALL_BU) {
+        if (!result.companies[bu]) continue;
         result.companies[bu].yoy = await buildYoY(bu, latestMonth, lastYearMonth);
     }
     result.modules_included.push('yoy');
 
     // 模块 3: 现金安全水位
     for (const bu of ALL_BU) {
+        if (!result.companies[bu]) continue;
         result.companies[bu].cash_position = await buildCashPosition(bu);
     }
     result.modules_included.push('cash');
 
     // 模块 4: Z-score 风险
-    const riskSorted = ALL_BU.map(bu => ({
+    const riskSorted = ALL_BU.filter(bu => result.companies[bu]).map(bu => ({
         bu, Z_score: result.companies[bu].Z_score,
         flag: Number(result.companies[bu].Z_score) < 1.23 ? 'high_risk'
             : Number(result.companies[bu].Z_score) < 2.9 ? 'watch' : 'safe'
@@ -93,12 +111,15 @@ async function buildAggregateData(lang) {
 
     // 模块 5: 同业 benchmark 位置
     for (const bu of ALL_BU) {
+        if (!result.companies[bu]) continue;
         result.companies[bu].peer_position = await buildPeerPosition(bu, latestMonth);
     }
     result.modules_included.push('benchmark');
 
     // 模块 6: 集团合并
     const group = await buildGroupConsolidated(latestMonth);
+    group.is_partial = missingCompanies.length > 0;
+    group.missing_companies = missingCompanies;
     result.group_consolidated = group;
     result.modules_included.push('consolidated');
 
@@ -113,7 +134,7 @@ async function buildAggregateData(lang) {
         }
     }
     for (const bu of ALL_BU) {
-        const cp = result.companies[bu].cash_position;
+        const cp = result.companies[bu]?.cash_position;
         if (cp && cp.ratio < 0.5) {
             result.alerts.push({ type: 'cash', level: 'danger', bu,
                 msg: A.cashDanger((cp.ratio*100).toFixed(1)) });
@@ -352,7 +373,9 @@ async function generateSummary(aggregate, lang) {
             consolidated_sale: +aggregate.group_consolidated.consolidated_sale,
             consolidated_net_profit: +aggregate.group_consolidated.consolidated_net_profit,
             profit_margin: aggregate.group_consolidated.profit_margin,
-            bu_contribution: aggregate.group_consolidated.bu_contribution
+            bu_contribution: aggregate.group_consolidated.bu_contribution,
+            is_partial: !!aggregate.group_consolidated.is_partial,
+            missing_companies: aggregate.group_consolidated.missing_companies || []
         },
         companies: slimCompanies,
         risk_ranking: aggregate.risk_ranking,
@@ -507,7 +530,7 @@ router.get('/history', async (req, res) => {
         );
         const [rows] = await pool.execute(
             `SELECT uid, summary_date, generated_time, period_label, source_modules,
-                    trigger_type, provider, title, duration_ms
+                    trigger_type, provider, title, content, duration_ms
              FROM daily_ai_summary WHERE is_active=1
              ORDER BY generated_time DESC LIMIT ? OFFSET ?`,
             [pageSize, offset]

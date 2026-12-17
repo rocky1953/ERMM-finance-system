@@ -44,6 +44,24 @@
         <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
             <span class="nav-icon">📊</span><span data-i18n="nav.dashboard.item">财务仪表板</span>
         </div>
+        <div class="nav-item" data-page="dashboardImport" onclick="navigate('dashboardImport')">
+            <span class="nav-icon">📥</span><span data-i18n="nav.dashboardImport">导入财务仪表板资料</span>
+        </div>
+    </div>
+    <div class="nav-group">
+        <div class="nav-group-title" data-i18n="nav.risk_group">财务预警 / KPI 查询</div>
+        <div class="nav-item" data-page="yg001" onclick="navigate('yg001')">
+            <span class="nav-icon">📊</span><span data-i18n="nav.yg001">YG001 KPI 预警指标</span>
+        </div>
+        <div class="nav-item" data-page="yg002" onclick="navigate('yg002')">
+            <span class="nav-icon">📈</span><span data-i18n="nav.yg002">YG002 KPI 指标管理</span>
+        </div>
+        <div class="nav-item" data-page="yg003" onclick="navigate('yg003')">
+            <span class="nav-icon">⚠️</span><span data-i18n="nav.yg003">YG003 报表异常甄别</span>
+        </div>
+        <div class="nav-item" data-page="yg004" onclick="navigate('yg004')">
+            <span class="nav-icon">🎯</span><span data-i18n="nav.yg004">YG004 预测模型分析</span>
+        </div>
     </div>
     <div class="nav-group">
         <div class="nav-group-title" data-i18n="nav.decision">经营决策</div>
@@ -242,21 +260,6 @@
         </div>
     </div>
     <div class="nav-group">
-        <div class="nav-group-title" data-i18n="nav.risk_group">财务预警 / KPI 查询</div>
-        <div class="nav-item" data-page="yg001" onclick="navigate('yg001')">
-            <span class="nav-icon">📊</span><span data-i18n="nav.yg001">YG001 KPI 预警指标</span>
-        </div>
-        <div class="nav-item" data-page="yg002" onclick="navigate('yg002')">
-            <span class="nav-icon">📈</span><span data-i18n="nav.yg002">YG002 KPI 指标管理</span>
-        </div>
-        <div class="nav-item" data-page="yg003" onclick="navigate('yg003')">
-            <span class="nav-icon">⚠️</span><span data-i18n="nav.yg003">YG003 报表异常甄别</span>
-        </div>
-        <div class="nav-item" data-page="yg004" onclick="navigate('yg004')">
-            <span class="nav-icon">🎯</span><span data-i18n="nav.yg004">YG004 预测模型分析</span>
-        </div>
-    </div>
-    <div class="nav-group">
         <div class="nav-group-title" data-i18n="nav.systemMaster">系统 · 主档管理</div>
         <div class="nav-item" data-page="batch" onclick="navigate('batch')">
             <span class="nav-icon">⚙️</span><span data-i18n="nav.batch">批次管线</span>
@@ -289,6 +292,9 @@
 
     <div class="nav-group">
         <div class="nav-group-title" data-i18n="nav.docs">系统文件</div>
+        <div class="nav-item" data-page="docsBrowser" data-admin-only="true" onclick="navigate('docsBrowser')">
+            <span class="nav-icon">📚</span><span data-i18n="nav.docsBrowser">文档浏览</span>
+        </div>
         <div class="nav-item" data-page="docArchitecture" onclick="openDocPage('/docs/architecture')">
             <span class="nav-icon">🗺️</span><span data-i18n="nav.docArchitecture">系统架构与流程图</span>
         </div>
@@ -351,8 +357,8 @@
 <script src="/js/i18n.js?v=20261129e"></script>
 <script src="/js/moduleGuideData.js?v=20261129a"></script>
 <script src="/js/app.js?v=20261127b"></script>
-<script src="/js/pages/systemMap.js?v=20261122f"></script>
-<script src="/js/pages/dashboard.js?v=20261122f"></script>
+<script src="/js/pages/systemMap.js?v=20261217a"></script>
+<script src="/js/pages/dashboard.js?v=20261214a"></script>
 <script src="/js/pages/po.js?v=20261122f"></script>
 <script src="/js/pages/so.js?v=20261122f"></script>
 <script src="/js/pages/preorder.js?v=20261122f"></script>
@@ -409,6 +415,8 @@
 <script src="/js/pages/fxExposure.js?v=20261122f"></script>
 <script src="/js/pages/aiqa.js?v=20261129b"></script>
 <script src="/js/pages/voiceChat.js?v=20261129c"></script>
+<script src="/js/pages/dashboardImport.js?v=20261212a"></script>
+<script src="/js/pages/docsBrowser.js?v=20261212b"></script>
 <script src="/js/pages/scenario.js?v=20261122f"></script>
 <script src="/js/pages/dailyReport.js?v=20261122f"></script>
 <script src="/js/pages/dailyReportUnfinished.js?v=20261122f"></script>

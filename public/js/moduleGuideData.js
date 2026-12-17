@@ -11,6 +11,14 @@ window.MODULE_GUIDES = {
               Operation: '1. Switch BU and month filters; 2. Click the diagnostic button on any KPI card for anomaly diagnosis & AI attribution; 3. Alert list at bottom links to action modules.',
               Output: 'Daily decision cockpit — quick health check of the enterprise.' }
     },
+    dashboardImport: {
+        zh: { 功能: '导入财务仪表板资料：把仪表板依赖的 4 张资料表（财务摘要、发票明细、现金安全水位、同业标杆）集中成一份 Excel，提供模板下载、资料导出与批量导入。',
+              操作: '1. 先「下载导入模板」，在 4 张资料表工作表内逐行填写（第 1~3 行为表头请勿更动，示例行 bu_no=SAMPLE 会被忽略）；2. 选择文件后先点「校验」只检查不写库；3. 确认无误再「开始导入」；4. 需要修改现行资料时，先用「导出」按公司别/年月导出，改完再导入。',
+              输出: '仪表板来源资料的一站式维护：导入结果逐表回报成功/失败行数与错误原因，导出文件可直接再导入。' },
+        en: { Purpose: 'Import dashboard data: bundle the 4 source tables backing the dashboard (finance summary, invoice details, cash safe level, industry benchmark) into one Excel, with template download, data export and batch import.',
+              Operation: '1. Download the template and fill rows in the 4 data sheets (rows 1-3 are headers; the bu_no=SAMPLE row is ignored); 2. Choose the file and run "Validate" (no DB write); 3. Run "Start import" when clean; 4. To edit existing data, export by BU/month first, edit, then import back.',
+              Output: 'One-stop maintenance of dashboard source data: per-table success/failure counts with row-level errors; exported files can be re-imported directly.' }
+    },
     actions: {
         zh: { 功能: '行动追踪中心：把告警、诊断、风险评估衍生的问题转成可跟催的改善行动，含负责人、截止日与进度。',
               操作: '1. 新增或编辑行动卡；2. 标记进度状态与截止日倒数；3. 关联原始告警或诊断报告，形成闭环。',

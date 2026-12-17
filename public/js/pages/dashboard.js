@@ -840,7 +840,7 @@ async function viewDailySummary(uid) {
             <div style="font-size:12px;color:#7f8c8d;margin-bottom:10px;">
                 🕒 ${esc(item.generated_time)} · ${esc(item.provider)} · ${esc(item.trigger_type)}
             </div>
-            <div style="white-space:pre-wrap;line-height:1.7;color:#334155;font-size:14px;max-height:60vh;overflow-y:auto;">${esc(item.title)}\n\n${esc(item.content)}</div>
+            <div style="white-space:pre-wrap;line-height:1.7;color:#334155;font-size:14px;max-height:60vh;overflow-y:auto;">${item.content ? esc(item.content) : '<span style="color:#95a5a6;">此筆摘要沒有內容</span>'}</div>
         `, `<button class="btn" onclick="UI.closeModal()">${t('close')}</button>`);
     } catch (e) { UI.toast(e.message, 'error'); }
 }

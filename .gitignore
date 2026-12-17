@@ -18,6 +18,7 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+.trae-html-share-packages/
 
 # 臨時檔案
 *.tmp

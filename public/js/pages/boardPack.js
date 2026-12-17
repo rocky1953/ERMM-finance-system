@@ -100,9 +100,9 @@ const BoardPackPage = {
                         <option value="quarter">${BP_L('季度', '季度', 'Quarterly')}</option>
                     </select>
                     <button class="btn btn-primary" onclick="BoardPackPage.refresh()">🔄 ${BP_L('预览', '預覽', 'Preview')}</button>
-                    <button class="btn btn-ghost" onclick="BoardPackPage.generate()">📑 ${BP_L('生成并留存', '產生並留存', 'Generate')}</button>
-                    <button class="btn btn-ghost" onclick="BoardPackPage.exportFile('pdf')">⬇ PDF</button>
-                    <button class="btn btn-ghost" onclick="BoardPackPage.exportFile('pptx')">⬇ PPTX</button>
+                    <button class="btn btn-ghost" style="background:#e3f2fd;color:#d32f2f;border-color:#90caf9;" onclick="BoardPackPage.generate()">📑 ${BP_L('生成并留存', '產生並留存', 'Generate')}</button>
+                    <button class="btn btn-ghost" style="background:#e3f2fd;color:#d32f2f;border-color:#90caf9;" onclick="BoardPackPage.exportFile('pdf')">⬇ PDF</button>
+                    <button class="btn btn-ghost" style="background:#e3f2fd;color:#d32f2f;border-color:#90caf9;" onclick="BoardPackPage.exportFile('pptx')">⬇ PPTX</button>
                 </div>
             </div>
             <div id="bpBody"><div style="padding:40px;text-align:center;color:#999">⏳</div></div>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mgm_finance_summary 字段说明文档 · ERMM 财务系统</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa; color: #2c3e50; line-height: 1.7; padding: 20px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
+  .header { background: linear-gradient(135deg, #1e88e5 0%, #0d47a1 100%); color: #fff; padding: 30px 40px; position: relative; }
+  .header h1 { font-size: 24px; margin-bottom: 6px; }
+  .header p { opacity: .9; font-size: 14px; }
+  .download-btn { position: absolute; top: 50%; right: 40px; transform: translateY(-50%); background: #fff; color: #1565c0; border: none; padding: 10px 22px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .download-btn:hover { background: #e3f2fd; }
+  .content { padding: 28px 40px 40px; }
+  h2 { font-size: 19px; color: #1565c0; margin: 32px 0 14px; padding-bottom: 8px; border-bottom: 2px solid #e3f2fd; }
+  h3 { font-size: 15px; margin: 18px 0 10px; color: #37474f; }
+  p { margin-bottom: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 8px; }
+  .stat { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 14px 16px; }
+  .stat .k { font-size: 12px; color: #78909c; }
+  .stat .v { font-size: 22px; font-weight: 700; color: #1565c0; }
+  .stat .s { font-size: 12px; color: #90a4ae; }
+  .intro { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px 16px; border-radius: 4px; margin: 18px 0; }
+  .note { background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  .warn { background: #ffebee; border-left: 4px solid #f44336; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  .tip { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 18px; }
+  th, td { border: 1px solid #e0e0e0; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f5f5f5; font-weight: 600; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  td.name { font-family: Consolas, Monaco, monospace; color: #c62828; white-space: nowrap; }
+  td.type { font-family: Consolas, Monaco, monospace; color: #455a64; white-space: nowrap; }
+  td.no { color: #90a4ae; text-align: right; width: 42px; }
+  td.null { text-align: center; width: 56px; }
+  td.def { font-family: Consolas, Monaco, monospace; color: #78909c; white-space: nowrap; }
+  .catnav { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 16px 20px; margin: 18px 0 8px; }
+  .catnav h3 { margin: 0 0 8px; font-size: 14px; color: #1565c0; }
+  .catnav ol { margin: 0 0 0 20px; columns: 3; column-gap: 28px; font-size: 13px; }
+  .catnav a { color: #37474f; text-decoration: none; }
+  .catnav a:hover { color: #1565c0; text-decoration: underline; }
+  pre { background: #263238; color: #eceff1; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-family: Consolas, Monaco, monospace; font-size: 13px; line-height: 1.6; margin: 10px 0 16px; }
+  code.inline { background: #eceff1; color: #c62828; padding: 1px 6px; border-radius: 3px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; }
+  .footer { background: #f5f7fa; padding: 16px 40px; text-align: center; color: #78909c; font-size: 13px; border-top: 1px solid #e0e0e0; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; color: #fff; font-weight: 600; }
+  .badge.calc { background: #7b1fa2; }
+  .badge.key { background: #1565c0; }
+  .badge.derive { background: #ef6c00; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; border-radius: 0; max-width: 100%; }
+    .header { background: #1565c0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 20px; }
+    .download-btn { display: none !important; }
+    .content { padding: 18px; }
+    table { font-size: 11.5px; }
+    tr { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; }
+    .catnav ol { columns: 3; }
+  }
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .catnav ol { columns: 1; }
+    .download-btn { position: static; transform: none; margin-top: 12px; }
+    .content { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>mgm_finance_summary · 财务摘要主表字段说明</h1>
+    <p>ERMM 财务系统 · 141 个字段 · 三大报表与仪表板的核心数据源</p>
+    <button class="download-btn" onclick="window.print()">⬇ 下载为 PDF</button>
+  </div>
+
+  <div class="content">
+    <div class="intro">
+      <strong>定位：</strong>本表按「公司别 × 月份」存放一套完整的资产负债、损益、税务、现金流与风险模型结果，是仪表板、三大报表、风险预警、AI 每日摘要等模块的<strong>唯一主干数据源</strong>。
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">字段总数</div><div class="v">141</div><div class="s">含 8 个系统/审计字段</div></div>
+      <div class="stat"><div class="k">现有数据</div><div class="v">108</div><div class="s">HM / HN / SZ 各 36 笔</div></div>
+      <div class="stat"><div class="k">数据区间</div><div class="v">2023-01</div><div class="s">至 2025-12（月资料）</div></div>
+      <div class="stat"><div class="k">存储引擎</div><div class="v">InnoDB</div><div class="s">utf8mb4 · 财务摘要主表</div></div>
+    </div>
+
+    <h2>一、表结构与约束</h2>
+    <table>
+      <tbody>
+        <tr><th style="width:180px">表名</th><td><code class="inline">mgm_finance_summary</code></td></tr>
+        <tr><th>表注释</th><td>財務摘要主表(200+欄位)</td></tr>
+        <tr><th>主键</th><td><code class="inline">PRIMARY KEY (uid)</code> — 自增整数</td></tr>
+        <tr><th>唯一键</th><td><code class="inline">uk_bu_ym (bu_no, YYYY_MM)</code> — 同一公司同一月份仅一笔，写入采用 <code class="inline">ON DUPLICATE KEY UPDATE</code></td></tr>
+        <tr><th>普通索引</th><td><code class="inline">idx_bu_ym (bu_no, YYYY_MM)</code>、<code class="inline">idx_bu_type (bu_no, flag)</code></td></tr>
+        <tr><th>字符集 / 引擎</th><td>utf8mb4 / InnoDB</td></tr>
+        <tr><th>建表语句</th><td><a href="file:///e:/finance/database/schema.sql#L231-L426">database/schema.sql 第 231–426 行</a></td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <strong>期间格式提示：</strong>字段注释示例写作 <code class="inline">2026/09</code>，但现网实际数据为 <code class="inline">YYYY-MM</code>（如 <code class="inline">2023-01</code>）。查询与写入应沿用现网格式，避免混用斜杠。
+    </div>
+
+    <div class="catnav">
+      <h3>字段分类导航</h3>
+      <ol>
+        <li><a href="#c1">主键与期间标识</a></li>
+        <li><a href="#c2">流动资产</a></li>
+        <li><a href="#c3">存货与在制品</a></li>
+        <li><a href="#c4">预付类</a></li>
+        <li><a href="#c5">非流动资产</a></li>
+        <li><a href="#c6">资产合计</a></li>
+        <li><a href="#c7">流动负债</a></li>
+        <li><a href="#c8">长期负债</a></li>
+        <li><a href="#c9">负债合计</a></li>
+        <li><a href="#c10">股东权益</a></li>
+        <li><a href="#c11">损益 · 收入</a></li>
+        <li><a href="#c12">损益 · 费用</a></li>
+        <li><a href="#c13">损益 · 其他</a></li>
+        <li><a href="#c14">损益计算链</a></li>
+        <li><a href="#c15">税务</a></li>
+        <li><a href="#c16">现金流量</a></li>
+        <li><a href="#c17">Z-Score 模型</a></li>
+        <li><a href="#c18">BZ 破产概率模型</a></li>
+        <li><a href="#c19">JZ 营运能力模型</a></li>
+        <li><a href="#c20">Wolf 模型与灯号</a></li>
+        <li><a href="#c21">比率分析</a></li>
+        <li><a href="#c22">人事</a></li>
+        <li><a href="#c23">汇率、批次与审计</a></li>
+      </ol>
+    </div>
+
+    <!-- c1 -->
+    <h2 id="c1">二、主键与期间标识（6 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">1</td><td class="name">uid <span class="badge key">PK</span></td><td class="type">int</td><td class="null">否</td><td class="def">—</td><td>自增主键</td></tr>
+        <tr><td class="no">2</td><td class="name">bu_no <span class="badge key">UK</span></td><td class="type">varchar(20)</td><td class="null">否</td><td class="def">—</td><td>公司别代码（HM / HN / SZ），与 <code class="inline">YYYY_MM</code> 组成唯一键</td></tr>
+        <tr><td class="no">3</td><td class="name">YYYY_MM <span class="badge key">UK</span></td><td class="type">varchar(10)</td><td class="null">否</td><td class="def">—</td><td>财务期间（年月），现网格式 <code class="inline">YYYY-MM</code></td></tr>
+        <tr><td class="no">4</td><td class="name">YYYY</td><td class="type">varchar(10)</td><td class="null">是</td><td class="def">NULL</td><td>年度，写入时由 <code class="inline">YYYY_MM</code> 自动拆分</td></tr>
+        <tr><td class="no">5</td><td class="name">MM</td><td class="type">varchar(5)</td><td class="null">是</td><td class="def">NULL</td><td>月份，写入时由 <code class="inline">YYYY_MM</code> 自动拆分</td></tr>
+        <tr><td class="no">6</td><td class="name">flag</td><td class="type">varchar(10)</td><td class="null">是</td><td class="def">NULL</td><td>数据标记位（业务分类/来源标记），与 <code class="inline">bu_no</code> 组成 <code class="inline">idx_bu_type</code></td></tr>
+      </tbody>
+    </table>
+
+    <!-- c2 -->
+    <h2 id="c2">三、流动资产（10 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">7</td><td class="name">cash_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>现金</td></tr>
+        <tr><td class="no">8</td><td class="name">deposite_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>银行存款</td></tr>
+        <tr><td class="no">9</td><td class="name">interest_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应收利息</td></tr>
+        <tr><td class="no">10</td><td class="name">AR_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应收账款（风险天数、现金含量等指标使用）</td></tr>
+        <tr><td class="no">11</td><td class="name">AR_bill_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应收票据</td></tr>
+        <tr><td class="no">12</td><td class="name">AR_debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应收借项</td></tr>
+        <tr><td class="no">13</td><td class="name">AR_temp_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>暂收款（应收性质）</td></tr>
+        <tr><td class="no">14</td><td class="name">AR_affiliate_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>关系人应收</td></tr>
+        <tr><td class="no">15</td><td class="name">AR_other_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>其他应收</td></tr>
+        <tr><td class="no">16</td><td class="name">AR_dividend_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应收股利</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c3 -->
+    <h2 id="c3">四、存货与在制品（9 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">17</td><td class="name">stock_P_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>制成品存货（速动比率扣减项）</td></tr>
+        <tr><td class="no">18</td><td class="name">stock_M_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>原料存货</td></tr>
+        <tr><td class="no">19</td><td class="name">stock_S_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>副料存货</td></tr>
+        <tr><td class="no">20</td><td class="name">stock_transit_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>在途存货</td></tr>
+        <tr><td class="no">21</td><td class="name">stock_value_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>存货价值合计（存货天数、周转指标使用）</td></tr>
+        <tr><td class="no">22</td><td class="name">WIP_M_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>在制品 — 材料</td></tr>
+        <tr><td class="no">23</td><td class="name">WIP_labor_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>在制品 — 人工</td></tr>
+        <tr><td class="no">24</td><td class="name">WIP_EXP_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>在制品 — 费用</td></tr>
+        <tr><td class="no">25</td><td class="name">reserve_loss_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>备抵损失（减项）</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c4 -->
+    <h2 id="c4">五、预付类（3 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">26</td><td class="name">prepay_EXP_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>预付设备</td></tr>
+        <tr><td class="no">27</td><td class="name">prepay_goods_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>预付货款</td></tr>
+        <tr><td class="no">28</td><td class="name">LQ_prepay_EQMT_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>流动预付设备</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c5 -->
+    <h2 id="c5">六、非流动资产（9 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">29</td><td class="name">building_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>房屋及建筑（原值）</td></tr>
+        <tr><td class="no">30</td><td class="name">acc_de_building</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>房屋累计折旧（减项）</td></tr>
+        <tr><td class="no">31</td><td class="name">equipment_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>机器设备（原值）</td></tr>
+        <tr><td class="no">32</td><td class="name">acc_de_EQMT</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>设备累计折旧（减项）</td></tr>
+        <tr><td class="no">33</td><td class="name">vehicle_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>运输设备（原值）</td></tr>
+        <tr><td class="no">34</td><td class="name">acc_de_vehicle</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>车辆累计折旧（减项）</td></tr>
+        <tr><td class="no">35</td><td class="name">office_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>办公设备（原值）</td></tr>
+        <tr><td class="no">36</td><td class="name">acc_de_office</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>办公累计折旧（减项）</td></tr>
+        <tr><td class="no">37</td><td class="name">intangible_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>无形资产</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c6 -->
+    <h2 id="c6">七、资产合计与长期科目（6 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">38</td><td class="name">LQ_asset_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>长期投资。<span class="badge derive">注意</span> 表注释写作「流动资产合计」，但代码（report.js）按<strong>长期投资</strong>计入非流动资产</td></tr>
+        <tr><td class="no">39</td><td class="name">FX_asset_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>长期应收。<span class="badge derive">注意</span> 表注释写作「非流动资产合计」，但代码按<strong>长期应收</strong>计入非流动资产</td></tr>
+        <tr><td class="no">40</td><td class="name">other_asset_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>其他资产</td></tr>
+        <tr><td class="no">41</td><td class="name">ttl_asset_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>资产总额 <span class="badge calc">计算</span> 由 calcPL 回写</td></tr>
+        <tr><td class="no">42</td><td class="name">current_asset_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>流动资产小计 <span class="badge calc">计算</span> 由 calcPL 回写</td></tr>
+        <tr><td class="no">43</td><td class="name">non_current_asset_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>非流动资产小计 <span class="badge calc">计算</span> 由 calcPL 回写</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c7 -->
+    <h2 id="c7">八、流动负债（6 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">44</td><td class="name">loan_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>短期借款</td></tr>
+        <tr><td class="no">45</td><td class="name">AP_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应付账款</td></tr>
+        <tr><td class="no">46</td><td class="name">AP_tax_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应付税费</td></tr>
+        <tr><td class="no">47</td><td class="name">AP_salary_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应付薪资</td></tr>
+        <tr><td class="no">48</td><td class="name">AP_other_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>其他应付</td></tr>
+        <tr><td class="no">49</td><td class="name">deposit_liab_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>预收款项</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c8 -->
+    <h2 id="c8">九、长期负债（2 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">50</td><td class="name">LT_loan_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>长期借款</td></tr>
+        <tr><td class="no">51</td><td class="name">LT_debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>长期负债合计（含其他长期负债）</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c9 -->
+    <h2 id="c9">十、负债合计（2 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">52</td><td class="name">LQ_debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>流动负债合计</td></tr>
+        <tr><td class="no">53</td><td class="name">debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>负债总额</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c10 -->
+    <h2 id="c10">十一、股东权益与负债权益合计（9 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">54</td><td class="name">captial_stock</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>股本（字段名沿用历史拼写 captial）</td></tr>
+        <tr><td class="no">55</td><td class="name">captial_reserve</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>资本公积</td></tr>
+        <tr><td class="no">56</td><td class="name">legal_reserve</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>法定盈余公积</td></tr>
+        <tr><td class="no">57</td><td class="name">accumulated_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>累积盈余</td></tr>
+        <tr><td class="no">58</td><td class="name">current_PL_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>本期损益 <span class="badge calc">计算</span> calcPL 写入当月净利</td></tr>
+        <tr><td class="no">59</td><td class="name">stockholder_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>股东权益合计 <span class="badge calc">计算</span> 股本＋资本公积＋法定公积＋累积盈余＋净利</td></tr>
+        <tr><td class="no">60</td><td class="name">ttl_debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>负债及权益总额 <span class="badge calc">计算</span> 负债合计＋股东权益</td></tr>
+        <tr><td class="no">61</td><td class="name">current_debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>流动负债小计 <span class="badge calc">计算</span></td></tr>
+        <tr><td class="no">62</td><td class="name">long_term_debet_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>长期负债小计 <span class="badge calc">计算</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- c11 -->
+    <h2 id="c11">十二、损益 · 收入（4 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">63</td><td class="name">sale_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销货收入（仪表板「销货收入」KPI 与损益图首项）</td></tr>
+        <tr><td class="no">64</td><td class="name">sale_cost_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销货成本</td></tr>
+        <tr><td class="no">65</td><td class="name">sale_discount_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销货折扣</td></tr>
+        <tr><td class="no">66</td><td class="name">net_sale_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销货净额</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c12 -->
+    <h2 id="c12">十三、损益 · 费用（4 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">67</td><td class="name">sale_exp_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销售费用</td></tr>
+        <tr><td class="no">68</td><td class="name">MGM_EXP_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>管理费用</td></tr>
+        <tr><td class="no">69</td><td class="name">finance_EXP_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>财务费用（利息保障倍数分母）</td></tr>
+        <tr><td class="no">70</td><td class="name">operation_EXP_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业费用合计</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c13 -->
+    <h2 id="c13">十四、损益 · 其他收支（5 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">71</td><td class="name">BIZ_other_INC_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业外收入</td></tr>
+        <tr><td class="no">72</td><td class="name">others_INC_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>其他收入</td></tr>
+        <tr><td class="no">73</td><td class="name">others_cost_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>其他支出</td></tr>
+        <tr><td class="no">74</td><td class="name">INVEST_profit_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>投资收益</td></tr>
+        <tr><td class="no">75</td><td class="name">AR_subsidy_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>补贴收入</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c14 -->
+    <h2 id="c14">十五、损益计算链（7 项，由 calcPL 回写）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">76</td><td class="name">BIZ_major_margin_amt <span class="badge calc">计算</span></td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业毛利 = 销货收入 − 销货成本 − 增值税额</td></tr>
+        <tr><td class="no">77</td><td class="name">BIZ_margin_amt <span class="badge calc">计算</span></td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业利益 = 营业毛利＋营业外收入−销售/管理/财务费用</td></tr>
+        <tr><td class="no">78</td><td class="name">operation_profit_amt <span class="badge calc">计算</span></td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业利润 = 营业利益＋投资收益＋补贴收入＋其他收入−其他支出</td></tr>
+        <tr><td class="no">79</td><td class="name">pretax_profit_amt <span class="badge calc">计算</span></td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>税前净利（当前公式等于营业利润）</td></tr>
+        <tr><td class="no">80</td><td class="name">net_profit_amt <span class="badge calc">计算</span></td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>净利 = 税前净利 − 增值税额（仪表板「净利」KPI）</td></tr>
+        <tr><td class="no">81</td><td class="name">sale_profit</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销货利润（保留字段，当前计算链未使用）</td></tr>
+        <tr><td class="no">82</td><td class="name">retained_income_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>保留盈余；为空时 Z-Score 用「累积盈余＋本期损益」替代</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c15 -->
+    <h2 id="c15">十六、税务（11 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">83</td><td class="name">VAT_rate</td><td class="type">decimal(10,4)</td><td class="null">是</td><td class="def">0.0000</td><td>增值税率（业务代码 BUSINESS_ID 的 value_number3，默认 13）</td></tr>
+        <tr><td class="no">84</td><td class="name">VAT_amt <span class="badge calc">计算</span></td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>增值税额 = 销货收入 × 税率 ÷ 100</td></tr>
+        <tr><td class="no">85</td><td class="name">free_tax_sale_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>免税销售</td></tr>
+        <tr><td class="no">86</td><td class="name">on_tax_sale_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应税销售</td></tr>
+        <tr><td class="no">87</td><td class="name">on_tax_goods_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应税货物</td></tr>
+        <tr><td class="no">88</td><td class="name">on_tax_service_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应税劳务</td></tr>
+        <tr><td class="no">89</td><td class="name">po_tax_out_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>进项税额</td></tr>
+        <tr><td class="no">90</td><td class="name">AP_tax_deduct_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>应付税抵扣</td></tr>
+        <tr><td class="no">91</td><td class="name">addon_tax_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>附加税</td></tr>
+        <tr><td class="no">92</td><td class="name">ttl_tax_simple_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>税额合计</td></tr>
+        <tr><td class="no">93</td><td class="name">sale_tax_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>销项税额</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c16 -->
+    <h2 id="c16">十七、现金流量（8 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">94</td><td class="name">cash_begin_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>期初现金</td></tr>
+        <tr><td class="no">95</td><td class="name">cash_operation_in</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业活动现金流入（净利现金含量分子项）</td></tr>
+        <tr><td class="no">96</td><td class="name">cash_operation_out</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>营业活动现金流出</td></tr>
+        <tr><td class="no">97</td><td class="name">cash_invest_in</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>投资活动现金流入</td></tr>
+        <tr><td class="no">98</td><td class="name">cash_invest_out</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>投资活动现金流出</td></tr>
+        <tr><td class="no">99</td><td class="name">cash_finance_in</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>筹资活动现金流入</td></tr>
+        <tr><td class="no">100</td><td class="name">cash_finance_out</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>筹资活动现金流出</td></tr>
+        <tr><td class="no">101</td><td class="name">cash_end_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>期末现金</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c17 -->
+    <h2 id="c17">十八、Z-Score 风险模型（8 项，由 /api/risk/calc 回写）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">102</td><td class="name">Z_X1 <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>(流动资产 − 流动负债) ÷ 总资产</td></tr>
+        <tr><td class="no">103</td><td class="name">Z_X2 <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>保留盈余 ÷ 总资产</td></tr>
+        <tr><td class="no">104</td><td class="name">Z_X3 <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>营业利润 ÷ 总资产</td></tr>
+        <tr><td class="no">105</td><td class="name">Z_X4 <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>股东权益 ÷ 总负债（表注释为「股本＋特别股／总负债」，实际以权益计算）</td></tr>
+        <tr><td class="no">106</td><td class="name">Z_X5 <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>销货收入 ÷ 总资产</td></tr>
+        <tr><td class="no">107</td><td class="name">Z_score <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>Z = 1.2·X1 + 1.4·X2 + 3.3·X3 + 0.6·X4 + 0.999·X5</td></tr>
+        <tr><td class="no">108</td><td class="name">Z2_score <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>Z2（私人公司）= 0.717·X1 + 0.847·X2 + 3.107·X3 + 0.420·X4 + 0.998·X5</td></tr>
+        <tr><td class="no">109</td><td class="name">Z3_score <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>Z3（非制造业）= 6.56·X1 + 3.26·X2 + 6.72·X3 + 1.05·X4</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c18 -->
+    <h2 id="c18">十九、BZ 破产概率模型（6 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">110</td><td class="name">BZ_X1</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>BZ 模型变量 1（当前等于 Z_X1）</td></tr>
+        <tr><td class="no">111</td><td class="name">BZ_X2</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>BZ 模型变量 2（当前等于 Z_X2）</td></tr>
+        <tr><td class="no">112</td><td class="name">BZ_X3</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>BZ 模型变量 3（当前等于 Z_X3）</td></tr>
+        <tr><td class="no">113</td><td class="name">BZ_X4</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>BZ 模型变量 4（当前等于 Z_X4）</td></tr>
+        <tr><td class="no">114</td><td class="name">BZ_X5</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>BZ 模型变量 5（当前等于 Z_X5）</td></tr>
+        <tr><td class="no">115</td><td class="name">BZ_model <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>BZ 破产概率（简化版 = X1+X2+X3+X4+X5）</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c19 -->
+    <h2 id="c19">二十、JZ 营运能力模型（5 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">116</td><td class="name">JZ_ZA</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>资产周转 = 销货收入 ÷ 总资产</td></tr>
+        <tr><td class="no">117</td><td class="name">JZ_ZB</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>流动资产周转 = 销货收入 ÷ 流动资产</td></tr>
+        <tr><td class="no">118</td><td class="name">JZ_ZC</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>负债比率 = 总负债 ÷ 总资产</td></tr>
+        <tr><td class="no">119</td><td class="name">JZ_ZD</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>ROA = 净利 ÷ 总资产</td></tr>
+        <tr><td class="no">120</td><td class="name">JZ_model <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>JZ 营运能力 = ZA + ZB − ZC − ZD</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c20 -->
+    <h2 id="c20">二十一、Wolf 模型与风险灯号（2 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">121</td><td class="name">wall_mode <span class="badge calc">计算</span></td><td class="type">varchar(20)</td><td class="null">是</td><td class="def">NULL</td><td>Wolf 模型结果：Z≥2.9 安全 / 1.23≤Z&lt;2.9 灰色 / Z&lt;1.23 破产区</td></tr>
+        <tr><td class="no">122</td><td class="name">risk_color <span class="badge calc">计算</span></td><td class="type">varchar(10)</td><td class="null">是</td><td class="def">NULL</td><td>风险灯号：GREEN / YELLOW / RED（仪表板灯号取色依据）</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c21 -->
+    <h2 id="c21">二十二、比率分析（12 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">123</td><td class="name">current_ratio <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>流动比率 = 流动资产 ÷ 流动负债</td></tr>
+        <tr><td class="no">124</td><td class="name">quick_ratio <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>速动比率 = (流动资产 − 制成品存货) ÷ 流动负债</td></tr>
+        <tr><td class="no">125</td><td class="name">debt_ratio <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>负债比率 = 总负债 ÷ 总资产 × 100（%）</td></tr>
+        <tr><td class="no">126</td><td class="name">ROI <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>投资报酬率（当前实现 = 净利 ÷ 总资产 × 100）</td></tr>
+        <tr><td class="no">127</td><td class="name">ROE <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>股东权益报酬率 = 净利 ÷ 股东权益 × 100</td></tr>
+        <tr><td class="no">128</td><td class="name">ROA <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>资产报酬率 = 净利 ÷ 总资产 × 100</td></tr>
+        <tr><td class="no">129</td><td class="name">gross_margin <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>毛利率 = 营业毛利 ÷ 销货收入 × 100</td></tr>
+        <tr><td class="no">130</td><td class="name">net_margin <span class="badge calc">计算</span></td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>净利率 = 净利 ÷ 销货收入 × 100</td></tr>
+        <tr><td class="no">131</td><td class="name">asset_turnover</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>资产周转率（预留字段，当前风险计算未回写）</td></tr>
+        <tr><td class="no">132</td><td class="name">inventory_turnover</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>存货周转率（预留字段）</td></tr>
+        <tr><td class="no">133</td><td class="name">receivable_turnover</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>应收账款周转率（AI 摘要快照读取）</td></tr>
+        <tr><td class="no">134</td><td class="name">IRR</td><td class="type">decimal(18,4)</td><td class="null">是</td><td class="def">0.0000</td><td>内部报酬率（预留字段）</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c22 -->
+    <h2 id="c22">二十三、人事（3 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">135</td><td class="name">employee_cnt</td><td class="type">int</td><td class="null">是</td><td class="def">0</td><td>员工人数（人效模块、AI 摘要快照使用）</td></tr>
+        <tr><td class="no">136</td><td class="name">salary_amt</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>薪资总额</td></tr>
+        <tr><td class="no">137</td><td class="name">avg_salary</td><td class="type">decimal(18,2)</td><td class="null">是</td><td class="def">0.00</td><td>平均薪资</td></tr>
+      </tbody>
+    </table>
+
+    <!-- c23 -->
+    <h2 id="c23">二十四、汇率、批次与审计字段（4 项）</h2>
+    <table>
+      <thead><tr><th class="no">#</th><th>字段名</th><th>类型</th><th class="null">可空</th><th>默认</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="no">138</td><td class="name">exchange_rate</td><td class="type">decimal(18,6)</td><td class="null">是</td><td class="def">1.000000</td><td>当前汇率（多币别折算用，默认 1）</td></tr>
+        <tr><td class="no">139</td><td class="name">batch_id</td><td class="type">varchar(50)</td><td class="null">是</td><td class="def">NULL</td><td>最后更新批次号；<code class="inline">addon</code> 表示由预建月份脚本生成</td></tr>
+        <tr><td class="no">140</td><td class="name">create_time</td><td class="type">datetime</td><td class="null">是</td><td class="def">CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+        <tr><td class="no">141</td><td class="name">update_time</td><td class="type">datetime</td><td class="null">是</td><td class="def">CURRENT_TIMESTAMP</td><td>更新时间（ON UPDATE CURRENT_TIMESTAMP 自动维护）</td></tr>
+      </tbody>
+    </table>
+
+    <h2>二十五、关键计算公式</h2>
+    <h3>5.1 损益计算链（routes/summary.js · POST /api/summary/calcPL）</h3>
+<pre>VAT_amt            = sale_amt × (VAT_rate ÷ 100)
+BIZ_major_margin   = sale_amt − sale_cost_amt − VAT_amt
+BIZ_margin         = BIZ_major_margin + BIZ_other_INC_amt − sale_exp_amt − MGM_EXP_amt − finance_EXP_amt
+operation_profit   = BIZ_margin + INVEST_profit_amt + AR_subsidy_amt + others_INC_amt − others_cost_amt
+pretax_profit      = operation_profit
+net_profit         = pretax_profit − VAT_amt</pre>
+
+    <h3>5.2 资产负债汇总（calcPL 回写）</h3>
+<pre>current_asset     = cash_amt + deposite_amt + AR_amt + AR_bill_amt + AR_temp_amt + AR_affiliate_amt
+                  + stock_P_amt + stock_M_amt + stock_S_amt + stock_transit_amt
+                  + prepay_EXP_amt + prepay_goods_amt
+non_current_asset = (building_amt − acc_de_building) + (equipment_amt − acc_de_EQMT)
+                  + (vehicle_amt − acc_de_vehicle) + (office_amt − acc_de_office)
+                  + intangible_amt + LQ_asset_amt + FX_asset_amt + other_asset_amt
+                  + WIP_M_amt + WIP_labor_amt + WIP_EXP_amt
+ttl_asset         = current_asset + non_current_asset
+
+current_debet     = loan_amt + AP_amt + AP_tax_amt + AP_salary_amt + AP_other_amt
+                  + LQ_debet_amt + deposit_liab_amt
+long_term_debet   = LT_loan_amt + LT_debet_amt
+ttl_debet         = current_debet + long_term_debet
+equity            = captial_stock + captial_reserve + legal_reserve + accumulated_amt + net_profit</pre>
+
+    <h3>5.3 风险模型（routes/risk.js · POST /api/risk/calc）</h3>
+<pre>X1 = (current_asset − current_debet) ÷ ttl_asset
+X2 = retained_income ÷ ttl_asset          // retained_income 为空时 = accumulated_amt + current_PL_amt
+X3 = operation_profit ÷ ttl_asset
+X4 = equity ÷ ttl_debet
+X5 = sale_amt ÷ ttl_asset
+
+Z_score  = 1.2·X1 + 1.4·X2 + 3.3·X3 + 0.6·X4 + 0.999·X5
+Z2_score = 0.717·X1 + 0.847·X2 + 3.107·X3 + 0.420·X4 + 0.998·X5
+Z3_score = 6.56·X1 + 3.26·X2 + 6.72·X3 + 1.05·X4
+BZ_model = X1 + X2 + X3 + X4 + X5
+
+current_ratio = current_asset ÷ current_debet
+quick_ratio   = (current_asset − stock_P_amt) ÷ current_debet
+debt_ratio    = ttl_debet ÷ ttl_asset × 100
+ROA           = net_profit ÷ ttl_asset × 100
+ROE           = net_profit ÷ equity × 100
+gross_margin  = BIZ_major_margin ÷ sale_amt × 100
+net_margin    = net_profit ÷ sale_amt × 100
+
+wall_mode  = Z ≥ 2.9 ? '安全' : (Z ≥ 1.23 ? '灰色' : '破產區')
+risk_color = Z &lt; 1.23 ? 'RED' : (Z &lt; 2.9 ? 'YELLOW' : 'GREEN')</pre>
+
+    <h2>二十六、数据写入与读取</h2>
+    <h3>6.1 写入方</h3>
+    <table>
+      <thead><tr><th>入口</th><th>行为</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">POST /api/summary</code></td><td>按 <code class="inline">bu_no + YYYY_MM</code> 插入或更新（ON DUPLICATE KEY UPDATE），并自动拆分 YYYY/MM</td></tr>
+        <tr><td><code class="inline">PUT /api/summary/:uid</code></td><td>动态字段更新</td></tr>
+        <tr><td><code class="inline">DELETE /api/summary/:uid</code></td><td>删除单笔</td></tr>
+        <tr><td><code class="inline">POST /api/summary/addon</code></td><td>预建指定年度 12 个月空白记录（<code class="inline">batch_id='addon'</code>）</td></tr>
+        <tr><td><code class="inline">POST /api/summary/calcPL</code></td><td>计算损益链与资产负债汇总并回写</td></tr>
+        <tr><td><code class="inline">POST /api/risk/calc</code></td><td>计算 Z/Z2/Z3、BZ、JZ、比率与灯号并回写</td></tr>
+        <tr><td><code class="inline">GET /api/risk</code></td><td>读取时若 <code class="inline">Z_score</code> 为 0 且有资产/收入数据，触发单笔懒重算（recalcOne）</td></tr>
+        <tr><td>导入脚本</td><td><a href="file:///e:/finance/database/import_excel.js">import_excel.js</a>、<a href="file:///e:/finance/database/seed2.js">seed2.js</a>、<a href="file:///e:/finance/database/extend_to_2025.js">extend_to_2025.js</a> 等批量导入</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.2 主要读取方</h3>
+    <table>
+      <thead><tr><th>模块 / 接口</th><th>读取字段</th></tr></thead>
+      <tbody>
+        <tr><td>财务仪表板 <code class="inline">GET /api/summary</code>、<code class="inline">GET /api/risk</code></td><td>收入、成本、利润、资产负债、比率、Z 值</td></tr>
+        <tr><td>三大报表 <code class="inline">GET /api/report/balance-sheet|pl-table|cash-flow</code></td><td>全部资产负债、损益、现金流字段</td></tr>
+        <tr><td>AI 每日摘要 <code class="inline">GET/POST /api/daily-summary/*</code></td><td>收入、毛利/净利率、Z 值、负债比、AR、现金、员工数</td></tr>
+        <tr><td>风险预警 / KPI 灯号</td><td>Z 系列、current_ratio、debt_ratio、ROE 等</td></tr>
+        <tr><td>BEP、预测、情景模拟等</td><td>销货收入、销货成本、净利等损益字段</td></tr>
+      </tbody>
+    </table>
+
+    <h2>二十七、使用注意事项</h2>
+    <div class="warn">
+      <strong>1. 唯一键决定写入方式：</strong><code class="inline">(bu_no, YYYY_MM)</code> 唯一。写入必须使用 upsert（ON DUPLICATE KEY UPDATE），直接 INSERT 相同公司相同月份会报主键冲突。
+    </div>
+    <div class="note">
+      <strong>2. 计算字段勿手工维护：</strong>带 <span class="badge calc">计算</span> 标记的字段由 calcPL / risk calc 回写。手工改动会在下次计算时被覆盖；如需修正，应改源数据后重跑计算。
+    </div>
+    <div class="note">
+      <strong>3. 注释与实际口径不一致的字段：</strong><code class="inline">LQ_asset_amt</code>（注释「流动资产合计」，实际为长期投资）、<code class="inline">FX_asset_amt</code>（注释「非流动资产合计」，实际为长期应收）、<code class="inline">Z_X4</code>（注释口径与实际权益口径不同）。以 <a href="file:///e:/finance/routes/report.js">routes/report.js</a> 与 <a href="file:///e:/finance/routes/risk.js">routes/risk.js</a> 的实现为准。
+    </div>
+    <div class="tip">
+      <strong>4. 精度：</strong>金额统一 <code class="inline">DECIMAL(18,2)</code>，比率/系数 <code class="inline">DECIMAL(18,4)</code>。前端展示建议保留 2 位，比率 4 位。
+    </div>
+    <div class="tip">
+      <strong>5. 数据现状：</strong>共 108 笔，HM/HN/SZ 各 36 笔，覆盖 2023-01 至 2025-12；新增月份可用 <code class="inline">POST /api/summary/addon</code> 预建后再录入。
+    </div>
+  </div>
+
+  <div class="footer">
+    ERMM 财务系统 · mgm_finance_summary 字段说明 · 生成日期 2026-12-12 · 依据现网库结构与 schema.sql
+  </div>
+</div>
+</body>
+</html>

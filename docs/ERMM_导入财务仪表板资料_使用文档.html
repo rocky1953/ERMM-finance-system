@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导入财务仪表板资料 · 完整使用文档</title>
+<style>
+  :root{--primary:#1f4e79;--accent:#2e86c1;--border:#e2e8f0;--muted:#64748b;--bg:#f5f7fa;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:#1f2937;
+       font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+       font-size:14px;line-height:1.75;}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px;}
+  header.hero{background:linear-gradient(135deg,#1f4e79,#2e86c1);color:#fff;border-radius:14px;padding:28px 32px;box-shadow:0 8px 24px rgba(31,78,121,.18);}
+  header.hero h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px;}
+  header.hero p{margin:0;opacity:.92;font-size:13px;}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0 26px;}
+  .meta div{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+  .meta span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;}
+  .meta b{font-size:13px;font-weight:600;}
+  nav.toc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:24px;}
+  nav.toc b{display:block;font-size:13px;color:var(--primary);margin-bottom:8px;}
+  nav.toc a{display:inline-block;margin:3px 14px 3px 0;font-size:13px;color:var(--accent);text-decoration:none;}
+  nav.toc a:hover{text-decoration:underline;}
+  section.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px;}
+  section.card>h2{margin:0 0 14px;font-size:18px;color:var(--primary);padding-bottom:8px;border-bottom:2px solid var(--border);}
+  h3{font-size:15px;color:var(--primary);margin:20px 0 8px;}
+  h4{font-size:13.5px;margin:16px 0 6px;color:#334155;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  th{background:var(--primary);color:#fff;padding:9px 10px;text-align:left;font-weight:600;font-size:12.5px;}
+  td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfc;}
+  table.ftable th,table.ftable td{font-size:12.5px;}
+  table.ftable tr.grow td{background:#eef4fa;border-left:4px solid var(--accent);}
+  .gnote{font-weight:400;color:var(--muted);font-size:12px;}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:12px;color:#0f4c81;word-break:break-all;}
+  .note{color:#475569;}
+  .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+  .b-req{background:#fee2e2;color:#991b1b;}
+  .b-opt{background:#f1f5f9;color:#64748b;}
+  .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:600;background:#e0f2fe;color:#075985;margin-right:4px;}
+  .callout{border-radius:8px;padding:12px 14px;margin:12px 0;font-size:13px;}
+  .c-info{background:#eaf4fd;border-left:4px solid var(--accent);}
+  .c-warn{background:#fffbeb;border-left:4px solid #f59e0b;}
+  .c-danger{background:#fef2f2;border-left:4px solid #dc2626;}
+  .c-ok{background:#f0fdf4;border-left:4px solid #16a34a;}
+  code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;color:#b91c1c;}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto;font-size:12px;line-height:1.6;}
+  pre code{background:none;color:inherit;padding:0;}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0;}
+  .flow .box{flex:1 1 150px;min-width:140px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:12.5px;text-align:center;}
+  .flow .box b{display:block;color:var(--primary);font-size:13px;margin-bottom:2px;}
+  .flow .arrow{color:#94a3b8;font-size:18px;flex:0 0 auto;}
+  .tables-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;}
+  .tcard{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+  .tcard b{color:var(--primary);font-size:13.5px;}
+  .tcard .mono{display:block;margin:3px 0 6px;}
+  .tcard p{margin:0;font-size:12.5px;color:#475569;}
+  footer{margin-top:26px;text-align:center;font-size:12px;color:#94a3b8;}
+  @media print{body{background:#fff;}section.card,header.hero{box-shadow:none;border-color:#ccc;}nav.toc{display:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>导入财务仪表板资料 · 完整使用文档</h1>
+  <p>ERMM 财务模组 ｜ 模块代码 dashboardImport ｜ API 前缀 /api/dashboard-import ｜ 4 张资料表 · 168 个可导入字段</p>
+</header>
+
+<div class="meta">
+  <div><span>适用模块</span><b>财务仪表板（dashboard）</b></div>
+  <div><span>页面位置</span><b>左侧导航「仪表板」→ 导入财务仪表板资料</b></div>
+  <div><span>可用角色</span><b>操作员 / 管理员（一般角色不可见）</b></div>
+  <div><span>文档版本</span><b>v1.0（2026-12-12）</b></div>
+  <div><span>数据落表</span><b>4 张：摘要 / 发票 / 水位 / 标杆</b></div>
+  <div><span>文件格式</span><b>.xlsx / .xlsm（≤20MB）</b></div>
+</div>
+
+<nav class="toc">
+  <b>目录</b>
+  <a href="#s1">一、模块概述</a>
+  <a href="#s2">二、资料表清单</a>
+  <a href="#s3">三、权限与入口</a>
+  <a href="#s4">四、Excel 模板结构</a>
+  <a href="#s5">五、字段说明</a>
+  <a href="#s6">六、导出功能</a>
+  <a href="#s7">七、导入功能</a>
+  <a href="#s8">八、标准操作流程</a>
+  <a href="#s9">九、常见错误排查</a>
+  <a href="#s10">十、最佳实践</a>
+  <a href="#s11">十一、API 参考</a>
+  <a href="#s12">十二、审计与追溯</a>
+</nav>
+
+<section class="card" id="s1">
+  <h2>一、模块概述</h2>
+  <p><b>「导入财务仪表板资料」</b>是财务仪表板的资料来源维护入口：把仪表板依赖的 4 张资料表集中到一份 Excel 里，
+     提供<b>模板下载、资料导出、批量导入</b>三项能力，避免逐表逐笔在多个页面维护。</p>
+  <h3>1.1 解决什么问题</h3>
+  <ul>
+    <li>新公司别/新月份上线时，需要一次性把历史财务数据灌入系统；</li>
+    <li>财务摘要表有 138 个字段，逐字段在画面录入效率极低且容易错位；</li>
+    <li>发票明细动辄数百行，需要按月度整批更新；</li>
+    <li>同业标杆、现金安全水位属于低频参数，适合用 Excel 批量维护；</li>
+    <li>需要把系统现行数据导出成 Excel 备份或线下编辑后再回导。</li>
+  </ul>
+  <h3>1.2 数据流示意</h3>
+  <div class="flow">
+    <div class="box"><b>① 下载模板</b>5 个工作表 · 全字段表头</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>② 填写资料</b>第 4 行起逐行填写</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>③ 校验</b>只检查不写库，逐行报错</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>④ 开始导入</b>事务写入 4 张表</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>⑤ 仪表板生效</b>资产负债/损益/现金/同业</div>
+  </div>
+  <div class="callout c-info">导出与导入使用<b>同一套版式</b>：先用「导出」拿到某公司别某月的现行资料，改完直接「导入」，即可完成批量修订。</div>
+
+  <h3>1.3 与仪表板的关系</h3>
+  <p>仪表板本身是只读的，它读取的 4 张表全部由本模块维护：财务摘要（资产负债/损益/现金流量/风险模型）、
+     发票明细（应收应付账龄与客户结构）、现金安全水位（现金预测低水位线）、同业标杆（KPI 同业区间条）。</p>
+</section>
+
+<section class="card" id="s2">
+  <h2>二、资料表清单</h2>
+  <div class="tables-grid">
+    <div class="tcard">
+        <b>财务摘要</b>
+        <span class="mono">mgm_finance_summary</span>
+        <p>月度资产负债表、损益表、现金流量与风险模型等全部核心指标</p>
+        <p style="margin-top:6px;color:#64748b;">唯一键：<b>bu_no + YYYY_MM</b></p>
+        <p style="color:#64748b;">导入方式：<b>更新/新增（Upsert）</b></p>
+        <p style="color:#64748b;">可导入字段：<b>138</b> 个</p>
+      </div><div class="tcard">
+        <b>发票明细</b>
+        <span class="mono">mgm_invoice_details</span>
+        <p>应收／应付发票明细，仪表板的应收应付账龄与客户结构分析来源</p>
+        <p style="margin-top:6px;color:#64748b;">唯一键：<b>bu_no + YYYY_MM</b></p>
+        <p style="color:#64748b;">导入方式：<b>覆盖（先删后插）</b></p>
+        <p style="color:#64748b;">可导入字段：<b>16</b> 个</p>
+      </div><div class="tcard">
+        <b>现金安全水位</b>
+        <span class="mono">mgm_cash_safe_level</span>
+        <p>各公司别的现金安全水位，用于现金预测的低水位警示线</p>
+        <p style="margin-top:6px;color:#64748b;">唯一键：<b>bu_no</b></p>
+        <p style="color:#64748b;">导入方式：<b>更新/新增（Upsert）</b></p>
+        <p style="color:#64748b;">可导入字段：<b>5</b> 个</p>
+      </div><div class="tcard">
+        <b>同业标杆</b>
+        <span class="mono">industry_benchmark</span>
+        <p>各 KPI 的同业分位值（P10/P25/中位数/P75/P90），供仪表板同业对比</p>
+        <p style="margin-top:6px;color:#64748b;">唯一键：<b>kpi_id + industry + year</b></p>
+        <p style="color:#64748b;">导入方式：<b>更新/新增（Upsert）</b></p>
+        <p style="color:#64748b;">可导入字段：<b>9</b> 个</p>
+      </div>
+  </div>
+  <table>
+    <thead><tr><th style="width:16%">工作表</th><th style="width:24%">资料表</th><th style="width:22%">唯一键</th><th style="width:16%">导入方式</th><th>删除行为</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>财务摘要</b></td>
+        <td class="mono">mgm_finance_summary</td>
+        <td class="mono">bu_no + YYYY_MM</td>
+        <td><span class="badge b-opt">更新式</span></td>
+        <td>按唯一键新增或更新，<b>不会删除</b>任何现有资料</td>
+      </tr><tr>
+        <td><b>发票明细</b></td>
+        <td class="mono">mgm_invoice_details</td>
+        <td class="mono">bu_no + YYYY_MM</td>
+        <td><span class="badge b-req">覆盖式</span></td>
+        <td>会删除文件中出现的每个「公司别＋年月」的旧资料后重插</td>
+      </tr><tr>
+        <td><b>现金安全水位</b></td>
+        <td class="mono">mgm_cash_safe_level</td>
+        <td class="mono">bu_no</td>
+        <td><span class="badge b-opt">更新式</span></td>
+        <td>按唯一键新增或更新，<b>不会删除</b>任何现有资料</td>
+      </tr><tr>
+        <td><b>同业标杆</b></td>
+        <td class="mono">industry_benchmark</td>
+        <td class="mono">kpi_id + industry + year</td>
+        <td><span class="badge b-opt">更新式</span></td>
+        <td>按唯一键新增或更新，<b>不会删除</b>任何现有资料</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout c-danger"><b>重要：</b>「发票明细」是覆盖式导入。若某个「公司别＋年月」在文件中出现，该组合在系统里的旧发票会被整体替换。
+    导入前请先用「导出」留存备份，或确认文件内已包含该月完整发票。</div>
+</section>
+
+<section class="card" id="s3">
+  <h2>三、权限与入口</h2>
+  <h3>3.1 入口位置</h3>
+  <p>左侧导航 <b>「仪表板」</b> 分组 → <b>📥 导入财务仪表板资料</b>；权限不足时该菜单项自动隐藏。</p>
+  <h3>3.2 角色权限</h3>
+  <table>
+    <thead><tr><th>角色</th><th>可见/可用</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>一般（general）</td><td><span class="badge b-req">不可用</span></td><td>模块会写入 4 张仪表板来源表，不开放给一般角色，避免误操作覆盖数据</td></tr>
+      <tr><td>操作员（operator）</td><td><span class="badge b-opt">可用</span></td><td>可下载模板、导出与导入</td></tr>
+      <tr><td>管理员（admin）</td><td><span class="badge b-opt">可用</span></td><td>同操作员；另可在「权限管理」中调整矩阵</td></tr>
+    </tbody>
+  </table>
+  <p>权限矩阵记录：<code>cams_module_permission</code> 中 <code>module_code = dashboardImport</code>（迁移 064）。
+     API 层由 <code>middleware/moduleGuard.js</code> 二次拦截，即使知道端点也无法绕过前端直接调用。</p>
+  <h3>3.3 页面组成</h3>
+  <ol>
+    <li><b>① 模板与导出</b>：下载导入模板；按公司别＋年月导出仪表板资料</li>
+    <li><b>② 导入资料</b>：选择文件 → 校验 → 开始导入，下方显示逐表结果与错误明细</li>
+    <li><b>③ 资料表清单</b>：4 张来源表的用途、唯一键与导入方式</li>
+  </ol>
+</section>
+
+<section class="card" id="s4">
+  <h2>四、Excel 模板结构</h2>
+  <p>模板固定包含 <b>5 个工作表</b>，工作表名称不可修改（导入时按名称定位）：</p>
+  <table>
+    <thead><tr><th style="width:18%">工作表</th><th style="width:14%">性质</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><b>使用说明</b></td><td>只读</td><td>模块用途、操作步骤、资料表清单、字段规范、注意事项（导入时忽略此表）</td></tr>
+      <tr><td><b>财务摘要</b></td><td>数据表</td><td>138 列，每列一个字段</td></tr>
+      <tr><td><b>发票明细</b></td><td>数据表</td><td>16 列</td></tr>
+      <tr><td><b>现金安全水位</b></td><td>数据表</td><td>5 列</td></tr>
+      <tr><td><b>同业标杆</b></td><td>数据表</td><td>9 列</td></tr>
+    </tbody>
+  </table>
+  <h3>4.1 表头三行（请勿删除或改动）</h3>
+  <table>
+    <thead><tr><th style="width:14%">行号</th><th style="width:24%">内容</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td>第 1 行</td><td>字段代码（英文）</td><td class="mono">bu_no ｜ YYYY_MM ｜ cash_amt ｜ …</td></tr>
+      <tr><td>第 2 行</td><td>中文名称</td><td>公司别（BU） ｜ 年月（YYYY-MM） ｜ 现金 ｜ …</td></tr>
+      <tr><td>第 3 行</td><td>填写规范</td><td>必填·文本 ｜ 必填·文本 ｜ 选填·数字 ｜ …</td></tr>
+      <tr><td>第 4 行起</td><td><b>资料行</b></td><td>每行一笔资料</td></tr>
+    </tbody>
+  </table>
+  <div class="callout c-info">导入时以<b>第 1 行字段代码</b>对栏；也兼容把第 1 行直接写成中文名（如「公司别」）。
+    若你的文件只有一行表头且从第 2 行就是资料，系统会自动识别并正常导入。</div>
+  <h3>4.2 示例行规则</h3>
+  <p>模板每个数据表的第 4 行是示例行，关键字段值为 <code>SAMPLE</code>（同业标杆为 <code>kpi_id = SAMPLE</code>），
+     导入时会被<b>自动忽略</b>，可保留也可删除。请勿把真实资料写成 SAMPLE。</p>
+  <h3>4.3 版式约定</h3>
+  <ul>
+    <li>数字列默认千分位格式 <code>#,##0.00</code>，整数列为 <code>0</code>；日期以文本 <code>YYYY-MM-DD</code> 存放；</li>
+    <li>首行与表头已冻结，横向滚动时字段代码始终可见；列宽按中文名长度自动设置；</li>
+    <li>单表资料行上限 <b>5000 行</b>，超出请拆分成多个文件分批导入。</li>
+  </ul>
+</section>
+
+<section class="card" id="s5">
+  <h2>五、字段说明</h2>
+  <p>以下 4 张表共 <b>168</b> 个可导入字段（不含系统自增主键与创建/更新时间）。
+     字段代码必须与第 1 行一致；「说明 / 口径」列为业务含义与填写要点，标「—」者为字面含义、按中文名填写即可。</p>
+
+  <h3>5.1 财务摘要（mgm_finance_summary · 138 字段）</h3>
+  <p>仪表板的核心表：月度资产负债表、损益表、现金流量表、Z/BZ/JZ 风险模型与比率分析全部由此表计算。</p>
+  <table class="ftable">
+      <thead><tr>
+        <th style="width:20%">字段代码</th><th style="width:26%">中文名称</th>
+        <th style="width:8%">类型</th><th style="width:7%">必填</th><th>说明 / 口径</th>
+      </tr></thead><tbody><tr class="grow"><td colspan="5"><b>基础信息</b>　<span class="gnote">定义资料归属。bu_no + YYYY_MM 是本表唯一键，重复导入同一组合即为更新。</span></td></tr><tr>
+                <td class="mono">bu_no</td>
+                <td>公司别（BU）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">公司别代码，取码表 BUSINESS_ID（现网 HM / HN / SZ），亦允许自建代码（字母开头，最长 20 位）</td>
+            </tr><tr>
+                <td class="mono">YYYY_MM</td>
+                <td>年月（YYYY-MM）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">年月；留空则取发票日期的年月，两者都空则该行报错</td>
+            </tr><tr>
+                <td class="mono">YYYY</td>
+                <td>年度（YYYY）</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">系统由 YYYY_MM 自动推导，填了也会被覆盖</td>
+            </tr><tr>
+                <td class="mono">MM</td>
+                <td>月份（MM）</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">系统由 YYYY_MM 自动推导，填了也会被覆盖</td>
+            </tr><tr>
+                <td class="mono">flag</td>
+                <td>数据标记／报表类型</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">报表类型/数据标记，按需填 M（月报）、Y（年报）等自定义值</td>
+            </tr><tr class="grow"><td colspan="5"><b>流动资产</b>　<span class="gnote">现金、应收、预付设备款等流动性项目，用于流动比率、速动比率与现金水位分析。</span></td></tr><tr>
+                <td class="mono">cash_amt</td>
+                <td>现金</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">库存现金</td>
+            </tr><tr>
+                <td class="mono">deposite_amt</td>
+                <td>银行存款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">银行活期/定期存款</td>
+            </tr><tr>
+                <td class="mono">interest_amt</td>
+                <td>应收利息</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_amt</td>
+                <td>应收账款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">应收账款（未含票据、关系人）</td>
+            </tr><tr>
+                <td class="mono">AR_bill_amt</td>
+                <td>应收票据</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_debet_amt</td>
+                <td>应收借项</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_temp_amt</td>
+                <td>暂收款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_affiliate_amt</td>
+                <td>关系人应收</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_other_amt</td>
+                <td>其他应收</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_dividend_amt</td>
+                <td>应收股利</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>存货与在制品</b>　<span class="gnote">四类存货加在制品三项，是存货周转率与速动比率的计算基础（速动比率会剔除存货）。</span></td></tr><tr>
+                <td class="mono">stock_P_amt</td>
+                <td>制成品存货</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">stock_M_amt</td>
+                <td>原料存货</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">stock_S_amt</td>
+                <td>副料存货</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">stock_transit_amt</td>
+                <td>在途存货</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">stock_value_amt</td>
+                <td>存货价值合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">存货四项合计，可与 stock_P/M/S/transit 交叉核对</td>
+            </tr><tr>
+                <td class="mono">WIP_M_amt</td>
+                <td>在制品-材料</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">WIP_labor_amt</td>
+                <td>在制品-人工</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">WIP_EXP_amt</td>
+                <td>在制品-费用</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">reserve_loss_amt</td>
+                <td>备抵损失（减项）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">存货跌价准备，报表列示为减项</td>
+            </tr><tr class="grow"><td colspan="5"><b>预付与设备款</b>　<span class="gnote">预付性质的资产，计入流动资产小计。</span></td></tr><tr>
+                <td class="mono">prepay_EXP_amt</td>
+                <td>预付设备</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">prepay_goods_amt</td>
+                <td>预付货款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">LQ_prepay_EQMT_amt</td>
+                <td>流动预付设备</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>非流动资产</b>　<span class="gnote">房屋、设备、运输、办公、无形资产，配合累计折旧计算账面净值。</span></td></tr><tr>
+                <td class="mono">building_amt</td>
+                <td>房屋及建筑</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">acc_de_building</td>
+                <td>房屋累计折旧</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">累计折旧按 20 年平均摊销估算现金流量表折旧额</td>
+            </tr><tr>
+                <td class="mono">equipment_amt</td>
+                <td>机器设备</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">acc_de_EQMT</td>
+                <td>设备累计折旧</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">vehicle_amt</td>
+                <td>运输设备</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">acc_de_vehicle</td>
+                <td>车辆累计折旧</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">office_amt</td>
+                <td>办公设备</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">acc_de_office</td>
+                <td>办公累计折旧</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">intangible_amt</td>
+                <td>无形资产</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>资产合计与校验</b>　<span class="gnote">合计数可用公式重算，若与明细不一致，仪表板会出现资产不等于负债+权益的告警。</span></td></tr><tr>
+                <td class="mono">LQ_asset_amt</td>
+                <td>流动资产合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">FX_asset_amt</td>
+                <td>非流动资产合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">other_asset_amt</td>
+                <td>其他资产</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">ttl_asset_amt</td>
+                <td>资产总额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">资产总额；仪表板会与「流动+非流动小计」核对</td>
+            </tr><tr>
+                <td class="mono">current_asset_amt</td>
+                <td>流动资产小计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">一般等于现金+应收+存货+预付</td>
+            </tr><tr>
+                <td class="mono">non_current_asset_amt</td>
+                <td>非流动资产小计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>流动负债</b>　<span class="gnote">短期借款、应付账款、应付税费薪资等一年内到期负债。</span></td></tr><tr>
+                <td class="mono">loan_amt</td>
+                <td>短期借款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AP_amt</td>
+                <td>应付账款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">应付账款（未含税费、薪资、其他应付）</td>
+            </tr><tr>
+                <td class="mono">AP_tax_amt</td>
+                <td>应付税费</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AP_salary_amt</td>
+                <td>应付薪资</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AP_other_amt</td>
+                <td>其他应付</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">deposit_liab_amt</td>
+                <td>预收款项</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>长期负债</b>　<span class="gnote">长期借款与其他长期负债。</span></td></tr><tr>
+                <td class="mono">LT_loan_amt</td>
+                <td>长期借款</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">LT_debet_amt</td>
+                <td>长期负债合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>负债合计</b>　<span class="gnote">流动/长期负债小计与负债总额，用于负债比率与 Altman Z 模型。</span></td></tr><tr>
+                <td class="mono">LQ_debet_amt</td>
+                <td>流动负债合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">流动负债合计</td>
+            </tr><tr>
+                <td class="mono">debet_amt</td>
+                <td>负债总额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">负债总额 = 流动负债 + 长期负债</td>
+            </tr><tr class="grow"><td colspan="5"><b>股东权益</b>　<span class="gnote">股本、资本公积、盈余公积、累积盈余与本期损益，合计为股东权益总额。</span></td></tr><tr>
+                <td class="mono">captial_stock</td>
+                <td>股本</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">captial_reserve</td>
+                <td>资本公积</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">legal_reserve</td>
+                <td>法定盈余公积</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">accumulated_amt</td>
+                <td>累积盈余</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">current_PL_amt</td>
+                <td>本期损益</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">stockholder_amt</td>
+                <td>股东权益合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">股东权益合计 = 股本 + 资本公积 + 盈余公积 + 累积盈余 + 本期损益</td>
+            </tr><tr>
+                <td class="mono">ttl_debet_amt</td>
+                <td>负债及权益总额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">负债及权益总额，应与资产总额相等（差额 &lt;1 视为平衡）</td>
+            </tr><tr>
+                <td class="mono">current_debet_amt</td>
+                <td>流动负债小计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">long_term_debet_amt</td>
+                <td>长期负债小计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>损益：收入</b>　<span class="gnote">销货收入、成本、折扣与销货净额。</span></td></tr><tr>
+                <td class="mono">sale_amt</td>
+                <td>销货收入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">本期销货收入（含税口径请与 VAT_amt 保持一致）</td>
+            </tr><tr>
+                <td class="mono">sale_cost_amt</td>
+                <td>销货成本</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">sale_discount_amt</td>
+                <td>销货折扣</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">net_sale_amt</td>
+                <td>销货净额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>损益：费用</b>　<span class="gnote">销售、管理、财务费用及营业费用合计。</span></td></tr><tr>
+                <td class="mono">sale_exp_amt</td>
+                <td>销售费用</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">MGM_EXP_amt</td>
+                <td>管理费用</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">finance_EXP_amt</td>
+                <td>财务费用</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">operation_EXP_amt</td>
+                <td>营业费用合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>损益：其他收支</b>　<span class="gnote">营业外收入、其他收入/支出、投资收益与补贴收入。</span></td></tr><tr>
+                <td class="mono">BIZ_other_INC_amt</td>
+                <td>营业外收入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">others_INC_amt</td>
+                <td>其他收入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">others_cost_amt</td>
+                <td>其他支出</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">INVEST_profit_amt</td>
+                <td>投资收益</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AR_subsidy_amt</td>
+                <td>补贴收入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>损益计算链</b>　<span class="gnote">毛利 → 营业利益 → 营业利润 → 税前净利 → 净利，仪表板损益表即按此链条呈现。</span></td></tr><tr>
+                <td class="mono">BIZ_major_margin_amt</td>
+                <td>营业毛利（销货收入-销货成本-增值税）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">营业毛利 = 销货收入 − 销货成本 − 增值税额</td>
+            </tr><tr>
+                <td class="mono">BIZ_margin_amt</td>
+                <td>营业利益</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">营业利益 = 毛利 + 其他收入 − 销管/管理/财务费用</td>
+            </tr><tr>
+                <td class="mono">operation_profit_amt</td>
+                <td>营业利润</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">营业利润 = 营业利益 + 投资收益 + 补贴收入</td>
+            </tr><tr>
+                <td class="mono">pretax_profit_amt</td>
+                <td>税前净利</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">营业利润 ± 营业外收支</td>
+            </tr><tr>
+                <td class="mono">net_profit_amt</td>
+                <td>净利</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">本期净利，仪表板获利能力卡与净利率来源</td>
+            </tr><tr>
+                <td class="mono">sale_profit</td>
+                <td>销货利润</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">retained_income_amt</td>
+                <td>保留盈余</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>税务</b>　<span class="gnote">增值税率与各类销售额、进销项税额，支撑税务模块与增值额校验。</span></td></tr><tr>
+                <td class="mono">VAT_rate</td>
+                <td>增值税率（填 13 表示 13%）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">百分率数值（13 表示 13%），留空默认按 13 处理</td>
+            </tr><tr>
+                <td class="mono">VAT_amt</td>
+                <td>增值税额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">税额；与 sub_amt × tax_rate 应对得上</td>
+            </tr><tr>
+                <td class="mono">free_tax_sale_amt</td>
+                <td>免税销售</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">on_tax_sale_amt</td>
+                <td>应税销售</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">on_tax_goods_amt</td>
+                <td>应税货物</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">on_tax_service_amt</td>
+                <td>应税劳务</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">po_tax_out_amt</td>
+                <td>进项税额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">AP_tax_deduct_amt</td>
+                <td>应付税抵扣</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">addon_tax_amt</td>
+                <td>附加税</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">ttl_tax_simple_amt</td>
+                <td>税额合计</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">sale_tax_amt</td>
+                <td>销项税额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>现金流量</b>　<span class="gnote">期初/期末现金与营业、投资、筹资三大活动流入流出。</span></td></tr><tr>
+                <td class="mono">cash_begin_amt</td>
+                <td>期初现金</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">期初现金（通常等于上月期末现金）</td>
+            </tr><tr>
+                <td class="mono">cash_operation_in</td>
+                <td>营业活动现金流入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">cash_operation_out</td>
+                <td>营业活动现金流出</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">cash_invest_in</td>
+                <td>投资活动现金流入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">cash_invest_out</td>
+                <td>投资活动现金流出</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">cash_finance_in</td>
+                <td>筹资活动现金流入</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">cash_finance_out</td>
+                <td>筹资活动现金流出</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">cash_end_amt</td>
+                <td>期末现金</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">期末现金 = 期初 ± 三大活动净流量</td>
+            </tr><tr class="grow"><td colspan="5"><b>Z-Score 模型</b>　<span class="gnote">Altman Z 模型的 5 个变量与三个版本的分数，用于破产风险灯号。</span></td></tr><tr>
+                <td class="mono">Z_X1</td>
+                <td>Z-X1（流动资产-流动负债）/总资产</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">(流动资产 − 流动负债) / 总资产，可留空由系统按公式补算</td>
+            </tr><tr>
+                <td class="mono">Z_X2</td>
+                <td>Z-X2 保留盈余/总资产</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">Z_X3</td>
+                <td>Z-X3 营业利润/总资产</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">Z_X4</td>
+                <td>Z-X4（股本+特别股）/总负债</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">Z_X5</td>
+                <td>Z-X5 销货收入/总资产</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">Z_score</td>
+                <td>Z-Score</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">Altman Z-Score，&gt;2.99 安全 / 1.81~2.99 灰色 / &lt;1.81 危险</td>
+            </tr><tr>
+                <td class="mono">Z2_score</td>
+                <td>Z2-Score（私人公司）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">Z3_score</td>
+                <td>Z3-Score（非制造业）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>BZ 破产概率模型</b>　<span class="gnote">Bach 破产概率模型的 5 个变量与结果。</span></td></tr><tr>
+                <td class="mono">BZ_X1</td>
+                <td>BZ-X1</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">BZ_X2</td>
+                <td>BZ-X2</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">BZ_X3</td>
+                <td>BZ-X3</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">BZ_X4</td>
+                <td>BZ-X4</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">BZ_X5</td>
+                <td>BZ-X5</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">BZ_model</td>
+                <td>BZ 破产概率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>JZ 营运能力模型</b>　<span class="gnote">营运能力模型的 4 个变量与结果。</span></td></tr><tr>
+                <td class="mono">JZ_ZA</td>
+                <td>JZ-ZA</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">JZ_ZB</td>
+                <td>JZ-ZB</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">JZ_ZC</td>
+                <td>JZ-ZC</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">JZ_ZD</td>
+                <td>JZ-ZD</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">JZ_model</td>
+                <td>JZ 营运能力</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>模型结论与灯号</b>　<span class="gnote">Wolf 模型结论文字与风险灯号（RED/YELLOW/GREEN），仪表板 KPI 卡灯号来源。</span></td></tr><tr>
+                <td class="mono">wall_mode</td>
+                <td>Wolf 模型结果</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">risk_color</td>
+                <td>风险灯号（RED/YELLOW/GREEN）</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">RED / YELLOW / GREEN，留空则由 Z-Score 推导</td>
+            </tr><tr class="grow"><td colspan="5"><b>比率分析</b>　<span class="gnote">偿债、获利、周转与报酬率指标，可直接由前面字段推导，用于同业对比。</span></td></tr><tr>
+                <td class="mono">current_ratio</td>
+                <td>流动比率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">流动资产 / 流动负债（倍）</td>
+            </tr><tr>
+                <td class="mono">quick_ratio</td>
+                <td>速动比率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">debt_ratio</td>
+                <td>负债比率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">ROI</td>
+                <td>投资报酬率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">ROE</td>
+                <td>股东权益报酬率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">净利 / 股东权益（%）</td>
+            </tr><tr>
+                <td class="mono">ROA</td>
+                <td>资产报酬率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">gross_margin</td>
+                <td>毛利率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">(销货收入 − 销货成本) / 销货收入（%）</td>
+            </tr><tr>
+                <td class="mono">net_margin</td>
+                <td>净利率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">asset_turnover</td>
+                <td>资产周转率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">inventory_turnover</td>
+                <td>存货周转率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">销货成本 / 平均存货（次）</td>
+            </tr><tr>
+                <td class="mono">receivable_turnover</td>
+                <td>应收账款周转率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">IRR</td>
+                <td>内部报酬率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>人事</b>　<span class="gnote">员工人数与薪资总额，用于人效分析（人均产值、人均净利）。</span></td></tr><tr>
+                <td class="mono">employee_cnt</td>
+                <td>员工人数</td>
+                <td>整数</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">月末在册人数</td>
+            </tr><tr>
+                <td class="mono">salary_amt</td>
+                <td>薪资总额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">avg_salary</td>
+                <td>平均薪资</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>其他</b>　<span class="gnote">记账汇率、批次标识与系统维护时间（时间字段由系统自动维护，不参与导入）。</span></td></tr><tr>
+                <td class="mono">exchange_rate</td>
+                <td>当前汇率</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">batch_id</td>
+                <td>最后更新批次</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">最后更新批次号，导入时可按批次标注便于回溯</td>
+            </tr></tbody></table>
+
+  <h3>5.2 发票明细（mgm_invoice_details · 16 字段）</h3>
+  <p>应收（AR）与应付（AP）发票逐笔明细，仪表板据此计算账龄结构与客户/供应商占比；按「公司别＋年月」覆盖导入。</p>
+  <table class="ftable">
+      <thead><tr>
+        <th style="width:20%">字段代码</th><th style="width:26%">中文名称</th>
+        <th style="width:8%">类型</th><th style="width:7%">必填</th><th>说明 / 口径</th>
+      </tr></thead><tbody><tr class="grow"><td colspan="5"><b>基础信息与分类</b>　<span class="gnote">bu_no + TX_type 决定这笔发票属于哪家公司、应收还是应付；YYYY_MM 决定覆盖导入的范围。</span></td></tr><tr>
+                <td class="mono">bu_no</td>
+                <td>公司别（BU）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">公司别代码，取码表 BUSINESS_ID（现网 HM / HN / SZ），亦允许自建代码（字母开头，最长 20 位）</td>
+            </tr><tr>
+                <td class="mono">TX_type</td>
+                <td>交易类型（AR=应收／AP=应付）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">AR = 应收（客户发票）；AP = 应付（供应商发票）</td>
+            </tr><tr>
+                <td class="mono">order_id</td>
+                <td>订单编号（SO/PO）</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">对应 SO / PO 单号，便于与订单核对</td>
+            </tr><tr>
+                <td class="mono">client_id</td>
+                <td>客户／供应商</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">客户或供应商代码</td>
+            </tr><tr>
+                <td class="mono">invoice_no</td>
+                <td>发票号码</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">发票号码，同月内建议唯一</td>
+            </tr><tr class="grow"><td colspan="5"><b>金额与税</b>　<span class="gnote">未税金额、税率、税额，用于账龄金额与税额合计。</span></td></tr><tr>
+                <td class="mono">sub_amt</td>
+                <td>金额（未税）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">未税金额</td>
+            </tr><tr>
+                <td class="mono">tax_type</td>
+                <td>税别</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">tax_rate</td>
+                <td>税率（填 5 表示 5%）</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">百分率数值（5 表示 5%）</td>
+            </tr><tr>
+                <td class="mono">VAT_amt</td>
+                <td>税额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">税额；与 sub_amt × tax_rate 应对得上</td>
+            </tr><tr class="grow"><td colspan="5"><b>日期与账龄</b>　<span class="gnote">发票日期与付款日期；账龄天数可由两者推算，也可直接填写。</span></td></tr><tr>
+                <td class="mono">wk_date</td>
+                <td>发票日期（YYYY-MM-DD）</td>
+                <td>日期</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">发票开立日期，格式 YYYY-MM-DD</td>
+            </tr><tr>
+                <td class="mono">pay_date</td>
+                <td>付款日期（YYYY-MM-DD）</td>
+                <td>日期</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">实际付款/收款日期，未付款可留空</td>
+            </tr><tr>
+                <td class="mono">payment</td>
+                <td>已付款金额</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">已付款（已收）金额，用于未收未付余额</td>
+            </tr><tr>
+                <td class="mono">ageing_days</td>
+                <td>账龄天数</td>
+                <td>整数</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">账龄天数；留空时系统不自动推算，建议填写以固定口径</td>
+            </tr><tr class="grow"><td colspan="5"><b>借贷与备注</b>　<span class="gnote">借贷别与备注，用于报表借贷方向与人工注记。</span></td></tr><tr>
+                <td class="mono">DB_CR</td>
+                <td>借贷别（DR/CR）</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">DR = 借方（应收类）；CR = 贷方（应付类）</td>
+            </tr><tr>
+                <td class="mono">YYYY_MM</td>
+                <td>年月（YYYY-MM，留空则由发票日期推算）</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">年月；留空则取发票日期的年月，两者都空则该行报错</td>
+            </tr><tr>
+                <td class="mono">remark</td>
+                <td>备注</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">人工备注</td>
+            </tr></tbody></table>
+
+  <h3>5.3 现金安全水位（mgm_cash_safe_level · 5 字段）</h3>
+  <p>每家公司别一笔，现金预测页的安全水位线与低水位告警取此值。</p>
+  <table class="ftable">
+      <thead><tr>
+        <th style="width:20%">字段代码</th><th style="width:26%">中文名称</th>
+        <th style="width:8%">类型</th><th style="width:7%">必填</th><th>说明 / 口径</th>
+      </tr></thead><tbody><tr class="grow"><td colspan="5"><b>水位设定</b>　<span class="gnote">每家公司别一笔，现金预测的低水位警示线即取此金额。</span></td></tr><tr>
+                <td class="mono">bu_no</td>
+                <td>公司别（BU）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">公司别代码，取码表 BUSINESS_ID（现网 HM / HN / SZ），亦允许自建代码（字母开头，最长 20 位）</td>
+            </tr><tr>
+                <td class="mono">safe_amount</td>
+                <td>安全水位金额（元）</td>
+                <td>数字</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">安全水位金额（元），现金预测低于此值即触发低水位警示</td>
+            </tr><tr>
+                <td class="mono">set_by</td>
+                <td>设定人账号</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">留空则自动填入当前导入人账号</td>
+            </tr><tr>
+                <td class="mono">set_by_name</td>
+                <td>设定人姓名</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">留空则自动填入当前导入人姓名</td>
+            </tr><tr>
+                <td class="mono">remark</td>
+                <td>备注</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">人工备注</td>
+            </tr></tbody></table>
+
+  <h3>5.4 同业标杆（industry_benchmark · 9 字段）</h3>
+  <p>每个 KPI × 行业 × 年度一笔，提供 P10/P25/中位数/P75/P90，仪表板据此画出同业区间条并标注优于/劣于同业。</p>
+  <table class="ftable">
+      <thead><tr>
+        <th style="width:20%">字段代码</th><th style="width:26%">中文名称</th>
+        <th style="width:8%">类型</th><th style="width:7%">必填</th><th>说明 / 口径</th>
+      </tr></thead><tbody><tr class="grow"><td colspan="5"><b>标杆定义</b>　<span class="gnote">kpi_id 对应 KPI 查询公式代码，industry + year 决定该组标杆的适用范围。</span></td></tr><tr>
+                <td class="mono">kpi_id</td>
+                <td>KPI 代码（对应 KPI 查询公式 id）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">对应 routes/kpiQuery.js 的公式 id，如 current_ratio、debt_ratio</td>
+            </tr><tr>
+                <td class="mono">industry</td>
+                <td>行业（制造业／批发零售业／全体）</td>
+                <td>文本</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">制造业 / 批发零售业 / 全体（自定义行业名亦可，但需与前端查询一致）</td>
+            </tr><tr>
+                <td class="mono">year</td>
+                <td>数据年度（如 2025）</td>
+                <td>整数</td>
+                <td><span class="badge b-req">必填</span></td>
+                <td class="note">数据年度，如 2025；同一年度内同一 KPI 同一行业仅一笔</td>
+            </tr><tr class="grow"><td colspan="5"><b>分位值</b>　<span class="gnote">五个分位值，仪表板以此画出同业区间条并判断优于/劣于同业。</span></td></tr><tr>
+                <td class="mono">p10</td>
+                <td>同业第 10 百分位</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">同业第 10 百分位（较差端）</td>
+            </tr><tr>
+                <td class="mono">p25</td>
+                <td>同业第 25 百分位</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">median</td>
+                <td>同业中位数</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">行业中位数，仪表板「同业中位」标记线</td>
+            </tr><tr>
+                <td class="mono">p75</td>
+                <td>同业第 75 百分位</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr>
+                <td class="mono">p90</td>
+                <td>同业第 90 百分位</td>
+                <td>数字</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">—</td>
+            </tr><tr class="grow"><td colspan="5"><b>备注</b>　<span class="gnote">数据来源与口径说明，仅供人阅读。</span></td></tr><tr>
+                <td class="mono">note</td>
+                <td>备注／数据来源</td>
+                <td>文本</td>
+                <td><span class="badge b-opt">选填</span></td>
+                <td class="note">数据来源，如「TEJ 制造业 2024」</td>
+            </tr></tbody></table>
+</section>
+
+<section class="card" id="s6">
+  <h2>六、导出功能</h2>
+  <h3>6.1 操作方式</h3>
+  <p>页面「① 模板与导出」右侧：选择<b>公司别</b>、填写<b>年月</b>（可留空），点「导出」即下载 xlsx。</p>
+  <h3>6.2 筛选规则</h3>
+  <table>
+    <thead><tr><th style="width:22%">条件</th><th>导出范围</th></tr></thead>
+    <tbody>
+      <tr><td>公司别 + 年月</td><td>该 BU 该月的财务摘要与发票明细；该 BU 的现金水位；该年度的同业标杆（若填了年度）</td></tr>
+      <tr><td>仅公司别</td><td>该 BU 全部期的财务摘要（上限 3000 行）、发票明细（上限 5000 行）、该 BU 水位</td></tr>
+      <tr><td>都不填</td><td>全公司别全期间（摘要 3000 行、发票 5000 行、标杆 5000 行上限）</td></tr>
+    </tbody>
+  </table>
+  <h3>6.3 文件命名与版式</h3>
+  <p>命名规则：<code>财务仪表板资料_{公司别}_{年月}_{YYYYMMDD}.xlsx</code>，例如
+     <code>财务仪表板资料_HM_2025-01_20261212.xlsx</code>。版式与模板完全相同（含「使用说明」与 4 张数据表），
+     「使用说明」页会标注本次导出范围，因此导出文件可直接修改后回导。</p>
+  <div class="callout c-ok"><b>推荐用法：</b>月度结账要修正某月数字时，先按「公司别＋年月」导出 → 在 Excel 内修改 → 校验 → 导入。
+     这样只会更新该月该表，不会影响其他期间。</div>
+  <div class="callout c-warn">导出文件中「发票明细」是完整快照。若只用它回导，系统该月的发票将被这份快照替换，
+     请勿在回导前删除文件中的发票行，否则系统也会一并删除。</div>
+</section>
+
+<section class="card" id="s7">
+  <h2>七、导入功能</h2>
+  <h3>7.1 两个按钮的区别</h3>
+  <table>
+    <thead><tr><th style="width:16%">按钮</th><th style="width:18%">是否写库</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><b>校验</b></td><td>不写库（dry run）</td><td>完整解析文件、对栏、逐行校验格式与必填，返回每张表「可导入行数 / 错误行数 / 错误原因」，用于导入前自查</td></tr>
+      <tr><td><b>开始导入</b></td><td>写入数据库</td><td>先弹确认窗，确认后在<b>单个事务</b>内写入 4 张表；任一致命错误则整体回滚</td></tr>
+    </tbody>
+  </table>
+  <div class="callout c-info">每次导入都会先由「校验」把错误行挑出来：<b>错误行不会写入</b>，正确的行照常导入。
+     结果区会列出 Excel 行号与错误原因，修正后可只补导失败部分。</div>
+
+  <h3>7.2 解析规则</h3>
+  <ol>
+    <li><b>工作表定位</b>：按名称「财务摘要 / 发票明细 / 现金安全水位 / 同业标杆」查找，找不到则标记「已跳过」并继续处理其他表；</li>
+    <li><b>表头对栏</b>：读第 1 行字段代码（兼容中文名），未识别的列忽略；</li>
+    <li><b>表头行数自动判断</b>：第 2、3 行不是有效键值时视为中文名/填写说明行并跳过；</li>
+    <li><b>空白行</b>：整行为空直接跳过；部分为空时只导入已填字段；</li>
+    <li><b>示例行</b>：<code>bu_no / kpi_id = SAMPLE</code> 的行自动忽略，不计入资料行数；</li>
+    <li><b>数值清洗</b>：自动去除千分位逗号与空格；带 <code>%</code> 时只去掉符号不除以 100（填 <code>13%</code> 与 <code>13</code> 等价）；</li>
+    <li><b>年月标准化</b>：<code>2025-01</code> / <code>2025/01</code> / <code>202501</code> / <code>2025-01-15</code> 统一转为 <code>2025-01</code>；</li>
+    <li><b>衍生字段</b>：财务摘要的 <code>YYYY</code>、<code>MM</code> 一律由 <code>YYYY_MM</code> 推导；发票明细的 <code>YYYY_MM</code> 留空时由发票日期推算。</li>
+  </ol>
+
+  <h3>7.3 写入规则</h3>
+  <table>
+    <thead><tr><th style="width:20%">工作表</th><th style="width:18%">写入方式</th><th>SQL 语义</th></tr></thead>
+    <tbody>
+      <tr><td>财务摘要</td><td>更新/新增</td><td><code>INSERT … ON DUPLICATE KEY UPDATE</code>，只有文件中出现的栏位会被更新（未填栏位保留原值）</td></tr>
+      <tr><td>发票明细</td><td>覆盖</td><td>按文件中的「公司别＋年月」先 <code>DELETE</code> 再批量 <code>INSERT</code>（每 100 行一批，批次失败自动逐行重试定位错误行）</td></tr>
+      <tr><td>现金安全水位</td><td>更新/新增</td><td>按主键 bu_no upsert，同时刷新 <code>set_by / set_time</code>（未填时自动填入当前导入人）</td></tr>
+      <tr><td>同业标杆</td><td>更新/新增</td><td>按 kpi_id + industry + year upsert</td></tr>
+    </tbody>
+  </table>
+  <div class="callout c-warn"><b>留空的含义</b>：留空表示「不提供该字段」——新增时套用数据库默认值（金额多为 0），更新时保留系统现有值。
+     若要把金额改为 0，请明确填写 <code>0</code>，不要留空。</div>
+
+  <h3>7.4 导入结果解读</h3>
+  <ul>
+    <li>顶部四张统计卡：<b>成功</b>（写入行数）、<b>失败</b>（未写入的错误行数）、<b>覆盖范围</b>（发票被替换的组合数）、<b>耗时</b>；</li>
+    <li>逐表一行：工作表 / 资料表 / 导入方式 / 资料行 / 成功 / 失败 / 覆盖范围；</li>
+    <li>有错误的表下方展开「错误明细」：Excel 行号 + 错误原因，仅显示前 50 笔（超出会提示总笔数）；</li>
+    <li>「校验」模式右上角会显示 <span class="tag">仅校验，未写入</span> 徽标，避免与真实导入混淆。</li>
+  </ul>
+</section>
+
+<section class="card" id="s8">
+  <h2>八、标准操作流程</h2>
+  <h3>8.1 场景 A：首次导入历史资料</h3>
+  <ol>
+    <li>进入「仪表板 → 导入财务仪表板资料」，点「下载导入模板」；</li>
+    <li>在「财务摘要」页从第 4 行开始，按公司别＋年月逐月粘贴数据（<code>bu_no</code>、<code>YYYY_MM</code> 必填）；</li>
+    <li>如需要，在「发票明细」「现金安全水位」「同业标杆」页补充对应资料；不需要的表可留空（只保留表头）；</li>
+    <li>回到页面选择该文件 → 点「校验」，确认「失败 = 0」且各表资料行数与预期一致；</li>
+    <li>点「开始导入」→ 在确认窗点「确认导入」；</li>
+    <li>导入完成后打开「财务仪表板」，切换公司别与月份核对关键数字（资产总额、净利、现金水位）。</li>
+  </ol>
+
+  <h3>8.2 场景 B：月度结账修正</h3>
+  <ol>
+    <li>选择目标公司别与年月 → 点「导出」；</li>
+    <li>打开导出的 xlsx，直接修改错误数字（不要改动表头，不要删除发票行）；</li>
+    <li>页面选择修改后的文件 → 「校验」→「开始导入」；</li>
+    <li>重新导出一次对比，确认数字已更新。</li>
+  </ol>
+
+  <h3>8.3 场景 C：只补导失败行</h3>
+  <ol>
+    <li>查看导入结果的「错误明细」，按 Excel 行号定位问题行；</li>
+    <li>修正该行（通常是日期格式、数字里混入文字、必填栏位为空）；</li>
+    <li>可保留整份文件重新导入（幂等，不会产生重复资料），也可把失败行单独复制到新文件导入。</li>
+  </ol>
+
+  <h3>8.4 场景 D：维护同业标杆 / 现金水位</h3>
+  <ol>
+    <li>「导出」时不选年月，只选公司别（或都不选直接导出全量）；</li>
+    <li>在「同业标杆」页新增/修改分位值，在「现金安全水位」页调整金额；</li>
+    <li>校验 → 导入。两张表都是更新式，不会删除未出现在文件中的既有资料。</li>
+  </ol>
+</section>
+
+<section class="card" id="s9">
+  <h2>九、常见错误排查</h2>
+  <table>
+    <thead><tr><th style="width:42%">页面提示</th><th style="width:28%">原因</th><th>处理方式</th></tr></thead>
+    <tbody>
+      <tr><td>无法解析 Excel 文件：…</td><td>文件损坏、扩展名伪装（实为 xls/csv 改名）、或文件为空</td><td>用 Excel 另存为 .xlsx 后重试；确认文件不是 0 字节</td></tr>
+      <tr><td>表头未识别到任何有效字段代码，请确认工作表版式是否正确</td><td>第 1 行被删/被改，或工作表内容不是模板结构</td><td>重新下载模板，把资料粘到模板对应工作表</td></tr>
+      <tr><td>字段 x（中文）「值」不是有效数字</td><td>数字栏位填了文字、单位或空格混排，如「1,200元」</td><td>改为纯数字（可保留千分位逗号）；百分率填 13 或 13%</td></tr>
+      <tr><td>字段 x（中文）「值」不是有效日期（请用 YYYY-MM-DD）</td><td>日期写成 2025/1/5、20250105 之外的格式或中文日期</td><td>统一改为 YYYY-MM-DD</td></tr>
+      <tr><td>年月「x」格式不正确，请使用 YYYY-MM</td><td>YYYY_MM 填了非年月内容（如 2025.1 以外的文字）</td><td>填 2025-01 / 2025/01 / 202501 之一</td></tr>
+      <tr><td>缺少必填字段 bu_no / YYYY_MM / safe_amount / kpi_id …</td><td>必填栏位为空</td><td>补齐公司别、年月（水位补金额，标杆补 kpi_id/industry/year）</td></tr>
+      <tr><td>字段 bu_no 的值「x」格式不正确</td><td>公司别含中文、空格或超长</td><td>使用码表 BUSINESS_ID 的代码（HM/HN/SZ）或 20 位内字母数字</td></tr>
+      <tr><td>年月 YYYY_MM 与发票日期 wk_date 不可同时为空</td><td>发票行既没填年月也没填发票日期</td><td>至少填其中一个</td></tr>
+      <tr><td>模板中未找到「x」工作表，已跳过</td><td>工作表被改名或删除</td><td>恢复工作表名称；若本来就不导入该表可忽略</td></tr>
+      <tr><td>单表资料 N 行，超过单次上限 5000 行</td><td>文件行数过大</td><td>按月或按公司别拆分多个文件分批导入</td></tr>
+      <tr><td>仅支持 .xlsx／.xlsm 文件 / 文件超过 20MB</td><td>前端文件类型与大小限制</td><td>另存为 xlsx；超过 20MB 请拆分</td></tr>
+      <tr><td>你的角色没有此功能模块的存取权限（403）</td><td>当前角色为「一般」，或权限矩阵未放行</td><td>联系管理员在「权限管理」中放行 dashboardImport</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="s10">
+  <h2>十、最佳实践</h2>
+  <ol>
+    <li><b>先导出、再修改、后导入</b>：这是最安全的修订路径，可避免漏填栏位被写成默认值。</li>
+    <li><b>导入前必做校验</b>：校验不写库，代价只有几秒，却能避免一次错误覆盖。</li>
+    <li><b>发票明细单独确认</b>：覆盖式导入前，确认文件包含该「公司别＋年月」的<b>全部</b>发票。</li>
+    <li><b>不要留空表示 0</b>：留空是「保留原值」，要归零请明确填 0。</li>
+    <li><b>合计数可只填明细</b>：资产/负债合计数若不确定可留空（新增时为 0），但建议填写并与明细自查一致，否则仪表板会出现失衡告警。</li>
+    <li><b>按期间批次导入</b>：一次导入一个月，便于出问题时快速定位与回退（可先导出备份）。</li>
+    <li><b>同业标杆一年更新一次</b>：建议每年 Q1 用「kpi_id + 行业 + 新年份」新增一年数据，不要覆盖旧年度。</li>
+    <li><b>文件名带版本</b>：如 <code>财务仪表板_HM_2025-01_v2.xlsx</code>，便于出错时回到上一版。</li>
+  </ol>
+  <div class="callout c-info">导入、导出的每一次写操作都会写审计事件（module = dashboardImport），可在「审计事件」页按时间与操作人追溯，便于事后核对是谁在什么时候导入了哪份文件。</div>
+</section>
+
+<section class="card" id="s11">
+  <h2>十一、API 参考</h2>
+  <p>所有端点都需要 JWT 登入，并受模块权限（dashboardImport）保护。</p>
+
+  <h3>11.1 下载模板</h3>
+  <pre><code>GET /api/dashboard-import/template</code></pre>
+  <p>返回 xlsx 文件流（含使用说明 + 4 张数据表 + 示例行）。</p>
+
+  <h3>11.2 导出资料</h3>
+  <pre><code>GET /api/dashboard-import/export?bu_no=HM&amp;YYYY_MM=2025-01&amp;year=2025</code></pre>
+  <table>
+    <thead><tr><th style="width:16%">参数</th><th style="width:12%">必填</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">bu_no</td><td>否</td><td>公司别；留空为全部</td></tr>
+      <tr><td class="mono">YYYY_MM</td><td>否</td><td>年月，支持 2025-01 / 2025/01 / 202501</td></tr>
+      <tr><td class="mono">year</td><td>否</td><td>同业标杆年度过滤</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.3 导入资料</h3>
+  <pre><code>POST /api/dashboard-import/import
+Content-Type: application/json
+
+{
+  "file_name": "财务仪表板资料_HM_2025-01.xlsx",
+  "file_base64": "UEsDBBQABgAIAAAAIQ...",   // 可直接带 data: 前缀
+  "dry_run": true                            // true = 只校验不写库
+}</code></pre>
+  <p>返回结构：</p>
+  <pre><code>{
+  "success": true,
+  "message": "导入完成",
+  "data": {
+    "file_name": "…xlsx",
+    "dry_run": false,
+    "elapsed_ms": 128,
+    "totals": { "success": 678, "failed": 0, "replaced": 37 },
+    "sheets": [
+      {
+        "sheet": "财务摘要", "table": "mgm_finance_summary",
+        "label": "财务摘要", "method": "upsert", "missing": false,
+        "total": 36, "success": 36, "failed": 0, "replaced": 0,
+        "error_total": 0,
+        "errors": [], "errors_truncated": false
+      }
+    ]
+  }
+}</code></pre>
+  <p>错误行以 <code>errors: [{ row, message }]</code> 返回（row 为 Excel 行号）；
+     某表工作表缺失时该表返回 <code>missing: true</code> 与 <code>message</code>，不影响其他表导入。</p>
+</section>
+
+<section class="card" id="s12">
+  <h2>十二、审计与追溯</h2>
+  <table>
+    <thead><tr><th style="width:22%">项目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>审计模块名</td><td class="mono">dashboardImport</td></tr>
+      <tr><td>触发动作</td><td><code>action = IMPORT</code>，仅在真正写库（dry_run=false）时记录；校验不写审计</td></tr>
+      <tr><td>记录内容</td><td>文件名、各表成功/失败行数、覆盖范围、总耗时、操作人、IP、时间</td></tr>
+      <tr><td>查看位置</td><td>系统主档 → 审计事件，按模块筛选 dashboardImport</td></tr>
+      <tr><td>数据库落点</td><td><code>mgm_finance_summary</code> / <code>mgm_invoice_details</code> / <code>mgm_cash_safe_level</code> / <code>industry_benchmark</code></td></tr>
+    </tbody>
+  </table>
+  <h3>12.1 相关文件</h3>
+  <table>
+    <thead><tr><th style="width:34%">文件</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">routes/dashboardImport.js</td><td>后端：模板生成、导出、导入（解析/校验/事务写入）</td></tr>
+      <tr><td class="mono">public/js/pages/dashboardImport.js</td><td>前端页面：模板下载、导出、校验与导入、结果展示</td></tr>
+      <tr><td class="mono">migrations/064_dashboard_import_module.sql</td><td>模块权限行（cams_module_permission）</td></tr>
+      <tr><td class="mono">app.js / middleware/moduleGuard.js</td><td>路由挂载与 API 层模块权限映射</td></tr>
+      <tr><td class="mono">public/index.html / js/i18n.js / js/moduleGuideData.js</td><td>导航项、三语文案、模块功能说明</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  ERMM 财务模组 ｜ 导入财务仪表板资料 · 完整使用文档 v1.0 ｜ 生成日期 2026-12-12
+</footer>
+</div>
+</body>
+</html>

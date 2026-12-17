@@ -8,7 +8,8 @@
  *   1. 測試環境（NODE_ENV=test）預設放行，可用 MODULE_GUARD_STRICT=1 強制開啟
  *   2. 未在 PREFIX_MODULE 中登記的前綴 → 僅要求登入（共用 / 內部 API）
  *   3. 管理員（cams_xuser.admin='Yes'）→ 全通過
- *   4. 依角色查 allow_general / allow_operator / allow_admin，未配置或為 0 → 403
+ *   4. 管理員專屬模組：非管理員一律 403，不受權限矩陣影響
+ *   5. 依角色查 allow_general / allow_operator / allow_admin，未配置或為 0 → 403
  *
  * 快取：role:module → 60 秒，避免每個請求打一次 DB；
  *       管理員調整矩陣後最慢 60 秒生效（前端另有 30 秒節流的 /auth/me 同步）。
@@ -20,6 +21,9 @@ const ROLE_COL = {
     operator: 'allow_operator',
     general: 'allow_general'
 };
+
+// 僅管理員可用的模組：即使權限矩陣誤開放，非管理員仍一律擋下
+const ADMIN_ONLY_MODULES = new Set(['docsBrowser']);
 
 // API 前綴（/api 之後的第一段）→ 模組代碼
 // 未列出的前綴代表跨模組共用的 API，維持「登入即可用」
@@ -89,7 +93,9 @@ const PREFIX_MODULE = {
     'war-room': 'warRoom',
     expense: 'expense',
     'pay-request': 'payRequest',
-    'hr-efficiency': 'hrEfficiency'
+    'hr-efficiency': 'hrEfficiency',
+    'dashboard-import': 'dashboardImport',
+    'docs-browser': 'docsBrowser'
 };
 
 const TTL_MS = 60 * 1000;
@@ -122,6 +128,15 @@ function moduleGuard(req, res, next) {
     }
     if (req.user.admin === 'Yes') return next();
 
+    if (ADMIN_ONLY_MODULES.has(moduleCode)) {
+        return res.status(403).json({
+            success: false,
+            code: 'MODULE_DENIED',
+            module: moduleCode,
+            message: '此功能模組僅限管理員使用'
+        });
+    }
+
     const role = req.user.role || 'general';
     moduleAllowed(role, moduleCode)
         .then(allow => {
@@ -140,4 +155,5 @@ function moduleGuard(req, res, next) {
 
 module.exports = moduleGuard;
 module.exports.PREFIX_MODULE = PREFIX_MODULE;
+module.exports.ADMIN_ONLY_MODULES = ADMIN_ONLY_MODULES;
 module.exports._clearCache = () => cache.clear();
